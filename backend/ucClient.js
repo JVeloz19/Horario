@@ -444,4 +444,18 @@ export async function searchSubjectCourseCombos(query, term, session) {
   return json.map((item) => ({ code: item.code, description: decodeHtmlEntities(item.description) }));
 }
 
+// classSearch/getTerms is what Banner's own term dropdown calls. It's public
+// (no JSESSIONID needed) and returns the most recent terms first.
+export async function listTerms({ max = 30 } = {}) {
+  const params = new URLSearchParams({ searchTerm: '', offset: '1', max: String(max) });
+  const res = await ucFetch(`${BASE}/classSearch/getTerms?${params.toString()}`, {
+    headers: commonHeaders({}),
+  });
+  if (!isAuthenticated(res)) {
+    throw new AuthExpiredError();
+  }
+  const json = await res.json();
+  return json.map((item) => ({ code: item.code, description: decodeHtmlEntities(item.description) }));
+}
+
 export { AuthExpiredError, UcTimeoutError };
