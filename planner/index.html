@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Horario UC 2027-1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +95,11 @@ button, input, select { font: inherit; color: inherit; }
 .appbar-in { max-width: 1328px; margin: 0 auto; display: flex; align-items: center; gap: 8px 16px; min-height: 56px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .brand h1 { white-space: nowrap; }
+.themebtn { margin-left: auto; flex: none; width: 32px; padding: 0; }
+.themebtn svg { width: 16px; height: 16px; }
+.themebtn .i-sun { display: none; }
+:root[data-theme="dark"] .themebtn .i-sun { display: block; }
+:root[data-theme="dark"] .themebtn .i-moon { display: none; }
 .brand .mark { width: 28px; height: 28px; border-radius: var(--radius); background: var(--ink); color: var(--surface); display: grid; place-items: center; flex: none; }
 .brand .mark svg { width: 16px; height: 16px; }
 .brand h1 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
@@ -712,6 +718,14 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 .legend .lg.co { width: 16px; height: 0; border: 0; border-top: 2px dashed var(--accent); background: none; border-radius: 0; align-self: center; }
 .req .cotag { font-size: 11px; color: var(--muted); }
 </style>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('horario-uc:theme'); } catch (e) { /* storage unavailable */ }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 
 <header class="appbar">
   <div class="appbar-in">
@@ -719,9 +733,26 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M6 6.25v7.5M10 6.25v7.5"/><rect x="6.75" y="8" width="2.5" height="2.25" rx=".4" fill="currentColor" stroke="none"/></svg></span>
       <h1>Horario UC</h1><span class="term">2027-1</span>
     </div>
+    <button type="button" class="btn themebtn" id="themebtn" aria-label="Modo oscuro" title="Modo oscuro" aria-pressed="false">
+      <svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>
+      <svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.05 1.05M11.55 11.55l1.05 1.05M3.4 12.6l1.05-1.05M11.55 4.45l1.05-1.05"/></svg>
+    </button>
   </div>
   <nav class="viewswitch" role="group" aria-label="Vista"><button type="button" data-view="search" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5"/></svg>Horario</button><button type="button" data-view="req" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="1.75" width="5" height="3.5" rx="1"/><rect x="1.5" y="10.75" width="5" height="3.5" rx="1"/><rect x="9.5" y="10.75" width="5" height="3.5" rx="1"/><path d="M8 5.25V8M4 10.75V8h8v2.75"/></svg>Cadena de requisitos</button></nav>
 </header>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('themebtn');
+  function sync() { btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false'); }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('horario-uc:theme', next); } catch (e) { /* storage unavailable */ }
+    sync();
+  });
+  sync();
+})();
+</script>
 <div class="wrap">
 
   <div class="layout">
