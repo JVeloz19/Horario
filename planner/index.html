@@ -212,7 +212,7 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
   #fsheet .days { display: flex; width: 100%; }
   #fsheet .days button { flex: 1; height: 44px; padding: 0; font-size: 14px; }
   #fsheet .filters .toggle { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; min-height: 44px; }
-  #fsheet .fsfoot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+  #fsheet .fsfoot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding: 12px 16px calc(12px + var(--sa-b, env(safe-area-inset-bottom, 0px))); border-top: 1px solid var(--line); }
   #fsheet .fsfoot .btn { height: 44px; font-size: 15px; }
 }
 .slotchip { display: inline-flex; align-items: center; gap: 4px; height: 28px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--accent);
@@ -306,7 +306,7 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .infodlg .idesc p { margin: 4px 0 0; font-size: 13px; line-height: 20px; white-space: pre-line; }
 @media (max-width: 640px) {
   .infodlg { inset: auto 0 0 0; margin: 0; width: auto; max-width: none; max-height: 88dvh; border: 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
-    padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + var(--sa-b, env(safe-area-inset-bottom, 0px))) max(16px, env(safe-area-inset-left, 0px)); }
   .infodlg::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
   .infodlg .infobody { margin-inline: -16px; padding-inline: 16px; }
 }
@@ -386,10 +386,16 @@ header + .sec { border-top: 0; }
 /* ---------- bottom tab bar (phones/tablets) ---------- */
 .tabs { display: none; }
 @media (max-width: 1000px) {
-  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
-    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  /* Bottom bar: padded by --sa-b, the bottom inset as set by the script (see syncSafeBottom). */
+  body { padding-bottom: calc(72px + var(--sa-b, env(safe-area-inset-bottom, 0px))); }
+  html { scroll-padding-bottom: calc(72px + var(--sa-b, env(safe-area-inset-bottom, 0px))); } /* focused fields scroll clear of the bar */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; position: fixed; z-index: 25; left: 0; right: 0;
+    bottom: 0;
+    padding: 0 env(safe-area-inset-right, 0px) var(--sa-b, env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
     background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  /* Gestures such as pull-to-refresh change the bottom inset mid-animation and briefly lift the bar;
+     this skirt continues its background below the bottom edge so content never shows under it. */
+  .tabs::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 160px; background: var(--surface); pointer-events: none; }
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; height: 56px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; }
   .tabs button svg { width: 20px; height: 20px; }
   .tabs button .ti { position: relative; display: grid; place-items: center; width: 48px; height: 26px; border-radius: 13px; }
@@ -479,7 +485,7 @@ header + .sec { border-top: 0; }
   @supports not (position-area: block-end) { #helpbox { inset: var(--pop-top, 0) 12px auto; } }
   #moremenu::backdrop { background: rgb(1 4 9 / .4); }
   #moremenu { position-area: none; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
-    padding: 24px max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    padding: 24px max(12px, env(safe-area-inset-right, 0px)) calc(16px + var(--sa-b, env(safe-area-inset-bottom, 0px))) max(12px, env(safe-area-inset-left, 0px));
     box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); }
   .menu::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
   .menu > button { min-height: 48px; font-size: 15px; gap: 12px; padding-inline: 12px; }
@@ -581,7 +587,7 @@ header + .sec { border-top: 0; }
 .grid.altfocus .blk.altg:not(.on) { opacity: .3; }
 /* phone: the other sections open in a bottom sheet (a modal <dialog>: inert page, Esc/back and backdrop tap close it) */
 #swapsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; max-height: 88dvh; border: 0; color: var(--ink); background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0;
-  padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + var(--sa-b, env(safe-area-inset-bottom, 0px))) max(16px, env(safe-area-inset-left, 0px));
   box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); overscroll-behavior: contain; }
 #swapsheet[open] { display: flex; flex-direction: column; }
 #swapsheet::backdrop { background: rgb(1 4 9 / .4); overflow: hidden; overscroll-behavior: contain; }
@@ -762,6 +768,28 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   if (t !== 'light' && t !== 'dark') t = 'dark';
   document.documentElement.setAttribute('data-theme', t);
   document.querySelector('meta[name="color-scheme"]').content = t;
+})();
+// syncSafeBottom: sets --sa-b, the bottom inset used by every bottom-anchored element (tab bar, filter pill, sheets).
+// Android Chrome (seen in a Custom Tab) reports a bottom inset (~52px, the nav bar) while its toolbars are showing,
+// even though the page then ends above the nav bar, which left a band of empty bar. The page can only reach under the
+// nav bar once the toolbars retract (taller viewport), so on Android the inset counts only then. Elsewhere (iOS home
+// indicator, installed app) the inset is trusted as is. safe-area-max-inset-bottom is not available on every Chrome.
+(function () {
+  if (!/Android/i.test(navigator.userAgent)) return;
+  var root = document.documentElement, probe = document.createElement('div'), minH = Infinity;
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)';
+  root.appendChild(probe);
+  var last = '';
+  function sync() {
+    var h = window.innerHeight, inset = parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+    if (h < minH) minH = h;
+    var v = (h > minH + 30 ? inset : 0) + 'px';
+    if (v !== last) root.style.setProperty('--sa-b', (last = v)); // only on change: no style recalc on every scroll event
+  }
+  addEventListener('resize', sync, { passive: true });
+  addEventListener('scroll', sync, { passive: true });
+  if (window.visualViewport) visualViewport.addEventListener('resize', sync);
+  sync();
 })();
 </script>
 
