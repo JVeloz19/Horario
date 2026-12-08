@@ -1,7 +1,7 @@
 // Build a single self-contained HTML (data inlined) from the artifact page.
 const fs = require('fs');
-let page = fs.readFileSync('../index.html', 'utf8');
-const data = fs.readFileSync('../data.json', 'utf8').replace(/</g, '\\u003c');
+let page = fs.readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+const data = fs.readFileSync(require('path').join(__dirname, '../data.json'), 'utf8').replace(/</g, '\\u003c');
 const before = "const res = await fetch('data.json');";
 if (!page.includes(before)) throw new Error('load() anchor not found');
 page = page.replace(before,
@@ -20,5 +20,5 @@ ${page}
 </body>
 </html>
 `;
-fs.writeFileSync('../horario-uc-2027-1.html', out);
+fs.writeFileSync(require('path').join(__dirname, '../horario-uc-2027-1.html'), out);
 console.log('bytes', Buffer.byteLength(out));
