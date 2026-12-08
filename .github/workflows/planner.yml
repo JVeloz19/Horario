@@ -1,0 +1,110 @@
+name: Planner (actualizar datos y publicar en Pages)
+
+on:
+  # Publica cuando cambia el planificador.
+  push:
+    branches: [main]
+    paths:
+      - planner/index.html
+      - planner/data.json
+  # Botón manual: actualiza data.json desde Banner y publica.
+  workflow_dispatch:
+    inputs:
+      term:
+        description: Código de semestre Banner (ej. 202720)
+        default: "202720"
+      update:
+        description: Actualizar data.json desde Banner antes de publicar
+        type: boolean
+        default: true
+  # Para activar la actualización diaria, descomenta esto (hora UTC):
+  # schedule:
+  #   - cron: "0 9 * * *"
+
+concurrency:
+  group: planner
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.update)
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Regenerar datos en un archivo temporal
+        env:
+          TERM_CODE: ${{ inputs.term || '202720' }}
+        run: |
+          set -euo pipefail
+          NEW=planner/data.new.json
+          node planner/scripts/dumpRaw.mjs "$TERM_CODE" "$NEW"
+          for s in addAreas addNames addDesc addReq fixReq addCoreq addHistory addReqNames addCatalogNames; do
+            echo "::group::$s"
+            node "planner/scripts/$s.mjs" "$NEW"
+            echo "::endgroup::"
+          done
+
+      - name: Validar antes de reemplazar data.json
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const nw = fs.statSync("planner/data.new.json").size;
+            const old = fs.statSync("planner/data.json").size;
+            JSON.parse(fs.readFileSync("planner/data.new.json", "utf8"));
+            console.log("old", old, "new", nw);
+            if (nw < old * 0.5) { console.error("data.new.json es menos de la mitad del actual; no se reemplaza"); process.exit(1); }
+          '
+          mv planner/data.new.json planner/data.json
+
+      - name: Commit si hubo cambios
+        run: |
+          if git diff --quiet -- planner/data.json; then
+            echo "Sin cambios en data.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add planner/data.json
+          git commit -m "Actualizar planner/data.json"
+          git push origin HEAD:main
+
+  deploy:
+    needs: update
+    if: ${{ !cancelled() && (needs.update.result == 'success' || needs.update.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Armar sitio (solo index.html y data.json)
+        run: |
+          mkdir _site
+          cp planner/index.html planner/data.json _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
