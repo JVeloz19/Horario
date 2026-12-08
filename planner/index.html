@@ -157,7 +157,7 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .filtros { display: grid; gap: 10px; }
 /* Wide screens: the filter sheet is just the inline panel. */
 #fsheet { display: contents; }
-.mbar, #fsheet .fsonly { display: none; }
+.mbar, .ffab, #fsheet .fsonly { display: none; }
 .timerange { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
 .filters label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
@@ -174,7 +174,16 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
   .q input { font-size: 16px; }
   /* Phone / tablet: search + a scrollable row (Filtros button, quick chips, applied filters) stays on top;
      the full filters live in a bottom sheet with a "Ver N secciones" button. */
-  .search { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; gap: 10px; padding-bottom: 10px; }
+  .search { gap: 10px; padding-bottom: 10px; }
+  /* Once the search panel scrolls away, a floating "Filtros" pill (above the bottom tabs) opens the filter sheet. */
+  .ffab { position: fixed; z-index: 24; left: 50%; bottom: calc(68px + var(--sa-b, env(safe-area-inset-bottom, 0px))); translate: -50% 0;
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid var(--btn-line); border-radius: 2em;
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 20px rgb(1 4 9 / .28); transition: opacity .2s, translate .2s; }
+  .ffab svg { width: 16px; height: 16px; }
+  .ffab b:not(:empty) { background: var(--accent-emph); color: var(--on-accent); border-radius: 2em; padding: 0 6px; font-size: 12px; line-height: 18px; }
+  .ffab:not(.show) { opacity: 0; translate: -50% 12px; pointer-events: none; }
+  body[data-view="planner"] .ffab { display: none; }
   .filtros:not(:has(#fsheet[open])) { display: none; }
   .mbar { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; overscroll-behavior-x: contain; }
   .mbar::-webkit-scrollbar { display: none; }
@@ -611,9 +620,12 @@ header + .sec { border-top: 0; }
   .toggle input { width: 20px; height: 20px; }
   .helpbtn svg { width: 18px; height: 18px; }
 }
-input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer; background: var(--muted);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+.q input { padding-right: 40px; }
+.qclear { position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--radius);
+  background: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
+.qclear:hover { background: var(--btn-hover); color: var(--ink); }
+.qclear[hidden] { display: none; }
 .ibtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px; border: 0; background: none; color: var(--ink); border-radius: var(--radius); cursor: pointer; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .ibtn svg { width: 14px; height: 14px; color: var(--muted); }
 @media (max-width: 640px) {
@@ -774,6 +786,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       <form class="panel search" id="form" autocomplete="off">
         <div class="q">
           <input id="q" type="search" placeholder="Sigla, nombre del ramo, profesor o NRC (ej. IIC1103, intro progra, Lobel)" aria-label="Buscar">
+          <button type="button" class="qclear" id="qclear" aria-label="Borrar búsqueda" hidden>×</button>
         </div>
         <div class="mbar" id="mbar" role="group" aria-label="Filtros rápidos">
           <button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"/></svg>Filtros <b id="nfiltros"></b></button>
@@ -844,6 +857,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     </aside>
   </div>
 </div>
+<button type="button" class="ffab" id="ffab" aria-haspopup="dialog" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"/></svg>Filtros <b id="ffabn"></b></button>
 <nav class="tabs" aria-label="Vista">
   <button type="button" data-view="search" aria-pressed="true"><span class="ti"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg></span>Buscar</button>
   <button type="button" data-view="planner" aria-pressed="false"><span class="ti"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/></svg><span id="tabcount"></span></span>Mi horario</button>
@@ -1291,7 +1305,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     if (state.slot) { chip.textContent = `Con clase el ${slotLabel(state.slot)}`; chip.setAttribute('aria-label', `Quitar filtro: clase el ${slotLabel(state.slot)}`); }
     const f = currentFilters();
     const nf = [f.campus, f.formato, f.area, f.choques, f.days.size, f.limitTime, f.slot, $('indesc').checked].filter(Boolean).length;
-    $('nfiltros').textContent = nf ? String(nf) : '';
+    $('nfiltros').textContent = $('ffabn').textContent = nf ? String(nf) : '';
+    $('qclear').hidden = !$('q').value;
     renderChips(f);
     const anyFilter = f.tokens.length || f.campus || f.formato || f.area || f.choques || f.days.size || f.limitTime || f.slot;
     const out = [];
@@ -1678,6 +1693,16 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   });
   const fsheet = $('fsheet');
   $('fbtn').addEventListener('click', () => fsheet.showModal());
+  $('ffab').addEventListener('click', () => fsheet.showModal());
+  // The floating pill shows only while the search panel is scrolled out of view.
+  new IntersectionObserver(([e]) => {
+    const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+    $('ffab').classList.toggle('show', show); $('ffab').tabIndex = show ? 0 : -1;
+  }).observe($('form'));
+  // Search clear button.
+  const syncQClear = () => { $('qclear').hidden = !$('q').value; };
+  $('q').addEventListener('input', syncQClear);
+  $('qclear').addEventListener('click', () => { clearFilter('q'); syncQClear(); rerender(); $('q').focus(); });
   fsheet.setAttribute('closedby', 'any');
   fsheet.addEventListener('click', (e) => {
     if (e.target === fsheet) { const r = fsheet.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) fsheet.close(); return; }
