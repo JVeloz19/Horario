@@ -21,9 +21,9 @@ on:
         description: Actualización completa (nombres, requisitos, descripciones; lenta). Si no, solo secciones y cupos.
         type: boolean
         default: false
-  # Para activar la actualización diaria (solo secciones y cupos), descomenta esto (hora UTC):
-  # schedule:
-  #   - cron: "0 9 * * *"
+  # Actualización diaria (solo secciones y cupos), 09:00 UTC (6:00 en Chile en verano):
+  schedule:
+    - cron: "0 9 * * *"
 
 concurrency:
   group: planner
