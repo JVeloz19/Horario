@@ -1,4 +1,4 @@
-<title>uchiddenhorario 2027-1</title>
+<title>Horario UC 2027-1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -717,9 +717,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   <div class="appbar-in">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M6 6.25v7.5M10 6.25v7.5"/><rect x="6.75" y="8" width="2.5" height="2.25" rx=".4" fill="currentColor" stroke="none"/></svg></span>
-      <h1>uchiddenhorario</h1><span class="term">2027-1</span>
+      <h1>Horario UC</h1><span class="term">2027-1</span>
     </div>
-    <p class="snapshot" id="snap">Cargando la oferta de cursos…</p>
   </div>
   <nav class="viewswitch" role="group" aria-label="Vista"><button type="button" data-view="search" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5"/></svg>Horario</button><button type="button" data-view="req" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="1.75" width="5" height="3.5" rx="1"/><rect x="1.5" y="10.75" width="5" height="3.5" rx="1"/><rect x="9.5" y="10.75" width="5" height="3.5" rx="1"/><path d="M8 5.25V8M4 10.75V8h8v2.75"/></svg>Cadena de requisitos</button></nav>
 </header>
@@ -970,9 +969,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     });
     $('hasta').value = String(MODS.length - 1);
     DAYN.slice(0, 6).forEach((d, i) => $('days').insertAdjacentHTML('beforeend', `<button type="button" data-d="${i}" aria-pressed="false">${d}</button>`));
-
-    const when = new Date(DATA.snapshot);
-    $('snap').innerHTML = `<span class="long">Foto de Banner UC del <b>${when.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</b>: ${DATA.sections.length.toLocaleString('es-CL')} secciones de ${courses.length.toLocaleString('es-CL')} ramos. No es en vivo.</span><span class="short">Banner ${when.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')} · no es en vivo</span>`;
   }
 
   function matches(s, f) {
@@ -2019,7 +2015,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     if (!mine.length) { say('Agrega ramos primero.'); return; }
     const own = window.top === window && /^https?:$/.test(location.protocol);
     const link = own ? `${location.href.split('#')[0]}#h=${mine.join(',')}` : '';
-    const text = `Mi horario UC 2027-1 (${plans[cur].name}): ${mine.join(' ')}${link ? '\n' + link : ''}\nPara verlo: en uchiddenhorario, Más ▾ → Importar NRCs.`;
+    const text = `Mi horario UC 2027-1 (${plans[cur].name}): ${mine.join(' ')}${link ? '\n' + link : ''}\nPara verlo: en Horario UC, Más ▾ → Importar NRCs.`;
     try { await navigator.clipboard.writeText(text); say('Copiado para compartir. Quien lo reciba lo pega en Más ▾ → Importar NRCs.'); }
     catch { say(`Copia a mano: ${mine.join(' ')}`); }
   });
