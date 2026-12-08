@@ -289,6 +289,20 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .infodlg .infobody { overflow: auto; margin: 12px -20px 0; padding: 0 20px 4px; display: grid; gap: 16px; }
 .infodlg .req { padding: 0; }
 .infodlg .rh { margin: 0; color: var(--muted); font-size: 12px; font-weight: 500; }
+.blkdlg .sheethd h2 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.blkdlg .bdot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; align-self: center; }
+.blkdlg section p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
+.blkdlg .bmeets { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.blkdlg .bmeets li { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; padding: 6px 8px; margin: 0 -8px; border-radius: var(--radius); }
+.blkdlg .bmeets li.here { background: var(--surface-2); }
+.blkdlg .bmeets .bt { color: var(--muted); }
+.blkdlg .bmeets .br { color: var(--muted); font-size: 13px; }
+.blkdlg .bnote { margin: 0; padding: 8px 10px; border-radius: var(--radius); font-size: 13px; font-weight: 500; }
+.blkdlg .bnote.bad { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.blkdlg .bnote.soft { background: color-mix(in srgb, var(--reserved) 16%, transparent); color: var(--reserved-ink, var(--reserved)); }
+.blkdlg .bacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.blkdlg .bacts .btn { flex: 1 1 auto; height: 44px; font-size: 14px; }
+.blkdlg .bacts .btn.danger { color: var(--danger); }
 .infodlg .idesc p { margin: 4px 0 0; font-size: 13px; line-height: 20px; white-space: pre-line; }
 @media (max-width: 640px) {
   .infodlg { inset: auto 0 0 0; margin: 0; width: auto; max-width: none; max-height: 88dvh; border: 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
@@ -1269,6 +1283,51 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   }
   // Full requisites for the detail dialog. Several options: one row each (the header says any one is enough);
   // "ser alumno de…" is one more alternative row.
+  // Phone: tapping a calendar block opens a sheet with that section's info and actions.
+  function openBlock(nrc, blkEl) {
+    const s = byNrc.get(nrc); if (!s) return;
+    const g = byCode.get(s.c);
+    $('blkdlg')?.remove();
+    const el = Object.assign(document.createElement('dialog'), { id: 'blkdlg', className: 'infodlg blkdlg' });
+    el.setAttribute('aria-labelledby', 'blkt'); el.setAttribute('closedby', 'any');
+    const meets = s.m.filter(([type, , a, b]) => !isEval(type) && a && b);
+    const tapped = blkEl?.closest('.cell')?.dataset;
+    const rows = meets.map(([type, days, a, b, room]) => {
+      const here = tapped && days.includes(Number(tapped.d)) && toMin(a) < toMin(MODS[tapped.i][1]) && toMin(MODS[tapped.i][0]) < toMin(b);
+      return `<li${here ? ' class="here"' : ''}><span class="bt">${esc(TYPE[type] || typeName(type))}</span><span class="bw">${days.map((d) => DAYN[d]).join(' y ')} ${esc(a)}–${esc(b)}</span>${room ? `<span class="br">${esc(room)}</span>` : ''}</li>`;
+    }).join('');
+    const cl = clashesWithMine(s);
+    const hard = [...new Set(cl.filter((c) => !c.soft).map((c) => c.c))], soft = [...new Set(cl.filter((c) => c.soft).map((c) => c.c))];
+    const note = hard.length ? `<p class="bnote bad">Choca con ${hard.map(esc).join(', ')}</p>` : soft.length ? `<p class="bnote soft">Tope solo de ayudantía con ${soft.map(esc).join(', ')}</p>` : '';
+    const others = g ? g.secs.length - 1 : 0;
+    el.innerHTML = `
+      <div class="sheethd"><div><h2 id="blkt"><i class="bdot" style="--c:${color(s.n)}"></i><span class="sigla">${esc(s.c)}-${esc(s.s)}</span> ${esc(s.t)}</h2>
+        <p>Sec. ${esc(s.s)} · NRC ${esc(s.n)} · ${esc(s.cr ?? '?')} créditos</p></div>
+        <button type="button" class="ibtn" data-close aria-label="Cerrar">×</button></div>
+      <div class="infobody">
+        ${note}
+        <section><h3 class="rh">Horario</h3><ul class="bmeets">${rows || '<li>Sin horario fijo</li>'}</ul></section>
+        <section><h3 class="rh">Lugar</h3><p>${esc(s.ca || 'Campus por confirmar')}${s.f ? ` · ${esc(s.f)}` : ''}</p></section>
+        <section><h3 class="rh">${s.p.length > 1 ? 'Profesores' : 'Profesor'}</h3><p>${s.p.length ? s.p.map(esc).join('<br>') : 'Por confirmar'}</p></section>
+      </div>
+      <div class="bacts">
+        <button type="button" class="btn" data-act="info">Detalles del ramo</button>
+        ${others ? `<button type="button" class="btn" data-act="swap">Cambiar sección</button>` : ''}
+        <button type="button" class="btn danger" data-act="rm">Quitar</button>
+      </div>`;
+    el.addEventListener('close', () => el.remove());
+    el.addEventListener('click', (e) => {
+      if (e.target === el) { const r = el.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) el.close(); return; }
+      if (e.target.closest('[data-close]')) return el.close();
+      const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+      el.close();
+      if (act === 'info') openInfo(s.c);
+      else if (act === 'rm') toggle(s.n);
+      else if (act === 'swap') { swapOpen = s.c; setPreview(null); renderPlanner(); }
+    });
+    document.body.append(el);
+    el.showModal();
+  }
   function reqHtml(code) {
     const r = (DATA.req || {})[code];
     if (!r) return '';
@@ -1455,7 +1514,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
         const ghostHere = ghosts.filter((x) => x.d === d && x.a < mb && ma < x.b);
         const picked = state.slot && state.slot.d === d && state.slot.i === i;
         const isBlocked = blocked.has(`${d}-${i}`);
-        const open = !here.length && !isBlocked && !blockMode;
+        const open = !here.length && !isBlocked && !blockMode && !isPhone();
         const label = `Buscar ramos con clase el ${slotLabel({ d, i })}`;
         const blockLabel = `${isBlocked ? 'Desbloquear' : 'Bloquear'} ${slotLabel({ d, i })}`;
         const attrs = blockMode ? ` tabindex="0" role="button" aria-pressed="${isBlocked}" aria-label="${esc(blockLabel)}" title="${esc(blockLabel)}"`
@@ -1735,6 +1794,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   });
   // Tooltip for grid blocks: first line bold, placed above the block and kept inside the viewport.
   function showTip(el) {
+    if (isPhone()) return;
     const tip = $('tip');
     const [head, ...rest] = el.dataset.tip.split('\n');
     tip.innerHTML = `<b>${esc(head)}</b>${rest.length ? '\n' + rest.map(esc).join('\n') : ''}`;
@@ -1870,7 +1930,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   $('grid').addEventListener('click', (e) => {
     if (blockMode) { const c = e.target.closest('.cell'); if (c) toggleBlock(c); return; }
     const ag = e.target.closest('.blk.altg'); if (ag) { hideTip(); swapTo(ag.dataset.from, ag.dataset.nrc); return; }
-    if (e.target.closest('.blk:not(.ghost)')) return;
+    const blk = e.target.closest('.blk:not(.ghost)');
+    if (blk) { if (isPhone()) openBlock(blk.dataset.nrc, blk); return; }
     const cell = e.target.closest('.cell.open'); if (cell) pickSlot(cell);
   });
   $('grid').addEventListener('keydown', (e) => {
