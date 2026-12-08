@@ -1,0 +1,32 @@
+[
+ {
+  "code": "202720",
+  "name": "2027 Primer Semestre",
+  "file": "data.json"
+ },
+ {
+  "code": "202622",
+  "name": "2026 Segundo Semestre",
+  "file": "terms/202622.json"
+ },
+ {
+  "code": "202620",
+  "name": "2026 Primer Semestre",
+  "file": "terms/202620.json"
+ },
+ {
+  "code": "202524",
+  "name": "2025 TAV",
+  "file": "terms/202524.json"
+ },
+ {
+  "code": "202522",
+  "name": "2025 Segundo Semestre",
+  "file": "terms/202522.json"
+ },
+ {
+  "code": "202520",
+  "name": "2025 Primer Semestre",
+  "file": "terms/202520.json"
+ }
+]
