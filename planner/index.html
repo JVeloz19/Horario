@@ -722,7 +722,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 (function () {
   var t = null;
   try { t = localStorage.getItem('horario-uc:theme'); } catch (e) { /* storage unavailable */ }
-  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (t !== 'light' && t !== 'dark') t = 'dark';
   document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
