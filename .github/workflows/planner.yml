@@ -7,12 +7,15 @@ on:
     paths:
       - planner/index.html
       - planner/data.json
-  # Botón manual: actualiza data.json desde Banner y publica.
+      - planner/terms.json
+      - planner/terms/**
+  # Botón manual: actualiza data.json (solo el último semestre) desde Banner y publica.
+  # Los semestres anteriores (planner/terms/*.json) quedan congelados: nunca se regeneran.
   workflow_dispatch:
     inputs:
       term:
-        description: Código de semestre Banner (ej. 202720)
-        default: "202720"
+        description: Código de semestre Banner (vacío = el de planner/data.json)
+        default: ""
       update:
         description: Actualizar data.json desde Banner antes de publicar
         type: boolean
@@ -25,13 +28,10 @@ on:
   schedule:
     - cron: "0 9 * * *"
 
-concurrency:
-  group: planner
-  cancel-in-progress: false
-
 jobs:
   update:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.update)
+    concurrency: { group: planner-update, cancel-in-progress: false }
     runs-on: ubuntu-latest
     timeout-minutes: 330
     permissions:
@@ -47,8 +47,11 @@ jobs:
 
       - name: Descargar secciones (dumpRaw)
         env:
-          TERM_CODE: ${{ inputs.term || '202720' }}
-        run: node planner/scripts/dumpRaw.mjs "$TERM_CODE" planner/data.new.json
+          TERM_CODE: ${{ inputs.term }}
+        run: |
+          T="${TERM_CODE:-$(node -p "require('./planner/data.json').term")}"
+          echo "Semestre: $T"
+          node planner/scripts/dumpRaw.mjs "$T" planner/data.new.json
 
       - name: Diario - mezclar con los datos guardados
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.full) }}
@@ -69,6 +72,8 @@ jobs:
             const nw = JSON.parse(fs.readFileSync("planner/data.new.json", "utf8"));
             const old = JSON.parse(fs.readFileSync("planner/data.json", "utf8"));
             if (nw.sections.length < old.sections.length * 0.5) { console.error("Muy pocas secciones; no se reemplaza"); process.exit(1); }
+            if (nw.term < old.term) { console.error("Ese semestre es anterior al de data.json; los semestres anteriores no se actualizan"); process.exit(1); }
+            if (nw.term > old.term) { console.error("Semestre nuevo: primero hay que archivar el semestre actual en planner/terms/ (cambio de semestre). No se reemplaza data.json."); process.exit(1); }
           '
           mv planner/data.new.json planner/data.json
 
@@ -78,6 +83,12 @@ jobs:
 
       - name: Commit si hubo cambios
         run: |
+          # La Action nunca debe tocar semestres anteriores (congelados).
+          if [ -n "$(git status --porcelain -- planner/terms planner/terms.json)" ]; then
+            echo "::error::Hay cambios en planner/terms/ o planner/terms.json; los semestres anteriores están congelados. No se publica."
+            git status --porcelain -- planner/terms planner/terms.json
+            exit 1
+          fi
           if git diff --quiet -- planner/data.json; then
             echo "Sin cambios en data.json"
             exit 0
@@ -86,11 +97,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add planner/data.json
           git commit -m "Actualizar planner/data.json"
-          git push origin HEAD:main
+          # Reintentar si otro push llegó antes (hasta 3 intentos).
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "Publicado en el intento $i"
+              exit 0
+            fi
+            echo "Intento $i fallido"
+            if [ "$i" -lt 3 ]; then sleep 5; fi
+          done
+          echo "::error::No se pudo publicar tras 3 intentos"
+          exit 1
 
   deploy:
     needs: update
     if: ${{ !cancelled() && (needs.update.result == 'success' || needs.update.result == 'skipped') }}
+    concurrency: { group: pages, cancel-in-progress: false }
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -104,10 +126,11 @@ jobs:
         with:
           ref: main
 
-      - name: Armar sitio (solo index.html y data.json)
+      - name: Armar sitio (index.html, data.json y semestres anteriores)
         run: |
           mkdir _site
           cp planner/index.html planner/data.json _site/
+          if [ -f planner/terms.json ]; then cp planner/terms.json _site/ && cp -r planner/terms _site/; fi
 
       - uses: actions/configure-pages@v5
 
