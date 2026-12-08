@@ -1,4 +1,10 @@
-# uchiddenhorario
+# Horario
+
+Planificador de horarios UC. Lo principal está en [`planner/`](planner/README.md): una página que funciona sola, con los datos de Banner del semestre, requisitos y exportación.
+
+El resto del repo (backend, frontend, deploy) viene del proyecto original uchiddenhorario y se mantiene como referencia; los scripts de datos usan `backend/ucClient.js`.
+
+## Proyecto original (uchiddenhorario)
 
 Buscador de ramos y horarios para la plataforma de inscripción UC/Banner. El backend crea sesiones anónimas de búsqueda contra Banner, mantiene las cookies solo en memoria y entrega al frontend un token opaco temporal. No recibe credenciales UC, no toca CAS y no persiste cookies.
 

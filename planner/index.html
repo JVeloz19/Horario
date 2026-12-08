@@ -1,0 +1,2068 @@
+<title>uchiddenhorario 2027-1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Visual language: dense, neutral, utilitarian (principles borrowed from GitHub's Primer system:
+   one sans family, 14px base, 4px spacing grid, 6px radii, gray canvas + white boxes,
+   color reserved for meaning, underline tabs, joined button groups, gray default buttons). */
+:root {
+  --bg: #f6f8fa;            /* page canvas */
+  --surface: #ffffff;       /* boxes */
+  --surface-2: #f6f8fa;     /* box headers, hovered rows */
+  --ink: #1f2328;
+  --muted: #59636e;
+  --line: #d1d9e0;
+  --line-soft: #e6eaef;
+  --accent: #0969da;        /* links, focus, selected */
+  --accent-emph: #0969da;   /* primary button fill */
+  --on-accent: #ffffff;
+  --accent-soft: #ddf4ff;
+  --free: #1a7f37;          /* offered this term / approved */
+  --free-soft: #dafbe1;
+  --reserved: #9a6700;      /* soft clash (ayudantías) / recently offered */
+  --reserved-soft: #fff8c5;
+  --reserved-ink: #7d4e00;
+  --danger: #cf222e;
+  --danger-soft: #ffebe9;
+  --danger-ink: #a40e26;
+  --own: #8250df;           /* hours the viewer blocked */
+  --own-soft: #fbefff;
+  --chip: #eff2f5;
+  --edge: #8c959f;
+  --btn: #f6f8fa;
+  --btn-hover: #eff2f5;
+  --btn-line: #d1d9e0;
+  --btn-line-hover: #c4ccd5;
+  --btn-active: #e6eaef;
+  --primary-hover: #0757b8;
+  --primary-active: #064aa0;
+  --tip-bg: #25292e;
+  --tip-fg: #ffffff;
+  --overlay: 0 0 0 1px #d1d9e0, 0 6px 12px -3px rgb(37 41 46 / .08), 0 6px 18px 0 rgb(37 41 46 / .12);
+  --blk-bar: black 32%;
+  --blk-mix: 52%;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2359636e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 6px;
+  --r-lg: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #151b23; --surface-2: #1b222c; --ink: #f0f6fc; --muted: #9198a1; --line: #3d444d; --line-soft: #2a313c;
+    --accent: #4493f8; --accent-emph: #1f6feb; --on-accent: #ffffff; --accent-soft: #132a47;
+    --free: #3fb950; --free-soft: #12261b; --reserved: #d29922; --reserved-soft: #2e2511; --reserved-ink: #e3b341;
+    --danger: #f85149; --danger-soft: #35191b; --danger-ink: #ff7b72; --own: #ab7df8; --own-soft: #261c3d;
+    --chip: #212830; --edge: #656c76; --btn: #212830; --btn-hover: #262c36; --btn-line: #3d444d; --btn-line-hover: #656c76; --btn-active: #2a313c; --primary-hover: #2a7aef; --primary-active: #3685f3;
+    --tip-bg: #3d444d; --tip-fg: #f0f6fc;
+    --overlay: 0 0 0 1px #3d444d, 0 8px 24px 0 rgb(1 4 9 / .6);
+    --blk-bar: white 0%; --blk-mix: 24%;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239198a1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #151b23; --surface-2: #1b222c; --ink: #f0f6fc; --muted: #9198a1; --line: #3d444d; --line-soft: #2a313c;
+  --accent: #4493f8; --accent-emph: #1f6feb; --on-accent: #ffffff; --accent-soft: #132a47;
+  --free: #3fb950; --free-soft: #12261b; --reserved: #d29922; --reserved-soft: #2e2511; --reserved-ink: #e3b341;
+  --danger: #f85149; --danger-soft: #35191b; --danger-ink: #ff7b72; --own: #ab7df8; --own-soft: #261c3d;
+  --chip: #212830; --edge: #656c76; --btn: #212830; --btn-hover: #262c36; --btn-line: #3d444d; --btn-line-hover: #656c76; --btn-active: #2a313c; --primary-hover: #2a7aef; --primary-active: #3685f3;
+  --tip-bg: #3d444d; --tip-fg: #f0f6fc;
+  --overlay: 0 0 0 1px #3d444d, 0 8px 24px 0 rgb(1 4 9 / .6);
+  --blk-bar: white 0%; --blk-mix: 24%;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239198a1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 20px;
+  font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; padding-bottom: 48px;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+.wrap { max-width: 1360px; margin: 0 auto; display: grid; gap: 16px;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.num, .sigla, .secno, .grid, .tot, .plan small, .m { font-variant-numeric: tabular-nums; }
+
+/* ---------- app bar ---------- */
+.appbar { background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.appbar-in { max-width: 1328px; margin: 0 auto; display: flex; align-items: center; gap: 8px 16px; min-height: 56px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; flex: none; }
+.brand h1 { white-space: nowrap; }
+.brand .mark { width: 28px; height: 28px; border-radius: var(--radius); background: var(--ink); color: var(--surface); display: grid; place-items: center; flex: none; }
+.brand .mark svg { width: 16px; height: 16px; }
+.brand h1 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.term { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 2em; padding: 0 8px; white-space: nowrap; flex: none; }
+.snapshot { color: var(--muted); font-size: 12px; line-height: 18px; margin: 0 0 0 auto; text-align: right; max-width: 84ch; min-width: 0; }
+.snapshot b { color: var(--ink); font-weight: 500; }
+.snapshot .short { display: none; }
+.viewswitch { max-width: 1328px; margin: 0 auto; display: flex; gap: 4px; }
+.viewswitch button { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--muted);
+  padding: 0 8px; height: 40px; cursor: pointer; font-size: 14px; border-radius: var(--radius); }
+.viewswitch button svg { width: 16px; height: 16px; }
+.viewswitch button::before { content: ""; position: absolute; inset: 6px 0; border-radius: var(--radius); z-index: -1; }
+.viewswitch button { isolation: isolate; }
+.viewswitch button:hover::before { background: var(--btn-hover); }
+.viewswitch button:hover { color: var(--ink); }
+.viewswitch button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.viewswitch button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 16px; align-items: start; }
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .appbar-in { min-height: 48px; flex-wrap: nowrap; }
+  .brand .mark { width: 24px; height: 24px; }
+  .brand h1 { font-size: 15px; }
+  .snapshot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .snapshot .long { display: none; }
+  .snapshot .short { display: inline; }
+  .viewswitch { display: none; }
+  .wrap { padding-top: 12px; gap: 12px; }
+}
+@media (max-width: 380px) { .term { display: none; } }
+
+/* ---------- boxes, buttons, form controls ---------- */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.btn, .more > summary, .filtros > summary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink); border-radius: var(--radius); cursor: pointer;
+  font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 0 rgb(31 35 40 / .04); }
+.btn.primary { background: var(--accent-emph); border-color: rgb(31 35 40 / .15); color: var(--on-accent); }
+.btn.small, .more > summary.small { height: 28px; padding: 0 10px; font-size: 13px; }
+.linkbtn { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border: 0; background: none; color: var(--accent);
+  border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; }
+select { appearance: none; -webkit-appearance: none; height: 32px; padding: 0 28px 0 10px; border: 1px solid var(--btn-line); border-radius: var(--radius);
+  background: var(--surface) var(--chev) no-repeat right 8px center / 16px; color: var(--ink); font-size: 14px; cursor: pointer; }
+input[type="search"], input[type="text"] { height: 32px; border: 1px solid var(--btn-line); border-radius: var(--radius); background: var(--surface); padding: 0 12px; font-size: 14px; }
+input[type="search"]:focus, input[type="text"]:focus, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+input::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 16px; margin: 0; }
+
+/* ---------- search ---------- */
+.searchview { display: grid; gap: 12px; min-width: 0; }
+.search { padding: 12px; display: grid; gap: 12px; }
+.q { position: relative; display: flex; }
+.q::before { content: ""; position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat; }
+.q input { flex: 1; min-width: 0; height: 40px; padding-left: 36px; font-size: 15px; background: var(--surface); }
+.filtros { display: grid; gap: 10px; }
+.filtros > summary { display: none; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
+.filters label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
+.filters select { max-width: 190px; height: 28px; font-size: 13px; font-weight: 400; }
+.filters .toggle { color: var(--ink); font-weight: 400; }
+.days { display: inline-flex; }
+.days button { height: 28px; border: 1px solid var(--btn-line); background: var(--btn); padding: 0 10px; cursor: pointer; font-size: 13px; font-weight: 500; margin-left: -1px; border-radius: 0; }
+.days button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.days button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.days button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); position: relative; z-index: 1; }
+.toggle { cursor: pointer; }
+@media (max-width: 1000px) {
+  .filtros > summary { display: inline-flex; list-style: none; width: fit-content; height: 32px; }
+  .filtros > summary::-webkit-details-marker { display: none; }
+  .filtros > summary::after { content: ""; width: 16px; height: 16px; background: var(--chev) center / 16px no-repeat; }
+  .filtros[open] > summary::after { transform: rotate(180deg); }
+  .filtros > summary b:not(:empty) { background: var(--accent-emph); color: var(--on-accent); border-radius: 2em; padding: 0 6px; font-size: 12px; line-height: 18px; font-weight: 600; }
+  .q input { font-size: 16px; }
+}
+.slotchip { display: inline-flex; align-items: center; gap: 4px; height: 28px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--accent);
+  border-radius: 2em; padding: 0 6px 0 10px; cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.slotchip::after { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+.slotchip[hidden] { display: none; }
+.resultmeta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: 13px; padding: 0 2px; }
+#count { font-weight: 500; color: var(--ink); }
+.metaactions { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sort { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
+.sort select { height: 28px; font-size: 13px; }
+
+/* ---------- course boxes (box header + rows) ---------- */
+.results { display: grid; gap: 12px; }
+.course { overflow: hidden; }
+.course > header { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 10px 12px 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.course.min > header { border-bottom: 0; }
+.sigla { font-weight: 600; font-size: 14px; color: var(--muted); letter-spacing: 0.01em; }
+.course h2 { font-weight: 600; font-size: 14px; line-height: 20px; margin: 0; }
+.course .cmeta { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; }
+.course .cmeta .inmine { color: var(--free); font-weight: 600; }
+.course .en { flex-basis: 100%; order: 5; color: var(--muted); font-size: 12px; line-height: 16px; text-transform: lowercase; }
+.course .en::first-letter { text-transform: uppercase; }
+.fold { border: 0; background: none; color: var(--muted); border-radius: var(--radius); width: 28px; height: 28px; cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.fold svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) { .fold svg { transition: transform .15s; } }
+.course.min .fold svg { transform: rotate(-90deg); }
+.course.min .sec, .course.min .desc, .course.min .req { display: none; }
+.req { padding: 12px 16px 0; font-size: 13px; display: grid; gap: 4px; }
+.desc { padding: 6px 16px 0; font-size: 13px; }
+.req + .sec, .desc + .sec { margin-top: 12px; }
+.desc > summary, .reqnote > summary { list-style: none; display: flex; align-items: center; gap: 4px; width: fit-content; min-height: 24px; padding: 0 8px 0 2px; margin-left: -2px; border-radius: var(--radius);
+  cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 500; }
+.desc > summary::-webkit-details-marker, .reqnote > summary::-webkit-details-marker { display: none; }
+.desc > summary::before, .reqnote > summary::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 4.5L10 8l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 4.5L10 8l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.desc[open] > summary::before, .reqnote[open] > summary::before { transform: rotate(90deg); }
+.desc[open] > summary, .reqnote[open] > summary { color: var(--ink); }
+.desc p { margin: 4px 0 2px 22px; max-width: 75ch; color: var(--ink); white-space: pre-line; line-height: 20px; }
+.req .rh { color: var(--muted); font-size: 12px; font-weight: 500; }
+.req ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.req li { line-height: 20px; }
+.req .alt + .alt::before { content: "o "; color: var(--muted); font-size: 12px; }
+.req .rc { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.req button.rc { border: 0; background: none; padding: 0; cursor: pointer; color: var(--accent); }
+.req button.rc:hover { text-decoration: underline; text-underline-offset: 2px; }
+.req .rn { color: var(--ink); }
+.req .op, .req .prog { color: var(--muted); font-size: 12px; }
+.req details summary { cursor: pointer; color: var(--accent); font-size: 12px; width: fit-content; }
+.req .chainbtn { justify-self: start; margin-left: -8px; }
+
+.sec { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 12px 12px 12px 16px; border-top: 1px solid var(--line-soft); }
+header + .sec { border-top: 0; }
+.secno { font-size: 12px; color: var(--muted); line-height: 16px; }
+.secno b { display: block; color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.secbody { min-width: 0; display: grid; gap: 2px; }
+.profs { font-size: 14px; }
+.where { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.meets { display: flex; flex-wrap: wrap; gap: 2px 0; font-size: 12px; color: var(--ink); margin-top: 2px; }
+.m { white-space: nowrap; border-radius: 4px; padding: 0 4px; margin-left: -4px; }
+.m + .m { margin-left: 8px; }
+.m + .m::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--muted); vertical-align: middle; margin: 0 8px 0 -6px; opacity: .6; }
+.ofg { font-size: 12px; line-height: 18px; font-weight: 500; padding: 0 7px; border-radius: 2em; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.m.eval { color: var(--muted); font-style: italic; }
+.m.clash { background: var(--danger-soft); color: var(--danger-ink); font-weight: 500; }
+.m.clash.soft { background: var(--reserved-soft); color: var(--reserved-ink); }
+.m.clash.own { background: var(--own-soft); color: var(--own); }
+.sec > .add { height: 28px; padding: 0 12px; border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink); border-radius: var(--radius);
+  cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 0 rgb(31 35 40 / .04); display: inline-flex; align-items: center; gap: 6px; }
+.sec > .add:not(.on):not(.clash)::before { content: "+"; font-size: 15px; line-height: 1; color: var(--muted); margin-top: -1px; }
+.sec > .add.on { background: var(--free-soft); color: var(--free); border-color: color-mix(in srgb, var(--free) 40%, transparent); }
+.sec > .add.clash { color: var(--danger-ink); }
+.sec > .add.clash.soft { color: var(--reserved-ink); }
+.sec > .add.clash.own { color: var(--own); }
+@media (max-width: 640px) {
+  .sec { grid-template-columns: 60px minmax(0, 1fr); padding-left: 12px; }
+  .course > header { padding-left: 12px; }
+  .req, .desc { padding-inline: 12px; }
+  .sec > .add { grid-column: 2; justify-self: start; }
+}
+.btn.more { justify-self: center; }
+.prof { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; font-weight: 500; }
+.prof:hover { text-decoration: underline; text-underline-offset: 2px; }
+.empty { padding: 32px 20px; color: var(--muted); text-align: center; display: grid; justify-items: center; gap: 8px; text-wrap: pretty; }
+.empty::before { content: ""; width: 24px; height: 24px; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat; }
+.loading { padding: 40px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.loading::before { content: ""; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); }
+@keyframes uc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .loading::before { animation: uc-spin .8s linear infinite; } }
+
+/* ---------- bottom tab bar (phones/tablets) ---------- */
+.tabs { display: none; }
+@media (max-width: 1000px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  .tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; height: 56px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .tabs button svg { width: 20px; height: 20px; }
+  .tabs button .ti { position: relative; display: grid; place-items: center; width: 48px; height: 26px; border-radius: 13px; }
+  .tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .tabs button[aria-pressed="true"] .ti { background: var(--accent-soft); color: var(--accent); }
+  #tabcount:not(:empty) { position: absolute; top: -4px; left: 29px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-emph); color: var(--on-accent); font-size: 11px; line-height: 18px; font-weight: 600; text-align: center; border: 2px solid var(--surface); box-sizing: content-box; }
+  body[data-view="planner"] .searchview, body:not([data-view="planner"]) .planner { display: none !important; }
+  body[data-view="planner"] .snapshot, body[data-view="req"] .snapshot { visibility: hidden; }
+}
+
+/* ---------- planner ---------- */
+.planner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); padding: 0; display: grid; gap: 12px; padding-bottom: 12px; }
+.planner > *:not(.ph):not(.planbar) { margin-inline: 16px; }
+@media (max-width: 1000px) { .planner { position: static; } }
+@media (min-width: 1001px) { .planner { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; } }
+@media (min-width: 1001px) and (max-height: 860px) { .grid .cell { min-height: 36px; } }
+.planner h2 { font-weight: 600; font-size: 16px; line-height: 24px; margin: 0; }
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 12px 0 16px; }
+.ph .tot { margin-left: auto; margin-right: 4px; }
+.toast { margin: -4px 0 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 13px; line-height: 18px; color: var(--ink); overflow-wrap: anywhere; }
+.toast::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4'/%3E%3Ccircle cx='8' cy='4.9' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4'/%3E%3Ccircle cx='8' cy='4.9' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
+.toast:empty { display: none; }
+.help { position: relative; }
+.help summary { list-style: none; width: 28px; height: 28px; border-radius: var(--radius); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.help summary svg { width: 16px; height: 16px; }
+.help summary::-webkit-details-marker { display: none; }
+.helpbox { position: absolute; z-index: 20; top: 34px; left: -6px; width: 340px; background: var(--surface); border-radius: var(--r-lg); padding: 12px 16px 14px; box-shadow: var(--overlay); font-size: 13px; line-height: 18px; display: grid; gap: 6px; }
+.helpbox h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.helpbox p { margin: 0; color: var(--muted); position: relative; padding-left: 14px; }
+.helpbox p::before { content: ""; position: absolute; left: 2px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+@media (max-width: 640px) { .ph { position: relative; } .help { position: static; } .helpbox { left: 12px; right: 12px; top: 52px; width: auto; } }
+.planbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 12px; padding: 0 12px 0 8px; border-bottom: 1px solid var(--line); }
+.planbar #blockbtn { margin-bottom: 6px; }
+.plans { display: flex; flex-wrap: wrap; gap: 0 2px; align-items: flex-end; }
+.plan { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0; background: none; color: var(--muted); padding: 0 8px; font-size: 14px; cursor: pointer; border-radius: 0; }
+.plan:hover { color: var(--ink); }
+.plan::before { content: ""; position: absolute; inset: 6px 0; border-radius: var(--radius); z-index: -1; }
+.plan { isolation: isolate; }
+.plan:hover::before { background: var(--btn-hover); }
+.plan small { font-size: 12px; line-height: 18px; min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); color: var(--muted); font-weight: 500; text-align: center; }
+.plan[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.plan[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+.plan.add, .plan.del { width: 32px; justify-content: center; font-size: 16px; padding: 0; }
+.plan.del.confirm { width: auto; padding: 0 8px; color: var(--danger); font-size: 13px; font-weight: 500; }
+#blockbtn[aria-pressed="true"] { background: var(--own-soft); color: var(--own); border-color: color-mix(in srgb, var(--own) 50%, transparent); }
+.grid.blocking { outline: 2px dashed var(--own); outline-offset: 4px; border-radius: 2px; }
+/* flashes share the calendar-block language: tinted fill + 3px leading bar in the meaning color */
+.blockhint, .warn, .softnote, .ownnote { --fc: var(--own); --fs: var(--own-soft); display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: start; column-gap: 8px;
+  border-radius: var(--radius); padding: 8px 8px 8px 12px; font-size: 13px; line-height: 20px; color: var(--ink);
+  background: var(--fs); border: 1px solid color-mix(in srgb, var(--fc) 28%, transparent); box-shadow: inset 3px 0 0 var(--fc); }
+.blockhint::before, .warn::before, .softnote::before, .ownnote::before { content: ""; width: 16px; height: 16px; margin-top: 2px; background: var(--fc); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.25L14.25 13H1.75z'/%3E%3Cpath d='M8 6.5v3'/%3E%3Ccircle cx='8' cy='11.2' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.25L14.25 13H1.75z'/%3E%3Cpath d='M8 6.5v3'/%3E%3Ccircle cx='8' cy='11.2' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
+.blockhint::before, .ownnote::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='10' height='7' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='10' height='7' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.blockhint[hidden] { display: none; }
+.warn { --fc: var(--danger); --fs: var(--danger-soft); }
+.softnote { --fc: var(--reserved); --fs: var(--reserved-soft); }
+.blockhint .linkbtn { color: var(--own); height: 24px; margin: -2px 0; align-self: start; }
+@media (max-width: 640px) { .blockhint { grid-template-columns: 16px minmax(0, 1fr); } .blockhint .linkbtn { grid-column: 2; justify-self: start; margin: 4px 0 0 -8px; } }
+#clashwarn:empty { display: none; }
+#clashwarn { display: grid; gap: 8px; }
+.grid .cell.blocked { background: repeating-linear-gradient(135deg, var(--own-soft) 0 6px, transparent 6px 11px); }
+.grid .bltxt { margin: auto; font-size: 10px; color: var(--own); font-weight: 600; }
+.grid.blocking .cell { cursor: pointer; }
+.grid.blocking .cell.open:empty::before, .grid.blocking .cell.open:empty::after { display: none; }
+.more { position: relative; }
+.more summary { list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more > summary .chev { width: 16px; height: 16px; margin-right: -4px; color: var(--muted); }
+.more[open] > summary .chev { transform: rotate(180deg); }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: 300px; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--overlay); padding: 8px; display: grid; gap: 0; }
+.menu > button { display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; border-radius: var(--radius); padding: 6px 8px; min-height: 32px; cursor: pointer; font-size: 14px; color: var(--ink); }
+.menu > button svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.importbox { border-top: 1px solid var(--line-soft); margin: 8px -8px 0; padding: 12px 16px 4px; display: grid; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) {
+  .menu { position: fixed; z-index: 41; left: 0; right: 0; top: auto; bottom: 0; width: auto; border-radius: var(--r-lg) var(--r-lg) 0 0;
+    padding: 24px max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); }
+  .menu::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+  .menu > button { min-height: 48px; font-size: 15px; gap: 12px; padding-inline: 12px; }
+  .menu > button svg { width: 20px; height: 20px; }
+  .importbox { margin-inline: -12px; padding-inline: 24px; }
+  .importrow input, .importrow .btn { height: 40px; font-size: 16px; }
+  .more[open]::before { content: ""; position: fixed; inset: 0; background: rgb(1 4 9 / .4); z-index: 40; }
+}
+.importrow { display: flex; gap: 6px; }
+.importrow input { flex: 1; min-width: 0; height: 28px; font-family: var(--mono); font-size: 13px; }
+.tot { color: var(--muted); font-size: 13px; }
+.tot b { color: var(--ink); font-weight: 600; }
+
+/* weekly grid: neutral hairlines, tinted event blocks with a solid leading bar */
+.gridwrap { overflow-x: auto; }
+.grid { display: grid; grid-template-columns: 52px repeat(6, minmax(58px, 1fr)); min-width: 420px; font-size: 12px; }
+.grid .hd { text-align: center; font-weight: 500; font-size: 12px; padding: 0 0 6px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.grid .mod { color: var(--muted); padding: 4px 6px 4px 0; border-top: 1px solid var(--line-soft); line-height: 14px; font-size: 11px; text-align: right; }
+.grid .mod b { display: block; color: var(--ink); font-size: 12px; font-weight: 600; }
+.grid .cell { position: relative; border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); min-height: 44px; padding: 2px; display: flex; flex-direction: column; gap: 2px; }
+.grid .hd.sat .s { display: none; }
+@media (max-width: 640px) {
+  .gridwrap { overflow-x: visible; }
+  .grid { min-width: 0; grid-template-columns: 38px repeat(6, minmax(0, 1fr)); font-size: 11px; }
+  .grid.nosat { grid-template-columns: 38px repeat(5, minmax(0, 1fr)) 20px; }
+  .grid.nosat .hd.sat .l { display: none; } .grid.nosat .hd.sat .s { display: inline; }
+  .grid .mod { font-size: 10px; padding: 4px 4px 4px 0; }
+  .blk { padding: 2px 3px 2px 5px; font-size: 10.5px; }
+  .blk small { display: none; }
+  .planner > *:not(.ph):not(.planbar) { margin-inline: 12px; }
+  .ph { padding-left: 12px; }
+}
+.grid .lunch { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 11px; line-height: 16px; padding: 2px; background: var(--surface-2); border-top: 1px solid var(--line-soft); }
+.blk { border-radius: 4px; padding: 3px 4px 3px 7px; line-height: 14px; font-weight: 600; color: var(--ink); overflow: hidden;
+  background: color-mix(in srgb, var(--c) var(--blk-mix), var(--surface));
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--c), var(--blk-bar)); }
+.sw { background: var(--c); }
+.blk small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+.blk.clash { outline: 2px solid var(--danger); outline-offset: -2px; }
+.blk.clash.soft { outline-color: var(--reserved); }
+.blk.clash.own { outline-color: var(--own); }
+.blk { cursor: default; }
+.blk.ghost { position: absolute; inset: 2px; z-index: 1; border: 1.5px dashed var(--accent); padding: 2px 3px 2px 6px; box-shadow: none;
+  background: color-mix(in srgb, var(--c) calc(var(--blk-mix) * .8), var(--surface)); }
+.blk.ghost.clash { outline: 0; border: 2px dashed var(--danger); }
+.blk.ghost.clash.soft { border-color: var(--reserved); }
+.blk.ghost.clash.own { border-color: var(--own); }
+.grid .cell:has(.blk:not(.ghost)):has(.ghost) .blk small { display: none; }
+.grid .cell:has(.blk:not(.ghost)):has(.ghost) .blk:not(.ghost) { height: calc(50% - 2px); flex: none; }
+.grid .cell:has(.blk:not(.ghost)) .blk.ghost { top: 50%; }
+.grid .cell.open { cursor: pointer; }
+.grid .cell.slot { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.grid .cell.open:empty { flex-direction: row; align-items: center; justify-content: center; gap: 3px; color: var(--accent); font-size: 11px; font-weight: 500; }
+.grid .cell.open:empty::before {
+  content: ""; width: 11px; height: 11px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.grid .cell.open:empty::after { content: "Buscar"; }
+.grid .cell.open:empty::before, .grid .cell.open:empty::after { opacity: 0; }
+.grid .cell.open:empty:focus-visible::before, .grid .cell.open:empty:focus-visible::after { opacity: 1; }
+.grid .cell.open.slot:empty::before, .grid .cell.open.slot:empty::after { opacity: 1; }
+.grid .cell.open.slot:empty::after { content: "Quitar"; }
+.grid .cell.open.slot:empty { font-weight: 600; }
+#tip { position: fixed; z-index: 30; max-width: 280px; padding: 6px 8px; border-radius: var(--radius); background: var(--tip-bg); color: var(--tip-fg); font-size: 12px; line-height: 16px; white-space: pre-line; pointer-events: none; box-shadow: 0 6px 12px -3px rgb(1 4 9 / .2); }
+#tip b { font-weight: 600; }
+
+/* chosen courses: a plain list with hairline dividers */
+.chosen { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.chosen:has(> .note) { border: 0; }
+.chwrap { padding: 6px 2px 6px 12px; border-top: 1px solid var(--line-soft); }
+.chwrap:first-child { border-top: 0; }
+.chwrap.open { background: var(--surface-2); }
+.ch { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: 13px; min-height: 28px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; }
+.swap { background: none; border: 0; color: var(--accent); border-radius: var(--radius); height: 24px; padding: 0 6px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.alts { display: grid; gap: 0; margin: 4px 0 2px 14px; max-height: 280px; overflow-y: auto; }
+.althint { margin: 2px 8px 4px 22px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.swap { display: inline-flex; align-items: center; gap: 4px; }
+.swap::after { content: ""; width: 10px; height: 10px; background: currentColor; flex: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.swap[aria-expanded="true"]::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) { .swap::after { transition: transform .12s; } }
+/* other sections: plain text rows; the status is colored text, worded like the "Agregar · choca" button */
+.alts .alt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; text-align: left; background: transparent; border: 0; border-radius: var(--radius); padding: 5px 8px; cursor: pointer; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.alts .alt b { color: var(--ink); font-weight: 600; }
+.alts .alt .campus { font-style: normal; color: var(--ink); }
+.alts .alt .st { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.st.bad { color: var(--danger-ink); } .st.soft { color: var(--reserved-ink); } .st.own { color: var(--own); }
+.alts .alt.on { background: var(--btn-hover); }
+/* Primer-style labels: outlined, colored text; the color is the meaning */
+/* swap mode: the current section is dimmed and every alternative is drawn dashed, labeled "Sec. N" */
+.grid .blk.dim { opacity: .4; }
+.grid.swapping .blk.ghost { position: static; flex: 1 1 0; min-height: 0; cursor: pointer; }
+.grid.swapping .cell:has(.blk:not(.ghost)):has(.ghost) .blk:not(.ghost) { height: auto; flex: 1 1 0; }
+.grid.swapping .cell:has(> .blk + .blk) .blk small { display: none; }
+.grid .blk.altg:hover, .grid .blk.altg.on { border-style: solid; }
+.grid.altfocus .blk.altg:not(.on) { opacity: .3; }
+/* phone: the other sections open in a bottom sheet with a small week grid */
+#swapsheet .sheetbg { position: fixed; inset: 0; z-index: 40; background: rgb(1 4 9 / .4); }
+#swapsheet .sheet { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; max-height: 88vh; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); }
+#swapsheet .sheet::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+.sheethd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.sheethd h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+.sheethd p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.sheethd .ibtn { width: 36px; height: 36px; justify-content: center; font-size: 20px; color: var(--muted); margin: -6px -8px 0 0; }
+.mini { display: grid; grid-template-columns: 18px repeat(var(--days), minmax(0, 1fr)); margin: 12px 0 4px; font-size: 11px; }
+.mini .hd { text-align: center; color: var(--muted); padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.mini .mod { color: var(--muted); text-align: right; padding-right: 4px; border-top: 1px solid var(--line-soft); line-height: 26px; }
+.mini .mc { display: flex; gap: 2px; padding: 2px; min-height: 28px; border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+.mini .mc.busy { background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, transparent 4px 8px); }
+.mini .mb { flex: 1 1 0; min-width: 0; display: grid; place-items: center; border-radius: 3px; font-weight: 600; font-size: 11px; color: var(--ink); padding: 0; font-family: inherit; }
+.mini .mb.me { background: color-mix(in srgb, var(--c) var(--blk-mix), var(--surface)); opacity: .55; }
+.mini .mb.alt { background: color-mix(in srgb, var(--c) calc(var(--blk-mix) * .6), var(--surface)); border: 1.5px dashed var(--accent); cursor: pointer; }
+.mini .mb.alt.bad { border-color: var(--danger); } .mini .mb.alt.soft { border-color: var(--reserved); } .mini .mb.alt.own { border-color: var(--own); }
+.mini.picked .mb.alt:not(.sel) { opacity: .3; }
+.mini .mb.alt.sel { border-style: solid; }
+.minikey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 16px; color: var(--muted); margin-bottom: 8px; }
+.minikey i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.minikey .k1 { background: color-mix(in srgb, var(--c) var(--blk-mix), var(--surface)); opacity: .55; }
+.minikey .k2 { border: 1.5px dashed var(--accent); }
+.minikey .k3 { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 4px); }
+#swapsheet .alts { margin: 0 -8px; max-height: none; overflow-y: auto; flex: 1 1 auto; min-height: 96px; border-top: 1px solid var(--line-soft); padding-top: 4px; }
+#swapsheet .alts .alt { padding: 10px 8px; font-size: 14px; line-height: 20px; }
+#swapsheet .alts .alt.sel { background: var(--accent-soft); }
+#swapsheet .alts .alt.sel b { color: var(--accent); }
+.sheetft { padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.sheetft .btn { width: 100%; height: 44px; font-size: 15px; }
+body.sheet-open { overflow: hidden; }
+.grid.focus .blk:not(.hl):not(.ghost) { opacity: 0.25; }
+.grid .blk.hl { box-shadow: inset 3px 0 0 color-mix(in oklab, var(--c), var(--blk-bar)), 0 0 0 2px var(--ink) !important; }
+@media (prefers-reduced-motion: no-preference) { .grid .blk { transition: opacity .12s; } }
+.ch .x { grid-column: 4; justify-self: end; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; width: 24px; height: 24px; border-radius: var(--radius); display: grid; place-items: center; }
+.ch .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch .nm span { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+@media (pointer: coarse), (max-width: 640px) {
+  .ch .x { min-width: 36px; min-height: 36px; }
+  .help summary { width: 32px; height: 32px; }
+  .swap, .linkbtn, .days button { min-height: 36px; }
+  .days button { padding-inline: 9px; }
+  .toggle input { width: 20px; height: 20px; }
+  .okbtn, .node .ibtn { min-height: 36px; }
+  .help summary svg { width: 18px; height: 18px; }
+}
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; }
+#reqq::-webkit-calendar-picker-indicator { display: none !important; }
+
+/* ---------- prerequisite chain ----------
+   Nodes reuse the calendar-block language: white card + 3px leading bar whose color is the course's status
+   (green taught now, amber taught recently, gray no longer taught). Blue marks the target and what you can take now. */
+body[data-view="req"] .layout, body:not([data-view="req"]) .reqview { display: none !important; }
+.reqview { display: grid; gap: 12px; min-width: 0; }
+.reqbar { padding: 12px; display: grid; gap: 12px; }
+.reqbar .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; min-width: 0; }
+.reqbar form.row { flex-wrap: nowrap; gap: 8px; }
+.reqbar .q { flex: 1; min-width: 0; }
+.reqbar .q input { width: 100%; }
+.reqbar form .btn { height: 40px; padding: 0 16px; flex: none; }
+.reqbar .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.sugg:empty { display: none; }
+.sugg:not(:empty) + .toggle { margin-left: auto; }
+.sugglbl { font-size: 12px; color: var(--muted); font-weight: 500; margin-right: 2px; }
+.sugg button { height: 24px; padding: 0 10px; border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink); border-radius: 2em; cursor: pointer;
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .sugg:not(:empty) + .toggle { margin-left: 0; } .reqbar .q input { font-size: 16px; } }
+
+.st-now { --st: var(--free); }
+.st-recent { --st: var(--reserved); }
+.st-old, .st-gone { --st: var(--edge); }
+.chainbox { min-width: 0; overflow: hidden; }
+.chainhead { display: grid; gap: 8px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.chainsum { order: -1; margin: 0; font-size: 14px; line-height: 20px; }
+.chainsum b { font-weight: 600; }
+.chainsum .sep { color: var(--muted); }
+.chainsum .code { display: inline-block; font-size: 12px; line-height: 18px; padding: 0 7px; border-radius: 2em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); font-variant-numeric: tabular-nums; }
+.chainsum .stale { color: var(--reserved-ink); }
+.progress { height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; max-width: 480px; }
+.progress span { display: block; height: 100%; background: var(--free); border-radius: inherit; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 18px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { --st: transparent; width: 16px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); box-shadow: inset 3px 0 0 var(--st); flex: none; }
+.lg.st-old { --st: var(--edge); border-style: dashed; border-color: var(--muted); background: var(--surface-2); }
+.lg.ok { --st: var(--free); background: var(--free-soft); border-color: color-mix(in srgb, var(--free) 45%, transparent); }
+.lg.ready { border-color: var(--accent); }
+.lg.st-now { --st: var(--free); }
+.lg.st-recent { --st: var(--reserved); }
+
+.graph { position: relative; padding: 16px 16px 24px; overflow-x: auto; }
+.graph svg.edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.graph svg.edges path { fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round; }
+.graph svg.edges path.skip { stroke-dasharray: 1 5; stroke-width: 2; opacity: .8; }
+.graph svg.edges path.done { stroke: var(--free); stroke-opacity: .75; }
+.level { position: relative; display: grid; gap: 12px; }
+.level + .level { margin-top: 28px; }
+.level > .lh { display: flex; }
+.level > .lh span { display: inline-flex; align-items: center; gap: 6px; padding-right: 8px; background: var(--surface); font-size: 12px; line-height: 20px; font-weight: 600; color: var(--muted); position: relative; }
+.level > .lh span:not([data-n=""])::after { content: attr(data-n); min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); font-size: 12px; line-height: 18px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+.level > .nodes { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12px; }
+
+.node { --st: var(--free); position: relative; width: 232px; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 12px 0 15px; display: grid; gap: 4px; align-content: start; font-size: 13px; box-shadow: inset 3px 0 0 var(--st), 0 1px 0 rgb(31 35 40 / .04); }
+.node.st-recent { --st: var(--reserved); }
+.node.st-old, .node.st-gone { --st: var(--edge); border-style: dashed; background: var(--surface-2); }
+.node.st-old .nn, .node.st-gone .nn { color: var(--muted); }
+.node.ready { border-color: var(--accent); }
+.node.root { width: 320px; border-color: var(--accent); box-shadow: inset 3px 0 0 var(--st), 0 0 0 1px var(--accent); }
+.node.ok { background: color-mix(in srgb, var(--free-soft) 70%, var(--surface)); border-color: color-mix(in srgb, var(--free) 40%, transparent); border-style: solid; }
+.node .nh { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+.node .sig { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.node .sig svg { width: 14px; height: 14px; color: var(--free); }
+.node .rootlbl { font-size: 12px; line-height: 18px; font-weight: 500; padding: 0 7px; border-radius: 2em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.node .cr { margin-left: auto; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted); background: var(--chip); padding: 0 6px; border-radius: 2em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.node .nn { line-height: 18px; font-weight: 500; text-wrap: pretty; }
+.node .ns { font-size: 12px; line-height: 16px; color: var(--muted); }
+.node.st-recent .ns { color: var(--reserved-ink); }
+.node.ready .ns { color: var(--accent); font-weight: 600; }
+.node.ok .ns { color: var(--free); font-weight: 600; }
+.node .choice { display: grid; gap: 4px; font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 4px; }
+.node .choice select { width: 100%; font-size: 12px; height: 28px; color: var(--ink); }
+.node .choice + .and { text-align: center; color: var(--muted); font-size: 11px; line-height: 14px; }
+.node .prog, .node .shared { font-size: 12px; line-height: 16px; color: var(--muted); }
+.node .acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px -12px 0 -15px; padding: 6px 8px 6px 12px; border-top: 1px solid var(--line-soft); min-height: 41px; }
+.node .acts .go { display: inline-flex; gap: 2px; margin-left: auto; }
+.node .acts .go:empty { display: none; }
+/* "Ya lo aprobé": a check button (the real checkbox stays inside for the JS and for screen readers) */
+.okbtn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 7px; border: 1px solid var(--btn-line); border-radius: var(--radius);
+  background: var(--btn); color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+.okbtn input.okbox { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin: 0; flex: none; border: 1px solid var(--muted); border-radius: 4px; background: var(--surface) no-repeat center / 12px; cursor: pointer; }
+.okbtn input.okbox:checked { background-color: var(--free); border-color: var(--free); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5 5.5-6'/%3E%3C/svg%3E"); }
+.okbtn:has(input:checked) { background: var(--free-soft); color: var(--free); border-color: color-mix(in srgb, var(--free) 40%, transparent); }
+.okbtn input.okbox:focus-visible { outline: none; }
+.okbtn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ibtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px; border: 0; background: none; color: var(--ink); border-radius: var(--radius); cursor: pointer; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ibtn svg { width: 14px; height: 14px; color: var(--muted); }
+.blank { padding: 40px 24px; display: grid; justify-items: center; text-align: center; gap: 4px; }
+.blank > svg { width: 28px; height: 28px; color: var(--muted); margin-bottom: 8px; }
+.blank h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.blank p { margin: 0; color: var(--muted); max-width: 56ch; text-wrap: pretty; }
+.blankacts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.blankacts:empty { display: none; }
+.reqnote { font-size: 13px; color: var(--muted); }
+.reqnote p { margin: 6px 0 0 22px; max-width: 78ch; line-height: 20px; }
+@media (max-width: 640px) {
+  .node { width: calc(50% - 6px); padding: 8px 10px 0 13px; }
+  .node.root { width: 100%; }
+  .node .acts { margin: 6px -10px 0 -13px; padding: 4px 6px 6px 10px; }
+  .node .acts .go { margin-left: -6px; }
+  .node .ibtn svg { display: none; }
+  .graph { padding-inline: 8px; }
+  .chainhead { padding: 12px; }
+}
+@media (max-width: 640px) {
+  .blk small { display: none; }
+  .sec { grid-template-columns: 70px minmax(0, 1fr); }
+  .secno { white-space: nowrap; }
+  .meets { display: grid; gap: 0; }
+  .m, .m + .m { margin-left: -4px; justify-self: start; }
+  .m + .m::before { display: none; }
+  .course > header .fold { order: 3; margin-left: auto; }
+  .course h2 { flex: 1 1 0; min-width: 0; }
+  .course .cmeta { order: 4; flex-basis: 100%; margin-left: 0; }
+}
+
+/* ---------- interaction layer ----------
+   Quiet by rule: only things you can click react to the pointer, and only with a background or border shift
+   (no color jumps, no size or layout change, no content appearing). Pressed = one step darker than hover.
+   Focus ring (2px blue, offset 2px) only for keyboard focus; packed elements draw it inside (-2px).
+   Motion: 120ms on background/border only, and only when the viewer allows motion. */
+
+/* default buttons */
+.btn:hover, .more > summary:hover, .filtros > summary:hover, .sec > .add:hover, .okbtn:hover, .sugg button:hover { background: var(--btn-hover); border-color: var(--btn-line-hover); }
+.btn:active, .more > summary:active, .filtros > summary:active, .sec > .add:active, .okbtn:active, .sugg button:active,
+.more[open] > summary, .filtros[open] > summary { background: var(--btn-active); border-color: var(--btn-line-hover); box-shadow: none; }
+/* primary */
+.btn.primary:hover { background: var(--primary-hover); border-color: rgb(31 35 40 / .15); }
+.btn.primary:active { background: var(--primary-active); box-shadow: inset 0 1px 0 rgb(1 4 9 / .2); }
+/* toggled default buttons keep their meaning color, one step deeper on hover/press */
+#blockbtn[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--own) 10%, var(--own-soft)); }
+#blockbtn[aria-pressed="true"]:active { background: color-mix(in srgb, var(--own) 18%, var(--own-soft)); }
+.okbtn:has(input:checked):hover { background: color-mix(in srgb, var(--free) 10%, var(--free-soft)); border-color: color-mix(in srgb, var(--free) 55%, transparent); }
+.okbtn:has(input:checked):active { background: color-mix(in srgb, var(--free) 18%, var(--free-soft)); }
+.sec > .add.on:hover { background: color-mix(in srgb, var(--free) 10%, var(--free-soft)); border-color: color-mix(in srgb, var(--free) 55%, transparent); }
+.sec > .add.on:active { background: color-mix(in srgb, var(--free) 18%, var(--free-soft)); }
+/* "Agregar · choca": the clash color fills in on hover, deeper on press */
+.sec > .add.clash { --cc: var(--danger); --cs: var(--danger-soft); }
+.sec > .add.clash.soft { --cc: var(--reserved); --cs: var(--reserved-soft); }
+.sec > .add.clash.own { --cc: var(--own); --cs: var(--own-soft); }
+.sec > .add.clash:hover { background: var(--cs); border-color: color-mix(in srgb, var(--cc) 45%, transparent); }
+.sec > .add.clash:active { background: color-mix(in srgb, var(--cc) 14%, var(--cs)); border-color: color-mix(in srgb, var(--cc) 55%, transparent); }
+/* invisible / text buttons: neutral wash, never a color change */
+.linkbtn:hover, .swap:hover, .fold:hover, .ch .x:hover, .ibtn:hover, .help summary:hover, .menu > button:hover,
+.desc > summary:hover, .reqnote > summary:hover { background: var(--btn-hover); }
+.linkbtn:active, .swap:active, .fold:active, .ch .x:active, .ibtn:active, .help summary:active, .menu > button:active,
+.desc > summary:active, .reqnote > summary:active, .swap[aria-expanded="true"], .help[open] > summary { background: var(--btn-active); }
+.blockhint .linkbtn:hover { background: color-mix(in srgb, var(--own) 10%, transparent); }
+.blockhint .linkbtn:active { background: color-mix(in srgb, var(--own) 18%, transparent); }
+/* list rows */
+.alts .alt:first-child { border-top: 0; }
+.alts .alt:hover { background: var(--btn-hover); }
+.alts .alt:active { background: var(--btn-active); }
+/* chips and form controls */
+.slotchip:hover { background: color-mix(in srgb, var(--accent) 10%, var(--accent-soft)); border-color: var(--accent); }
+.slotchip:active { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
+select:hover, input[type="search"]:hover, input[type="text"]:hover { border-color: var(--btn-line-hover); }
+/* tabs (app bar, plans): the wash sits behind the label; selected = underline */
+.viewswitch button:active::before, .plan:active::before { background: var(--btn-active); }
+.tabs button:active .ti { background: var(--btn-hover); }
+.tabs button[aria-pressed="true"]:active .ti { background: color-mix(in srgb, var(--accent) 12%, var(--accent-soft)); }
+/* segmented days */
+.days button:hover { background: var(--btn-hover); }
+.days button:active { background: var(--btn-active); }
+.days button[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--accent) 8%, var(--accent-soft)); }
+.days button[aria-pressed="true"]:active { background: color-mix(in srgb, var(--accent) 16%, var(--accent-soft)); }
+/* grid cells: free modules are buttons (pick a slot); in block mode every module is */
+.grid .cell.open:empty:hover { background: var(--surface-2); }
+.grid .cell.open:empty:active { background: var(--btn-active); }
+.grid .cell.slot, .grid .cell.open.slot:empty:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.grid .cell.open.slot:empty:active { background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft)); }
+.grid.blocking .cell:hover { background-color: color-mix(in srgb, var(--own-soft) 70%, transparent); }
+.grid.blocking .cell:active { background-color: var(--own-soft); }
+/* disabled, for every button type */
+button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
+.btn:disabled, .btn:disabled:hover, .sec > .add:disabled, .okbtn:has(input:disabled) { background: var(--btn); color: var(--muted); border-color: var(--line-soft); box-shadow: none; }
+.btn.primary:disabled { background: color-mix(in srgb, var(--accent-emph) 45%, var(--surface)); color: color-mix(in srgb, var(--on-accent) 55%, transparent); border-color: transparent; }
+.linkbtn:disabled, .ibtn:disabled, .swap:disabled { background: none; color: var(--muted); }
+
+/* focus: inside ring where elements sit edge to edge or inside a scroller */
+.grid .cell:focus-visible, .blk:focus-visible, .viewswitch button:focus-visible, .plan:focus-visible, .days button:focus-visible,
+.menu > button:focus-visible, .alts .alt:focus-visible { outline-offset: -2px; }
+.days button:focus-visible { position: relative; z-index: 2; }
+.grid .cell:focus-visible { outline-offset: -3px; }
+.tabs button:focus-visible { outline: none; }
+.tabs button:focus-visible .ti { outline: 2px solid var(--accent); outline-offset: 0; }
+.help > summary:focus-visible, .more > summary:focus-visible { outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .more > summary, .filtros > summary, .sec > .add, .okbtn, .okbox, .sugg button, .linkbtn, .swap, .fold, .ch .x, .ibtn,
+  .help summary, .menu > button, .alts .alt, .slotchip, .days button, .grid .cell, select, input[type="search"], input[type="text"],
+  .desc > summary, .reqnote > summary, .viewswitch button::before, .plan::before, .tabs .ti {
+    transition: background-color .12s ease-out, border-color .12s ease-out;
+  }
+  .desc > summary::before, .reqnote > summary::before, .more > summary .chev, .filtros > summary::after { transition: transform .12s ease-out; }
+  /* menus and popovers: a short fade, no bounce */
+  @keyframes uc-pop { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes uc-sheet { from { transform: translateY(16px); opacity: 0; } }
+  @keyframes uc-fade { from { opacity: 0; } }
+  .more[open] .menu, .help[open] .helpbox { animation: uc-pop .12s ease-out; }
+  #tip:not([hidden]) { animation: uc-fade .08s ease-out; }
+  .toast:not(:empty) { animation: uc-fade .15s ease-out; }
+  .desc[open] > p, .reqnote[open] > p { animation: uc-fade .12s ease-out; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+  .more[open] .menu { animation: uc-sheet .16s ease-out; }
+  .more[open]::before { animation: uc-fade .16s ease-out; }
+  #swapsheet.enter .sheet { animation: uc-sheet .16s ease-out; }
+  #swapsheet.enter .sheetbg { animation: uc-fade .16s ease-out; }
+}
+.graph svg.edges path.co { stroke: var(--accent); stroke-dasharray: 5 4; opacity: 1; }
+.level > .nodes > .node.isco { margin-left: 20px; }
+@media (max-width: 640px) { .level > .nodes > .node.isco { margin-left: 0; } }
+.node .coreq { font-size: 12px; color: var(--accent-fg, var(--accent)); }
+.legend .lg.co { width: 16px; height: 0; border: 0; border-top: 2px dashed var(--accent); background: none; border-radius: 0; align-self: center; }
+.req .cotag { font-size: 11px; color: var(--muted); }
+</style>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M6 6.25v7.5M10 6.25v7.5"/><rect x="6.75" y="8" width="2.5" height="2.25" rx=".4" fill="currentColor" stroke="none"/></svg></span>
+      <h1>uchiddenhorario</h1><span class="term">2027-1</span>
+    </div>
+    <p class="snapshot" id="snap">Cargando la oferta de cursos…</p>
+  </div>
+  <nav class="viewswitch" role="group" aria-label="Vista"><button type="button" data-view="search" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5"/></svg>Horario</button><button type="button" data-view="req" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="1.75" width="5" height="3.5" rx="1"/><rect x="1.5" y="10.75" width="5" height="3.5" rx="1"/><rect x="9.5" y="10.75" width="5" height="3.5" rx="1"/><path d="M8 5.25V8M4 10.75V8h8v2.75"/></svg>Cadena de requisitos</button></nav>
+</header>
+<div class="wrap">
+
+  <div class="layout">
+    <section class="searchview" aria-label="Buscar cursos" style="display:grid;gap:12px;min-width:0">
+      <form class="panel search" id="form" autocomplete="off">
+        <div class="q">
+          <input id="q" type="search" placeholder="Sigla, nombre del ramo, profesor o NRC (ej. IIC1103, intro progra, Lobel)" aria-label="Buscar">
+        </div>
+        <details class="filtros" id="filtros" open><summary>Filtros <b id="nfiltros"></b></summary>
+        <div class="filters">
+          <label for="campus">Campus <select id="campus"><option value="">Todos</option></select></label>
+          <label for="formato">Formato <select id="formato"><option value="">Todos</option></select></label>
+          <label for="area">OFG <select id="area"><option value="">Todos los ramos</option><option value="*">Cualquier área OFG</option></select></label>
+          <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><label for="desde">Entre <select id="desde"></select></label>
+          <label for="hasta">y <select id="hasta"></select></label></span>
+          <span class="days" id="days" role="group" aria-label="Solo estos días"></span>
+          <button type="button" class="slotchip" id="slotchip" hidden></button>
+        </div>
+        <div class="filters">
+          <label for="choques">Choques con mi horario <select id="choques"><option value="">Permitir</option><option value="none">Sin choques</option><option value="ayu">Solo entre ayudantías</option></select></label>
+          <label class="toggle" for="indesc"><input type="checkbox" id="indesc"> Buscar también en la descripción</label>
+        </div>
+        </details>
+      </form>
+      <div class="resultmeta"><span id="count"></span><span class="metaactions"><label class="sort" for="orden">Ordenar <select id="orden"><option value="">Relevancia</option><option value="hora">Más temprano</option><option value="tarde">Más tarde</option><option value="crmenos">Menos créditos</option><option value="crmas">Más créditos</option><option value="sigla">Sigla</option></select></label><button type="button" class="linkbtn" id="foldall">Minimizar todos</button><button type="button" class="linkbtn" id="clear">Limpiar filtros</button></span></div>
+      <div class="results" id="results"><div class="panel loading" id="loading">Descargando secciones…</div></div>
+    </section>
+
+    <aside class="panel planner" aria-label="Mi horario">
+      <div class="ph">
+        <h2>Mi horario</h2>
+        <details class="help" id="help"><summary aria-label="Cómo usar el horario"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.2a1.9 1.9 0 0 1 3.7.5c0 1.3-1.9 1.6-1.9 2.8"/><circle cx="8" cy="11.6" r=".4" fill="currentColor"/></svg></summary>
+          <div class="helpbox">
+            <h3>Cómo usar el horario</h3>
+            <p>Haz clic en un módulo vacío para buscar ramos con clase ahí que no choquen.</p>
+            <p>Deja el mouse sobre “Agregar” para ver la sección punteada en la grilla antes de agregarla.</p>
+            <p>“Cambiar” muestra las otras secciones de un ramo para reemplazar la tuya.</p>
+            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. “+” crea una copia del plan actual.</p>
+            <p>“Bloquear horas” marca módulos no disponibles: la búsqueda sin choques y la vista previa los respetan.</p>
+            <p>Tu horario se guarda solo en este navegador.</p>
+          </div>
+        </details>
+        <span class="tot" id="tot"></span>
+        <button type="button" class="btn primary small" id="copy">Copiar NRCs</button>
+        <details class="more" id="moremenu"><summary class="btn small" aria-label="Más opciones">Más<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></summary>
+          <div class="menu" role="menu">
+            <button type="button" role="menuitem" id="exportics"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5M8 8.5v3.5M6.5 10.5L8 12l1.5-1.5"/></svg>Exportar a mi calendario (.ics)</button>
+            <button type="button" role="menuitem" id="exportpng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg>Guardar como imagen (.png)</button>
+            <button type="button" role="menuitem" id="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3M7.25 4.75l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.75 11.25l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/></svg>Compartir este plan</button>
+            <div class="importbox">
+              <label for="importin">Importar NRCs como plan nuevo</label>
+              <div class="importrow"><input id="importin" type="text" inputmode="numeric" placeholder="33261 28246 …"><button type="button" class="btn small" id="importbtn">Importar</button></div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+      <div class="planbar"><div class="plans" id="plans" role="tablist" aria-label="Planes"></div><button type="button" class="btn small" id="blockbtn" aria-pressed="false">Bloquear horas</button></div>
+      <div class="blockhint" id="blockhint" hidden>Haz clic en los módulos en que no puedes tener clases (trabajo, deporte…). Cuentan como ocupados al buscar y al revisar choques. <button type="button" class="linkbtn" id="unblockall">Desbloquear todo</button></div>
+      <div id="clashwarn"></div>
+      <div class="gridwrap"><div class="grid" id="grid"></div></div>
+      <div class="chosen" id="chosen"></div>
+      <div id="tip" role="tooltip" hidden></div>
+    </aside>
+  </div>
+
+  <section class="reqview" aria-label="Cadena de requisitos">
+    <div class="panel reqbar">
+      <form class="row" id="reqform" autocomplete="off">
+        <div class="q"><input id="reqq" type="search" list="reqlist" placeholder="Ramo al que quieres llegar (ej. IIC2440)" aria-label="Ramo objetivo"></div>
+        <datalist id="reqlist"></datalist>
+        <button type="submit" class="btn primary">Ver cadena</button>
+      </form>
+      <div class="row sub">
+        <div class="sugg" id="reqsugg"></div>
+        <label class="toggle" for="showold"><input type="checkbox" id="showold"> Mostrar opciones con ramos que ya no se dictan</label>
+      </div>
+    </div>
+    <div id="chain"></div>
+    <details class="reqnote"><summary>¿Cómo sé si un ramo todavía se dicta?</summary>
+      <p>Para cada sigla busqué el último semestre en que Banner la ofreció (revisa desde 2022). Si se dicta en 2027-1 aparece en verde; si no, pero sí en 2025 o 2026, en amarillo (puede que se dicte solo en el otro semestre). Si la última vez fue antes de 2025, o no aparece desde 2022, lo marco como que ya no se dicta: suelen ser ramos de mallas antiguas que Banner mantiene como alternativa para quienes ya los aprobaron.</p>
+      <p>Por eso, cuando un requisito tiene varias opciones, elijo por defecto una cuyos ramos se dicten en 2027-1 y escondo las opciones formadas solo por ramos que ya no se dictan. Puedes cambiar cualquier opción con su selector o mostrar todas con la casilla de arriba.</p>
+    </details>
+  </section>
+</div>
+<nav class="tabs" aria-label="Vista">
+  <button type="button" data-view="search" aria-pressed="true"><span class="ti"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg></span>Buscar</button>
+  <button type="button" data-view="planner" aria-pressed="false"><span class="ti"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/></svg><span id="tabcount"></span></span>Mi horario</button>
+  <button type="button" data-view="req" aria-pressed="false"><span class="ti"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="6" height="4.5" rx="1.2"/><rect x="2.5" y="13" width="6" height="4.5" rx="1.2"/><rect x="11.5" y="13" width="6" height="4.5" rx="1.2"/><path d="M10 7v3M5.5 13v-3h9v3"/></svg></span>Requisitos</button>
+</nav>
+
+<script>
+(() => {
+  const MODS = [
+    ['08:20', '09:30'], ['09:40', '10:50'], ['11:00', '12:10'], ['12:20', '13:30'],
+    ['14:50', '16:00'], ['16:10', '17:20'], ['17:30', '18:40'], ['18:50', '20:00'], ['20:10', '21:20'],
+  ];
+  const DAYN = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const TYPE = { CLAS: 'Cátedra', AYU: 'Ayudantía', LAB: 'Lab', TAL: 'Taller', PRA: 'Práctica', TES: 'Tesis', SUP: 'Superv.', TER: 'Terreno', LIB: 'Libre', EXAM: 'Examen' };
+  // Mix a #rrggbb color toward white by t (0..1).
+  const lighten = (hex, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
+  const COLORS = ['#9fd8c6', '#f2c48d', '#b9c7f0', '#f0a9a0', '#d4e39b', '#d8b4e8', '#95d0e6', '#f3d27a', '#c7c0b4', '#a8e0a0'];
+  const STORE = 'uchiddenhorario:artifact:2027-1';
+  const PAGE = 25;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const isEval = (type) => /^(INT\d*|EXAM)$/.test(type);
+  const typeName = (t) => TYPE[t] || (/^INT(\d+)$/.test(t) ? `I${t.slice(3)}` : t);
+
+  let DATA = null, byNrc = new Map(), byCode = new Map(), courses = [];
+  let shown = PAGE;
+  // Plans: several alternative horarios (Plan A, B, …); `mine` is always the current plan's NRC list.
+  const PLANS_KEY = STORE + ':plans', BLOCK_KEY = STORE + ':blocked', MAX_PLANS = 6;
+  let plans = [], cur = 0;
+  loadPlans();
+  let mine = plans[cur].nrcs;
+  let confirmDel = false;
+  // Blocked modules ("d-i"), shared by every plan: hours the viewer is not available.
+  let blocked = new Set((() => {
+    try { const v = JSON.parse(localStorage.getItem(BLOCK_KEY) || '[]'); return Array.isArray(v) ? v.filter((k) => /^[0-5]-[0-8]$/.test(k)) : []; }
+    catch { return []; }
+  })());
+  let blockMode = false;
+  let lastShown = [];
+  const openDesc = new Set(); // descriptions the viewer expanded, kept open across re-renders
+  const folded = new Set((() => {
+    try { const v = JSON.parse(localStorage.getItem(STORE + ':min') || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; }
+    catch { return []; }
+  })());
+  function saveFolded() { try { localStorage.setItem(STORE + ':min', JSON.stringify([...folded])); } catch { /* storage unavailable */ } }
+  const state = { days: new Set(), slot: null }; // slot: {d, i} = module picked in the grid
+  let previewNrc = null; // section hovered in the results, drawn dashed in the grid
+  let previewReplace = null; // while previewing a swap: the section in my horario it would replace
+  let swapOpen = null; // course whose other sections are listed under "Mi horario"
+  const startMin = (s) => (s.wk.length ? Math.min(...s.wk.map((w) => w.a)) : null);
+  const endMin = (s) => (s.wk.length ? Math.max(...s.wk.map((w) => w.b)) : null);
+
+  function loadMine() {
+    try { const v = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 30) : []; }
+    catch { return []; }
+  }
+  function loadPlans() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PLANS_KEY) || 'null');
+      if (v && Array.isArray(v.plans) && v.plans.length) {
+        plans = v.plans.slice(0, MAX_PLANS).map((p, i) => ({
+          name: typeof p.name === 'string' && p.name ? p.name.slice(0, 24) : `Plan ${'ABCDEF'[i]}`,
+          nrcs: Array.isArray(p.nrcs) ? p.nrcs.filter((x) => typeof x === 'string').slice(0, 30) : [],
+        }));
+        cur = Math.min(Math.max(0, Number(v.cur) || 0), plans.length - 1);
+        return;
+      }
+    } catch { /* fall through to the single legacy list */ }
+    plans = [{ name: 'Plan A', nrcs: loadMine() }]; cur = 0;
+  }
+  function saveMine() {
+    plans[cur].nrcs = mine;
+    try {
+      localStorage.setItem(PLANS_KEY, JSON.stringify({ plans, cur }));
+      localStorage.setItem(STORE, JSON.stringify(mine));
+    } catch { /* storage unavailable */ }
+  }
+  function saveBlocked() { try { localStorage.setItem(BLOCK_KEY, JSON.stringify([...blocked])); } catch { /* storage unavailable */ } }
+  const nextPlanName = () => { const used = new Set(plans.map((p) => p.name)); return `Plan ${[...'ABCDEF'].find((l) => !used.has(`Plan ${l}`)) || plans.length + 1}`; };
+  // Blocked modules as blocks, so clash checks treat them like an occupied class.
+  const blockedBlocks = () => [...blocked].map((k) => { const [d, i] = k.split('-').map(Number); return { d, a: toMin(MODS[i][0]), b: toMin(MODS[i][1]), type: 'BLOQ' }; });
+
+  // Weekly (non-evaluation) blocks of a section as {d, a, b, type}.
+  function weekly(sec) {
+    const out = [];
+    for (const [type, days, a, b] of sec.m) {
+      if (isEval(type) || !a || !b) continue;
+      for (const d of days) out.push({ d, a: toMin(a), b: toMin(b), type });
+    }
+    return out;
+  }
+  const overlaps = (x, y) => x.d === y.d && x.a < y.b && y.a < x.b;
+
+  // Blocks of `sec` that overlap a block already in my horario. `soft` = ayudantía that only hits ayudantías.
+  function clashesWithMine(sec, exclude = null) {
+    const mineBlocks = mine.filter((n) => n !== sec.n && n !== exclude).map((n) => byNrc.get(n)).filter(Boolean).flatMap((s) => weekly(s).map((w) => ({ ...w, c: s.c })));
+    const bb = blockedBlocks();
+    const out = [];
+    for (const w of weekly(sec)) {
+      const hits = mineBlocks.filter((o) => overlaps(w, o));
+      if (hits.length) out.push({ ...w, soft: w.type === 'AYU' && hits.every((o) => o.type === 'AYU'), with: [...new Set(hits.map((o) => o.c))] });
+      else if (bb.some((o) => overlaps(w, o))) out.push({ ...w, own: true });
+    }
+    return out;
+  }
+
+  async function load() {
+    const res = await fetch('data.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const reader = res.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $('loading').textContent = `Descargando secciones… ${(got / 1e6).toFixed(1)} MB`;
+    }
+    const buf = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { buf.set(c, o); o += c.length; }
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  function prepare() {
+    const groups = new Map();
+    for (const s of DATA.sections) {
+      byNrc.set(s.n, s);
+      // Banner's placeholder for "no instructor assigned yet".
+      s.p = s.p.filter((p) => !/^fijar por\b/i.test(p));
+      s.a = s.a || [];
+      const areaNames = s.a.map((a) => (DATA.areas || {})[a] || a);
+      const [desc = '', en = ''] = (DATA.desc || {})[s.c] || [];
+      // Banner caps titles at 30 chars; the syllabus carries the full Spanish name.
+      s.tShort = s.t;
+      s.t = (DATA.full || {})[s.c] || s.t;
+      s.hay = norm([s.c, s.t, s.tShort, en, s.p.join(' '), s.n, DATA.subjects[s.c.replace(/\d.*$/, '')] || '', areaNames.join(' '), s.a.length ? 'ofg' : ''].join(' '));
+      s.wk = weekly(s);
+      if (!groups.has(s.c)) groups.set(s.c, { c: s.c, t: s.t, cr: s.cr, secs: [], d: desc, en, dn: norm(desc) });
+      s.g = groups.get(s.c);
+      s.g.secs.push(s);
+    }
+    for (const g of groups.values()) byCode.set(g.c, g);
+    courses = [...groups.values()].sort((a, b) => a.c.localeCompare(b.c, 'es', { numeric: true }));
+    for (const g of courses) g.secs.sort((a, b) => Number(a.s) - Number(b.s));
+    mine = mine.filter((n) => byNrc.has(n));
+
+    const fill = (sel, values) => { for (const v of values) sel.insertAdjacentHTML('beforeend', `<option>${esc(v)}</option>`); };
+    const count = (k) => [...new Set(DATA.sections.map((s) => s[k]))].sort((a, b) => a.localeCompare(b, 'es'));
+    fill($('campus'), count('ca'));
+    fill($('formato'), count('f'));
+    for (const [code, name] of Object.entries(DATA.areas || {})) {
+      const n = DATA.sections.filter((s) => s.a.includes(code)).length;
+      $('area').insertAdjacentHTML('beforeend', `<option value="${esc(code)}">${esc(name)} (${n})</option>`);
+    }
+    MODS.forEach(([a, b], i) => {
+      $('desde').insertAdjacentHTML('beforeend', `<option value="${i}">${a}</option>`);
+      $('hasta').insertAdjacentHTML('beforeend', `<option value="${i}">${b}</option>`);
+    });
+    $('hasta').value = String(MODS.length - 1);
+    DAYN.slice(0, 6).forEach((d, i) => $('days').insertAdjacentHTML('beforeend', `<button type="button" data-d="${i}" aria-pressed="false">${d}</button>`));
+
+    const when = new Date(DATA.snapshot);
+    $('snap').innerHTML = `<span class="long">Foto de Banner UC del <b>${when.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</b>: ${DATA.sections.length.toLocaleString('es-CL')} secciones de ${courses.length.toLocaleString('es-CL')} ramos. No es en vivo.</span><span class="short">Banner ${when.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')} · no es en vivo</span>`;
+  }
+
+  function matches(s, f) {
+    if (f.tokens.length && !f.tokens.every((t) => s.hay.includes(t) || (f.indesc && s.g.dn.includes(t)))) return false;
+    if (f.campus && s.ca !== f.campus) return false;
+    if (f.formato && s.f !== f.formato) return false;
+    if (f.area === '*' ? !s.a.length : f.area && !s.a.includes(f.area)) return false;
+    if (f.days.size && s.wk.some((w) => !f.days.has(w.d))) return false;
+    if (f.limitTime && s.wk.some((w) => w.a < f.from || w.b > f.to)) return false;
+    if ((f.days.size || f.limitTime) && s.wk.length === 0) return false;
+    if (f.slot && !s.wk.some((w) => w.d === f.slot.d && w.a < f.slot.b && f.slot.a < w.b)) return false;
+    if (f.choques) {
+      const cl = clashesWithMine(s);
+      if (f.choques === 'none' ? cl.length : cl.some((c) => !c.soft)) return false;
+    }
+    return true;
+  }
+
+  function currentFilters() {
+    const raw = norm($('q').value).trim();
+    const from = Number($('desde').value), to = Number($('hasta').value);
+    return {
+      raw, tokens: raw.split(/\s+/).filter(Boolean),
+      campus: $('campus').value, formato: $('formato').value, area: $('area').value,
+      choques: $('choques').value, indesc: $('indesc').checked, days: state.days,
+      limitTime: from > 0 || to < MODS.length - 1, from: toMin(MODS[from][0]), to: toMin(MODS[Math.max(from, to)][1]),
+      slot: state.slot ? { d: state.slot.d, a: toMin(MODS[state.slot.i][0]), b: toMin(MODS[state.slot.i][1]) } : null,
+      orden: $('orden').value,
+    };
+  }
+
+  function rank(g, raw) {
+    const c = norm(g.c), t = norm(g.t), en = norm(g.en);
+    if (c === raw.replace(/\s/g, '')) return 0;
+    if (c.startsWith(raw)) return 1;
+    if (t === raw || en === raw) return 2;
+    if (t.startsWith(raw) || en.startsWith(raw)) return 3;
+    if (t.includes(raw) || en.includes(raw)) return 4;
+    if (g.secs[0].hay.includes(raw)) return 5;
+    return 6;
+  }
+
+  function meetHtml(s, clashes) {
+    const weeklyM = s.m.filter(([type]) => !isEval(type));
+    if (!weeklyM.length) return '<span class="m eval">Sin horario semanal</span>';
+    return weeklyM.map(([type, days, a, b]) => {
+      const ev = false;
+      const hit = !a ? [] : clashes.filter((c) => c.type === type && days.includes(c.d) && toMin(a) === c.a);
+      const clash = !hit.length ? '' : hit.every((c) => c.soft) ? ' clash soft' : hit.every((c) => c.own) ? ' clash own' : ' clash';
+      const dd = days.map((d) => DAYN[d]).join('·');
+      const time = a ? `${a}–${b}` : 'sin hora';
+      return `<span class="m${ev ? ' eval' : ''}${clash}"${clash ? ` title="${clash.includes('soft') ? 'Tope entre ayudantías' : clash.includes('own') ? 'Cae en tus horas bloqueadas' : 'Choca con tu horario'}"` : ''}>${esc(typeName(type))} ${dd ? esc(dd) + ' ' : ''}${esc(time)}</span>`;
+    }).join('');
+  }
+
+  // Sorts courses (stable, so relevance breaks ties) and the sections inside each course.
+  // Sections with no fixed schedule go last when sorting by time.
+  function sortResults(out, orden) {
+    const NONE = 1e5;
+    const secKey = {
+      hora: (s) => startMin(s) ?? NONE,
+      tarde: (s) => -(endMin(s) ?? -NONE),
+    }[orden];
+    if (secKey) for (const o of out) o.secs = [...o.secs].sort((x, y) => secKey(x) - secKey(y));
+    const cr = (o) => Number(o.g.cr) || 0;
+    const groupKey = {
+      hora: (o) => secKey(o.secs[0]),
+      tarde: (o) => secKey(o.secs[0]),
+      crmenos: (o) => cr(o),
+      crmas: (o) => -cr(o),
+    }[orden];
+    if (groupKey) out.sort((x, y) => groupKey(x) - groupKey(y));
+    else if (orden === 'sigla') out.sort((x, y) => x.g.c.localeCompare(y.g.c, 'es', { numeric: true }));
+  }
+
+  function slotLabel(slot) {
+    const [a, b] = MODS[slot.i];
+    return `${DAYN[slot.d]} · módulo ${slot.i + 1} (${a}–${b})`;
+  }
+
+  // Prerequisites from Banner: data.req[code] = [expr, programs?]; expr uses siglas joined by " y " / " o ".
+  // Top-level "o" splits options (any one is enough); inside an option every "y" item is needed.
+  function splitTop(e, sep) {
+    const out = []; let d = 0, start = 0;
+    for (let i = 0; i < e.length; i++) {
+      if (e[i] === '(') d++; else if (e[i] === ')') d--;
+      else if (d === 0 && e.startsWith(sep, i)) { out.push(e.slice(start, i)); start = i + sep.length; i += sep.length - 1; }
+    }
+    out.push(e.slice(start));
+    return out.map(unwrapParens).filter(Boolean);
+  }
+  // Drop parentheses only when one pair wraps the whole text: "(A o B)" -> "A o B", but not "(A o B) y (C o D)".
+  function unwrapParens(e) {
+    e = e.trim();
+    while (e.startsWith('(') && e.endsWith(')')) {
+      let d = 0, wraps = true;
+      for (let i = 0; i < e.length - 1; i++) { if (e[i] === '(') d++; else if (e[i] === ')') d--; if (d === 0) { wraps = false; break; } }
+      if (!wraps) break;
+      e = e.slice(1, -1).trim();
+    }
+    return e;
+  }
+  const courseName = (code) => byCode.get(code)?.t || (DATA.reqNames || {})[code] || '';
+  // Tokenize first, so a "y" inside a course name is never styled as an operator.
+  function reqPart(text, owner) {
+    return text.split(/(\[[^\]]+\]|\b[A-Z]{2,4}\d{3,4}[A-Z]?\b~?| y | o )/).map((tok) => {
+      if (!tok) return '';
+      if (tok === ' y ' || tok === ' o ') return ` <span class="op">${tok.trim()}</span> `;
+      if (tok.startsWith('[')) return `<span class="prog">alumno de ${esc(tok.slice(1, -1))}</span>`;
+      if (/^[A-Z]{2,4}\d{3,4}[A-Z]?~?$/.test(tok)) {
+        const co = tok.endsWith('~') || (owner && coPair(owner, tok.replace(/~$/, ''))); tok = tok.replace(/~$/, '');
+        const name = courseName(tok);
+        const chip = byCode.has(tok) ? `<button type="button" class="rc" data-code="${tok}" title="Buscar ${tok}">${tok}</button>` : `<span class="rc">${tok}</span>`;
+        return `${chip}${name ? ` <span class="rn">${esc(name)}</span>` : ''}${co ? ' <span class="cotag">(correquisito: puede ser el mismo semestre)</span>' : ''}`;
+      }
+      return esc(tok);
+    }).join('');
+  }
+  function reqHtml(code) {
+    const r = (DATA.req || {})[code];
+    if (!r) return '';
+    const [expr, programs = []] = r;
+    const opts = expr ? splitTop(expr, ' o ') : [];
+    const progLine = programs.length ? `<div class="prog">${opts.length ? 'O ser alumno de' : 'Solo alumnos de'}: ${programs.map(esc).join(', ')}</div>` : '';
+    if (opts.length <= 1) {
+      const items = opts.length ? splitTop(opts[0], ' y ') : [];
+      return `<div class="req">${items.length ? `<span class="rh">Requisitos${items.length > 1 ? ' (todos)' : ''}:</span><ul>${items.map((it) => `<li>${reqPart(it, code)}</li>`).join('')}</ul>` : ''}${progLine}${items.length ? chainBtn(code) : ''}</div>`;
+    }
+    const li = (o) => `<li class="alt">${splitTop(o, ' y ').map((x) => reqPart(x, code)).join(' <span class="op">+</span> ')}</li>`;
+    const shownN = 2;
+    const more = opts.length > shownN ? `<details><summary>Ver ${opts.length - shownN} opci${opts.length - shownN > 1 ? 'ones' : 'ón'} más</summary><ul>${opts.slice(shownN).map(li).join('')}</ul></details>` : '';
+    return `<div class="req"><span class="rh">Requisitos (basta una opción):</span><ul>${opts.slice(0, shownN).map(li).join('')}</ul>${more}${progLine}${chainBtn(code)}</div>`;
+  }
+
+
+  // ---------- Prerequisite chain ----------
+  const CHAIN_KEY = STORE + ':cadena';
+  const RECENT_FROM = '202520';   // seen in 2025 or later counts as still taught
+  let chain = (() => {
+    try { const v = JSON.parse(localStorage.getItem(CHAIN_KEY) || '{}'); return { root: typeof v.root === 'string' ? v.root : '', ok: Array.isArray(v.ok) ? v.ok : [], pick: v.pick && typeof v.pick === 'object' ? v.pick : {} }; }
+    catch { return { root: '', ok: [], pick: {} }; }
+  })();
+  const approved = new Set(chain.ok);
+  const saveChain = () => { try { localStorage.setItem(CHAIN_KEY, JSON.stringify({ root: chain.root, ok: [...approved], pick: chain.pick })); } catch { /* storage unavailable */ } };
+  const chainBtn = (code) => `<button type="button" class="linkbtn chainbtn" data-code="${esc(code)}">Ver cadena de requisitos</button>`;
+  const termLabel = (t) => `${t.slice(0, 4)}${{ 20: '-1', 22: '-2', 24: ' TAV', 21: ' TAV' }[t.slice(4)] || ''}`;
+  function status(code) {
+    if (byCode.has(code)) return 'now';
+    if (!DATA.hist) return 'recent';   // history not loaded yet: don't call anything discontinued
+    const h = DATA.hist[code];
+    if (!h) return 'gone';
+    return h >= RECENT_FROM ? 'recent' : 'old';
+  }
+  function statusText(code) {
+    const st = status(code), h = (DATA.hist || {})[code];
+    if (st === 'now') return 'Se dicta en 2027-1';
+    if (st === 'recent') return h ? `No en 2027-1 · último: ${termLabel(h)}` : 'No se dicta en 2027-1';
+    if (st === 'old') return `No se dicta desde ${termLabel(h)}`;
+    return 'Sin registro desde 2022';
+  }
+  const active = (code) => status(code) === 'now' || status(code) === 'recent';
+
+  // "(A y B) o C" -> {op:'or', kids:[{op:'and', kids:['A','B']}, 'C']}; 'y' binds tighter than 'o'.
+  const treeCache = new Map();
+  function reqTree(code) {
+    if (treeCache.has(code)) return treeCache.get(code);
+    const r = (DATA.req || {})[code];
+    let tree = null;
+    if (r && r[0]) {
+      const toks = r[0].match(/\(|\)|\[[^\]]+\]|\b[A-Z]{2,4}\d{3,4}[A-Z]?\b~?|\by\b|\bo\b/g) || [];
+      let i = 0;
+      const atom = () => {
+        const t = toks[i++];
+        if (t === '(') { const e = orExpr(); if (toks[i] === ')') i++; return e; }
+        return t && t !== ')' && t !== 'y' && t !== 'o' ? t : null;
+      };
+      const join = (op, next) => () => {
+        const kids = [next()].filter(Boolean);
+        while (toks[i] === op) { i++; const k = next(); if (k) kids.push(k); }
+        return kids.length > 1 ? { op: op === 'o' ? 'or' : 'and', kids } : kids[0] || null;
+      };
+      const andExpr = join('y', atom), orExpr = join('o', andExpr);
+      tree = orExpr();
+    }
+    treeCache.set(code, tree);
+    return tree;
+  }
+  const leaves = (t) => (!t ? [] : typeof t === 'string' ? [t] : t.kids.flatMap(leaves));
+  const isCode = (t) => typeof t === 'string' && !t.startsWith('[');
+  // "IIC2233~" = may be taken in the same semester (correquisito).
+  const bare = (c) => c.replace(/~$/, '');
+  const isCo = (c) => c.endsWith('~');
+  // Correquisitos go both ways: the lab lists the course as a plain prerequisite while the course says the lab
+  // may be taken in parallel. If either side says "same semester", treat the pair as correquisitos.
+  let coPairs = null;
+  const coPair = (a, b) => {
+    if (!coPairs) {
+      coPairs = new Set();
+      for (const [x, r] of Object.entries(DATA.req || {})) for (const m of (r[0] || '').matchAll(/\b([A-Z]{2,4}\d{3,4}[A-Z]?)~/g)) { coPairs.add(`${x}|${m[1]}`); coPairs.add(`${m[1]}|${x}`); }
+    }
+    return coPairs.has(`${a}|${b}`);
+  };
+  const hidden = (t) => !$('showold').checked && leaves(t).filter(isCode).length > 0 && leaves(t).filter(isCode).every((c) => !active(bare(c)));
+  // Lower is better: already approved, then taught now, then recently; old courses and program-only options last.
+  // An option costs every course it would add to the chain, its own prerequisites included (cheapest way each).
+  const costMemo = new Map();
+  function courseCost(code, stack = new Set()) {
+    if (approved.has(code)) return 0;
+    if (costMemo.has(code)) return costMemo.get(code);
+    if (stack.has(code)) return 1;
+    const n = (active(code) ? 1 : 15) + cost(reqTree(code), new Set(stack).add(code));
+    costMemo.set(code, n);
+    return n;
+  }
+  function cost(t, stack = new Set()) {
+    if (!t) return 0;
+    if (typeof t === 'string') return isCode(t) ? courseCost(bare(t), stack) : 40;
+    if (t.op === 'and') return t.kids.reduce((n, k) => n + cost(k, stack), 0);
+    const vis = t.kids.filter((k) => !hidden(k));
+    return Math.min(...(vis.length ? vis : t.kids).map((k) => cost(k, stack)));
+  }
+  // Courses the chosen options require, walking each OR through the viewer's pick (or the cheapest option).
+  function chosen(code, t = reqTree(code), path = 'r', out = { codes: [], progs: [], choices: [], co: new Set() }) {
+    if (!t) return out;
+    if (typeof t === 'string') { if (!isCode(t)) out.progs.push(t); else { out.codes.push(bare(t)); if (isCo(t) || coPair(code, bare(t))) out.co.add(bare(t)); } return out; }
+    if (t.op === 'and') { t.kids.forEach((k, i) => chosen(code, k, `${path}.${i}`, out)); return out; }
+    const key = `${code}|${path}`;
+    const idx = t.kids.map((k, i) => i);
+    const visible = idx.filter((i) => !hidden(t.kids[i]));
+    const pool = visible.length ? visible : idx;
+    let pick = chain.pick[key];
+    // Default: an option already passed, else one whose courses are all taught in 2027-1, else one still taught lately.
+    const all = (i, ok) => leaves(t.kids[i]).every((c) => isCode(c) && (approved.has(bare(c)) || ok(bare(c))));
+    if (!pool.includes(pick)) pick = pool.find((i) => leaves(t.kids[i]).every((c) => approved.has(bare(c)))) ?? pool.find((i) => all(i, (c) => status(c) === 'now')) ?? pool.find((i) => all(i, active)) ?? pool.reduce((b, i) => (cost(t.kids[i]) < cost(t.kids[b]) ? i : b), pool[0]);
+    out.choices.push({ key, t, pick, pool });
+    return chosen(code, t.kids[pick], `${path}.${pick}`, out);
+  }
+  const optLabel = (t) => leaves(t).map((c) => (isCode(c) ? bare(c) + (isCo(c) ? ' (en paralelo)' : '') + (active(bare(c)) ? '' : ' (ya no se dicta)') : `alumno de ${c.slice(1, -1)}`)).join(t.op === 'and' || typeof t === 'string' ? ' + ' : ' / ');
+
+  function buildChain(root) {
+    // depth = longest distance from the root, so every arrow points one or more rows up.
+    // A correquisito sits on the same row as the course that asks for it (it can be taken that same semester).
+    const depth = new Map([[root, 0]]), info = new Map(), parents = new Map(), coEdges = new Set(), coOf = new Map();
+    const visit = (code, d, trail) => {
+      if (trail.has(code)) return;
+      if ((depth.get(code) ?? -1) < d) depth.set(code, d);
+      if (!info.has(code)) info.set(code, approved.has(code) && code !== root ? { codes: [], progs: [], choices: [], co: new Set() } : chosen(code));
+      const t = new Set(trail).add(code);
+      for (const c of info.get(code).codes) {
+        if (!parents.has(c)) parents.set(c, new Set());
+        parents.get(c).add(code);
+        const co = info.get(code).co?.has(c);
+        if (co) { coEdges.add(`${c}|${code}`); if (!coOf.has(c)) coOf.set(c, new Set()); coOf.get(c).add(code); }
+        const dc = co ? d : d + 1;
+        // Courses that are no longer taught end the chain: Banner rarely keeps their own prerequisites.
+        if (active(c) || (DATA.req || {})[c]) visit(c, dc, t); else if ((depth.get(c) ?? -1) < dc) { depth.set(c, dc); info.set(c, { codes: [], progs: [], choices: [], co: new Set() }); }
+      }
+    };
+    visit(root, 0, new Set());
+    const levels = [];
+    for (const [c, d] of depth) (levels[d] ||= []).push(c);
+    for (const l of levels) l.sort((a, b) => (a === root ? -1 : b === root ? 1 : 0) || (DATA.req?.[b] ? 1 : 0) - (DATA.req?.[a] ? 1 : 0) || a.localeCompare(b));
+    // Keep each correquisito right next to the course on its row that asks for it.
+    levels.forEach((l, d) => {
+      const sameRow = (c) => [...(coOf.get(c) || [])].some((p) => depth.get(p) === d);
+      const out = [], placed = new Set();
+      const put = (c) => { if (placed.has(c)) return; placed.add(c); out.push(c); l.filter((x) => sameRow(x) && coOf.get(x).has(c)).forEach(put); };
+      l.filter((c) => !sameRow(c)).forEach(put);
+      l.forEach(put);
+      levels[d] = out;
+    });
+    return { levels, info, parents, depth, coEdges, coOf, root };
+  }
+  // Ready = not approved and everything its chosen option asks for is approved.
+  // Correquisitos don't block: they can be taken in the same semester.
+  // A correquisito counts if it's passed or could itself be taken now (the pair is taken together).
+  const isReady = (code, g, seen = new Set([code])) => !approved.has(code) && !g.info.get(code)?.progs.length
+    && g.info.get(code)?.codes.every((c) => approved.has(c) || (g.info.get(code).co?.has(c) && (seen.has(c) || isReady(c, g, new Set(seen).add(c)))));
+
+  const ICO = {
+    check: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+    list: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5"/></svg>',
+    target: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5.5" y="1.75" width="5" height="3.5" rx="1"/><rect x="1.5" y="10.75" width="5" height="3.5" rx="1"/><rect x="9.5" y="10.75" width="5" height="3.5" rx="1"/><path d="M8 5.25V8M4 10.75V8h8v2.75"/></svg>',
+    graph: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4M6.5 16v-4h11v4"/></svg>',
+  };
+  function nodeHtml(code, g, isRoot) {
+    const st = status(code), inf = g.info.get(code) || { codes: [], progs: [], choices: [], co: new Set() };
+    const ok = approved.has(code), ready = isReady(code, g) && inf.codes.length > 0;
+    const sec = byCode.get(code);
+    const name = courseName(code) || 'Nombre no disponible';
+    const groups = ok ? [] : inf.choices.map(({ key, t, pick, pool }) => ({ key, pick, opts: t.kids.map((k, i) => ({ k, i })).filter(({ i }) => pool.includes(i)) })).filter((x) => x.opts.length > 1);
+    const choices = groups.map(({ key, pick, opts }, gi) => `<label class="choice">${groups.length > 1 ? `Requisito ${gi + 1} de ${groups.length} · elige una opción` : `Elige una de ${opts.length} opciones`}<select data-key="${esc(key)}">${opts.map(({ k, i }) => `<option value="${i}"${i === pick ? ' selected' : ''}>${esc(optLabel(k))}</option>`).join('')}</select></label>`).join('<div class="and">y</div>');
+    const ownProgs = ((DATA.req || {})[code] || [])[1] || [];
+    const progs = [...inf.progs.map((p) => p.slice(1, -1)), ...ownProgs];
+    const nParents = g.parents.get(code)?.size || 0;
+    const stText = ok ? 'Aprobado' : ready ? 'Puedes tomarlo: tienes sus requisitos' : st === 'now' ? '' : statusText(code);
+    const inRowCo = [...(g.coOf.get(code) || [])].some((p) => g.depth.get(p) === g.depth.get(code));
+    return `<div class="node st-${st}${inRowCo ? ' isco' : ''}${isRoot ? ' root' : ''}${ok ? ' ok' : ''}${ready && !ok ? ' ready' : ''}" data-code="${esc(code)}">
+      <div class="nh"><span class="sig">${ok ? ICO.check : ''}${esc(code)}</span>${isRoot ? '<span class="rootlbl">Objetivo</span>' : ''}${sec ? `<span class="cr" title="Créditos">${sec.cr} cr</span>` : ''}</div>
+      <div class="nn">${esc(name)}</div>
+      ${stText ? `<div class="ns">${esc(stText)}</div>` : ''}
+      ${choices}
+      ${progs.length && !ok ? `<div class="prog" title="${esc(progs.join(', '))}">${inf.codes.length || inf.choices.length ? 'O ser alumno de' : 'Solo alumnos de'} ${progs.length > 1 ? `${progs.length} carreras` : esc(progs[0])}</div>` : ''}
+      ${g.coOf.get(code)?.size && !ok ? `<div class="coreq">Correquisito de ${[...g.coOf.get(code)].map(esc).join(', ')}: puedes tomarlo el mismo semestre</div>` : ''}
+      ${nParents > 1 ? `<div class="shared">Lo piden ${nParents} ramos de esta cadena</div>` : ''}
+      <div class="acts">${isRoot ? '' : `<label class="okbtn"><input type="checkbox" class="okbox" data-code="${esc(code)}"${ok ? ' checked' : ''}><span>Ya lo aprobé</span></label>`}
+        <span class="go">${sec ? `<button type="button" class="ibtn gosearch" data-code="${esc(code)}" aria-label="Ver las secciones de ${esc(code)} en el buscador">${ICO.list}Secciones</button>` : ''}${!isRoot && ((DATA.req || {})[code] || [])[0] ? `<button type="button" class="ibtn reroot" data-code="${esc(code)}" aria-label="Ver la cadena de ${esc(code)}">${ICO.target}Centrar</button>` : ''}</span></div>
+    </div>`;
+  }
+
+  function renderChain() {
+    if (!DATA) return;
+    const own = [...new Set(mine.map((n) => byNrc.get(n)?.c).filter((c) => c && (DATA.req || {})[c]))].slice(0, 6);
+    $('reqsugg').innerHTML = own.length ? `<span class="sugglbl">De tu horario</span>${own.map((c) => `<button type="button" data-code="${c}" aria-label="Ver la cadena de ${c}">${c}</button>`).join('')}` : '';
+    const root = chain.root;
+    if (!root) { $('chain').innerHTML = `<div class="panel blank">${ICO.graph}<h3>Elige el ramo al que quieres llegar</h3><p>La cadena se arma hacia atrás: arriba el ramo, abajo sus requisitos, y así hasta los ramos sin requisitos.</p><div class="blankacts">${['IIC2440', 'IIC3633'].filter((c) => (DATA.req || {})[c]).map((c) => `<button type="button" class="btn small reroot" data-code="${c}">Probar con ${c}</button>`).join('')}</div></div>`; return; }
+    $('reqq').value = root;
+    if (!((DATA.req || {})[root] || [])[0]) { $('chain').innerHTML = `<div class="panel blank">${ICO.check}<h3>${esc(root)} no tiene requisitos de ramos</h3><p>${courseName(root) ? `${esc(courseName(root))}: ` : ''}Banner no le pide ningún ramo previo.</p></div>`; return; }
+    costMemo.clear();
+    const g = buildChain(root);
+    const all = [...g.depth.keys()].filter((c) => c !== root);
+    const todo = all.filter((c) => !approved.has(c));
+    const readyNow = todo.filter((c) => isReady(c, g) && status(c) === 'now');
+    const stale = todo.filter((c) => !active(c));
+    const rows = g.levels.map((codes, d) => `<div class="level"><div class="lh"><span data-n="${d === 0 ? (codes.length > 1 ? codes.length : '') : codes.length}">${d === 0 ? (codes.length > 1 ? 'Objetivo y correquisitos' : 'Objetivo') : d === 1 ? 'Requisitos directos' : `${d} pasos antes`}</span></div><div class="nodes">${codes.map((c) => nodeHtml(c, g, c === root)).join('')}</div></div>`).join('');
+    $('chain').innerHTML = `
+      <div class="panel chainbox">
+        <div class="chainhead">
+          <div class="progress" role="img" aria-label="${all.length - todo.length} de ${all.length} requisitos aprobados"><span style="width:${all.length ? Math.round((all.length - todo.length) / all.length * 100) : 100}%"></span></div>
+          <p class="chainsum">${todo.length ? `Te faltan <b>${todo.length}</b> de ${all.length} ramos en ${g.levels.length - 1} nivel${g.levels.length > 2 ? 'es' : ''}` : '<b>Tienes todos los requisitos.</b>'}${readyNow.length ? `<span class="sep"> · </span><span class="nowlist">Puedes tomar ahora: ${readyNow.map((c) => `<b class="code">${c}</b>`).join(' ')}</span>` : ''}${stale.length ? `<span class="sep"> · </span><span class="stale">${stale.length} ya no se dicta${stale.length > 1 ? 'n' : ''}: elige otra opción en el ramo que lo pide</span>` : ''}</p>
+          <div class="legend" aria-label="Leyenda"><span><i class="lg st-now"></i>Se dicta en 2027-1</span><span><i class="lg st-recent"></i>No este semestre, sí hace poco</span><span><i class="lg st-old"></i>Ya no se dicta</span><span><i class="lg ok"></i>Aprobado</span><span><i class="lg ready"></i>Puedes tomarlo</span><span><i class="lg co"></i>Correquisito (mismo semestre)</span></div>
+        </div>
+        <div class="graph" id="graph"><svg class="edges" aria-hidden="true"></svg>${rows}</div>
+      </div>`;
+    drawEdges(g);
+  }
+  function drawEdges(g) {
+    const box = $('graph'); if (!box) return;
+    const svg = box.querySelector('svg.edges');
+    const o = box.getBoundingClientRect();
+    svg.setAttribute('width', box.scrollWidth); svg.setAttribute('height', box.scrollHeight);
+    const at = (c) => box.querySelector(`.node[data-code="${CSS.escape(c)}"]`)?.getBoundingClientRect();
+    let paths = '';
+    for (const [child, ps] of g.parents) {
+      const a = at(child); if (!a) continue;
+      for (const p of ps) {
+        const b = at(p); if (!b) continue;
+        if (g.coEdges.has(`${child}|${p}`) && Math.abs(a.top - b.top) < 4) {
+          // Same row: a short horizontal link between the facing sides.
+          const leftFirst = a.left < b.left;
+          const xa = (leftFirst ? a.right : a.left) - o.left + box.scrollLeft, xb = (leftFirst ? b.left : b.right) - o.left + box.scrollLeft;
+          const ya = a.top + Math.min(a.height, b.height) / 2 - o.top;
+          paths += `<path class="co${approved.has(child) ? ' done' : ''}" d="M${xa},${ya} L${xb},${ya}"/>`;
+          continue;
+        }
+        const x1 = a.left + a.width / 2 - o.left + box.scrollLeft, y1 = a.top - o.top;
+        const x2 = b.left + b.width / 2 - o.left + box.scrollLeft, y2 = b.bottom - o.top;
+        const my = (y1 + y2) / 2;
+        const skip = g.depth.get(child) - g.depth.get(p) > 1;
+        const co = g.coEdges.has(`${child}|${p}`);
+        const d = skip
+          // Skips a row: go around the side of the nodes in between (6px outside the child's edge), dashed.
+          ? (() => { const right = x2 >= x1; const xs = (right ? a.right : a.left) - o.left + box.scrollLeft + (right ? 6 : -6); return `M${x1},${y1} C${x1},${y1 - 14} ${xs},${y1 - 14} ${xs},${y1 - 28} L${xs},${y2 + 28} C${xs},${y2 + 14} ${x2},${y2 + 14} ${x2},${y2}`; })()
+          : `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+        const path = `<path class="${approved.has(child) ? 'done' : ''}${skip ? ' skip' : ''}${co ? ' co' : ''}" d="${d}"/>`;
+        paths = skip ? path + paths : paths + path;
+      }
+    }
+    svg.innerHTML = paths;
+  }
+  let edgeTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(edgeTimer); edgeTimer = setTimeout(() => document.body.dataset.view === 'req' && renderChain(), 120); });
+  function openChain(code) {
+    chain.root = String(code || '').trim().toUpperCase(); saveChain();
+    setView('req');
+  }
+  $('reqform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('reqq').value.trim();
+    const m = v.toUpperCase().match(/\b[A-Z]{2,4}\d{3,4}[A-Z]?\b/);
+    const hit = m ? m[0] : courses.find((g) => norm(g.t).includes(norm(v)) && (DATA.req || {})[g.c])?.c;
+    openChain(hit || v);
+  });
+  $('showold').addEventListener('change', renderChain);
+  $('reqsugg').addEventListener('click', (e) => { const b = e.target.closest('button[data-code]'); if (b) openChain(b.dataset.code); });
+  $('chain').addEventListener('change', (e) => {
+    const sel = e.target.closest('select[data-key]');
+    if (sel) { chain.pick[sel.dataset.key] = Number(sel.value); saveChain(); renderChain(); return; }
+    const box = e.target.closest('input.okbox');
+    if (box) { box.checked ? approved.add(box.dataset.code) : approved.delete(box.dataset.code); saveChain(); renderChain(); document.querySelector(`input.okbox[data-code="${CSS.escape(box.dataset.code)}"]`)?.focus(); }
+  });
+  $('chain').addEventListener('click', (e) => {
+    const r = e.target.closest('button.reroot');
+    if (r) { openChain(r.dataset.code); return; }
+    const s = e.target.closest('button.gosearch');
+    if (s) { $('q').value = s.dataset.code; shown = PAGE; setView('search'); render(); }
+  });
+
+  function render() {
+    if (!DATA) return;
+    const chip = $('slotchip');
+    chip.hidden = !state.slot;
+    if (state.slot) { chip.textContent = `Con clase el ${slotLabel(state.slot)}`; chip.setAttribute('aria-label', `Quitar filtro: clase el ${slotLabel(state.slot)}`); }
+    const f = currentFilters();
+    const nf = [f.campus, f.formato, f.area, f.choques, f.days.size, f.limitTime, f.slot, $('indesc').checked].filter(Boolean).length;
+    $('nfiltros').textContent = nf ? String(nf) : '';
+    const anyFilter = f.tokens.length || f.campus || f.formato || f.area || f.choques || f.days.size || f.limitTime || f.slot;
+    const out = [];
+    let nSec = 0;
+    if (anyFilter) {
+      for (const g of courses) {
+        const secs = g.secs.filter((s) => matches(s, f));
+        if (secs.length) { out.push({ g, secs }); nSec += secs.length; }
+      }
+      if (f.raw) out.sort((x, y) => rank(x.g, f.raw) - rank(y.g, f.raw));
+      sortResults(out, f.orden);
+    }
+    $('count').textContent = anyFilter
+      ? `${out.length.toLocaleString('es-CL')} ramo${out.length === 1 ? '' : 's'}, ${nSec.toLocaleString('es-CL')} secci${nSec === 1 ? 'ón' : 'ones'}`
+      : 'Escribe algo o elige un filtro';
+    if (!anyFilter) { $('results').innerHTML = '<div class="panel empty">Busca por sigla, nombre, profesor o NRC. También puedes filtrar por campus, días y horario sin escribir nada.</div>'; return; }
+    if (!out.length) { $('results').innerHTML = '<div class="panel empty">No hay secciones con esa combinación. Prueba quitar algún filtro o buscar por otra palabra.</div>'; return; }
+
+    lastShown = out.slice(0, shown).map(({ g }) => g.c);
+    $('foldall').textContent = lastShown.length && lastShown.every((c) => folded.has(c)) ? 'Expandir todos' : 'Minimizar todos';
+    const html = out.slice(0, shown).map(({ g, secs }) => {
+      const min = folded.has(g.c);
+      const inMine = secs.filter((s) => mine.includes(s.n)).length;
+      return `
+      <article class="panel course${min ? ' min' : ''}">
+        <header><span class="sigla">${esc(g.c)}</span><h2>${esc(g.t)}</h2>
+          <span class="cmeta">${esc(g.cr ?? '?')} cr · ${secs.length === g.secs.length ? `${secs.length} sec.` : `${secs.length} de ${g.secs.length} sec.`}${inMine ? ' · <span class="inmine">en tu horario</span>' : ''}</span>
+          <button type="button" class="fold" data-course="${esc(g.c)}" aria-expanded="${!min}" aria-label="${min ? 'Expandir' : 'Minimizar'} ${esc(g.c)}" title="${min ? 'Expandir' : 'Minimizar'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+          ${g.en ? `<span class="en" lang="en">${esc(g.en)}</span>` : ''}</header>
+        ${reqHtml(g.c)}
+        ${g.d ? `<details class="desc"${openDesc.has(g.c) ? ' open' : ''} data-course="${esc(g.c)}"><summary>Descripción</summary><p>${esc(g.d)}</p></details>` : ''}
+        ${secs.map((s) => {
+          const on = mine.includes(s.n);
+          const clashes = on ? [] : clashesWithMine(s);
+          return `<div class="sec" data-nrc="${esc(s.n)}">
+            <div class="secno"><b>Sec. ${esc(s.s)}</b>NRC ${esc(s.n)}</div>
+            <div class="secbody">
+              <div class="profs">${s.p.length ? s.p.map((p) => `<button type="button" class="prof" data-prof="${esc(p)}" title="Ver todos los ramos de ${esc(p)}">${esc(p)}</button>`).join(', ') : 'Profesor por confirmar'}</div>
+              <div class="where">${esc(s.ca)} · ${esc(s.f)} ${s.a.map((a) => `<span class="ofg" title="Optativo de Formación General">OFG · ${esc((DATA.areas || {})[a] || a)}</span>`).join(' ')}</div>
+              <div class="meets">${meetHtml(s, clashes)}</div>
+            </div>
+            <button type="button" class="add${on ? ' on' : clashes.some((c) => !c.soft && !c.own) ? ' clash' : clashes.some((c) => c.own) ? ' clash own' : clashes.length ? ' clash soft' : ''}" data-nrc="${esc(s.n)}">${on ? 'En mi horario ✓' : clashes.some((c) => !c.soft && !c.own) ? 'Agregar · choca' : clashes.some((c) => c.own) ? 'Agregar · hora bloqueada' : clashes.length ? 'Agregar · tope ayud.' : 'Agregar'}</button>
+          </div>`;
+        }).join('')}
+      </article>`;
+    }).join('');
+    const more = out.length > shown ? `<button type="button" class="btn more" id="more">Mostrar más ramos (${(out.length - shown).toLocaleString('es-CL')} restantes)</button>` : '';
+    $('results').innerHTML = html + more;
+  }
+
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  function tipText(x, cls) {
+    const lines = [`${x.s.c}-${x.s.s} · ${x.s.t}`, `${TYPE[x.type] || typeName(x.type)} · ${DAYN[x.d]} ${hhmm(x.a)}–${hhmm(x.b)}`, `Campus ${x.s.ca || 'por confirmar'}${x.s.f && x.s.f !== 'Presencial' ? ` · ${x.s.f}` : ''}`];
+    if (x.s.p.length) lines.push(x.s.p.join(', '));
+    if (x.ghost) lines.push(cls.includes('soft') ? 'Vista previa: tope solo con otra ayudantía' : cls.includes('own') ? 'Vista previa: cae en tus horas bloqueadas' : cls ? 'Vista previa: choca con tu horario' : 'Vista previa: cabe sin choques');
+    else if (cls.includes('own')) lines.push('Cae en tus horas bloqueadas');
+    else if (cls.includes('soft')) lines.push('Tope solo con otra ayudantía');
+    if (x.alt) lines.push('Clic para cambiarte a esta sección');
+    else if (cls) lines.push('Choca con otro ramo de tu horario');
+    return lines.join('\n');
+  }
+
+  const color = (n) => COLORS[mine.indexOf(n) % COLORS.length];
+  const weeklyText = (s) => s.m.filter(([t, , a]) => !isEval(t) && a).map(([t, days, a]) => `${typeName(t)} ${days.map((d) => DAYN[d]).join('·')} ${a}`).join(' · ') || 'Sin horario fijo';
+
+  // ---- Swapping sections. Up to MULTI_ALTS alternatives are all drawn in the grid at once; with more, only the one hovered.
+  const MULTI_ALTS = 5;
+  const isPhone = () => matchMedia('(max-width: 640px)').matches;
+  function swapCtx() {
+    if (!swapOpen) return null;
+    const cur = mine.map((n) => byNrc.get(n)).find((s) => s && s.c === swapOpen);
+    return cur ? { cur, alts: cur.g.secs.filter((s) => s.n !== cur.n) } : null;
+  }
+  // Status of an alternative as short colored text, the same words as the "Agregar · choca" button. Empty when it fits.
+  function altStatus(s, cur) {
+    const cl = clashesWithMine(s, cur.n);
+    const hard = cl.filter((c) => !c.soft && !c.own);
+    if (hard.length) return { cls: 'bad', text: `choca con ${[...new Set(hard.flatMap((c) => c.with))].join(', ')}` };
+    if (cl.some((c) => c.own)) return { cls: 'own', text: 'hora bloqueada' };
+    if (cl.length) return { cls: 'soft', text: 'tope ayud.' };
+    return { cls: '', text: '' };
+  }
+  const SHORT_TYPE = { CLAS: '', AYU: 'Ayud. ', LAB: 'Lab. ' };
+  const shortWhen = (s) => s.m.filter(([t, , a]) => !isEval(t) && a)
+    .map(([t, days, a]) => `${t in SHORT_TYPE ? SHORT_TYPE[t] : typeName(t) + ' '}${days.map((d) => DAYN[d]).join('·')} ${a}`).join(' · ') || 'sin horario fijo';
+  // "Gabriela Ilse Aguilera Vallejos" -> "Gabriela Aguilera"
+  const shortProf = (s) => {
+    if (!s.p.length) return 'profesor por confirmar';
+    const w = s.p[0].split(/\s+/), name = w.length >= 3 ? `${w[0]} ${w[w.length - 2]}` : s.p[0];
+    return s.p.length > 1 ? `${name} y otros` : name;
+  };
+  function altRows(sw, sel = null) {
+    return sw.alts.map((s) => {
+      const st = altStatus(s, sw.cur);
+      return `<button type="button" class="alt${sel === s.n ? ' sel' : ''}" role="listitem" data-nrc="${esc(s.n)}" data-from="${esc(sw.cur.n)}"${sel !== null ? ` aria-pressed="${sel === s.n}"` : ''} title="${esc(`Sec. ${s.s} · ${s.p.join(', ') || 'Profesor por confirmar'} · Campus ${s.ca || 'por confirmar'}`)}">`
+        + `<span><b>Sec. ${esc(s.s)}</b> · ${esc(shortWhen(s))} · ${esc(shortProf(s))}${s.ca && s.ca !== sw.cur.ca ? ` · <em class="campus">${esc(s.ca)}</em>` : ''}</span>${st.text ? `<span class="st ${st.cls}">${esc(st.text)}</span>` : ''}</button>`;
+    }).join('');
+  }
+
+  // Draws the weekly grid. While previewing a swap (previewReplace), the section being replaced is left out.
+  // Returns the clash sets so renderPlanner can word the warnings.
+  function renderGrid() {
+    const secs = mine.map((n) => byNrc.get(n)).filter(Boolean);
+    const pv = previewNrc && !mine.includes(previewNrc) ? byNrc.get(previewNrc) : null;
+    const sw = swapCtx();
+    const multi = sw && !pv && !blockMode && !isPhone() && sw.alts.length <= MULTI_ALTS ? sw : null;
+    const blocks = secs.filter((s) => !(pv && s.n === previewReplace)).flatMap((s) => s.wk.map((w) => ({ ...w, s })));
+    // A block is a hard clash if it overlaps anything other than ayudantía-vs-ayudantía.
+    const hardSet = new Set(), softSet = new Set();
+    blocks.forEach((x, i) => blocks.forEach((y, j) => {
+      if (i < j && x.s.n !== y.s.n && overlaps(x, y)) {
+        const set = x.type === 'AYU' && y.type === 'AYU' ? softSet : hardSet;
+        set.add(x); set.add(y);
+      }
+    }));
+    // Classes that fall in a blocked module.
+    const bb = blockedBlocks();
+    const blockedSet = new Set(blocks.filter((x) => bb.some((o) => overlaps(x, o))));
+    // Previewed section: dashed blocks, flagged where they would clash.
+    const ghostOf = (s, w, against, alt) => {
+      const hits = against.filter((o) => overlaps(w, o));
+      const g = { ...w, s, ghost: true, alt };
+      if (hits.length) (w.type === 'AYU' && hits.every((o) => o.type === 'AYU') ? softSet : hardSet).add(g);
+      else if (bb.some((o) => overlaps(w, o))) blockedSet.add(g);
+      return g;
+    };
+    // Swap mode: every alternative, checked as if the current section were already gone.
+    const others = multi ? blocks.filter((o) => o.s.n !== multi.cur.n) : blocks;
+    const ghosts = pv ? pv.wk.map((w) => ghostOf(pv, w, blocks, false))
+      : multi ? multi.alts.flatMap((s) => s.wk.map((w) => ghostOf(s, w, others, true))) : [];
+    const clashCls = (x) => (hardSet.has(x) ? ' clash' : blockedSet.has(x) ? ' clash own' : softSet.has(x) ? ' clash soft' : '');
+    // Preview blocks take the color the course would get once added (or the replaced section's, when swapping);
+    // ayudantías use a lighter tint of that same color.
+    const pvColor = multi ? color(multi.cur.n) : pv && previewReplace && mine.includes(previewReplace) ? color(previewReplace) : COLORS[mine.length % COLORS.length];
+    const ghostBg = (type) => (type === 'AYU' ? lighten(pvColor, 0.55) : pvColor);
+
+    let g = '<div></div>' + DAYN.slice(0, 5).map((d) => `<div class="hd">${d}</div>`).join('') + `<div class="hd sat"><span class="l">${DAYN[5]}</span><span class="s">S</span></div>`;
+    const satUsed = blocks.some((x) => x.d === 5) || ghosts.some((x) => x.d === 5) || [...blocked].some((k) => k.startsWith('5-')) || blockMode;
+    MODS.forEach(([a, b], i) => {
+      if (i === 4) g += '<div class="lunch">Almuerzo 13:30–14:50</div>';
+      const ma = toMin(a), mb = toMin(b);
+      g += `<div class="mod"><b>${i + 1}</b>${a}</div>`;
+      for (let d = 0; d < 6; d++) {
+        const here = blocks.filter((x) => x.d === d && x.a < mb && ma < x.b);
+        const ghostHere = ghosts.filter((x) => x.d === d && x.a < mb && ma < x.b);
+        const picked = state.slot && state.slot.d === d && state.slot.i === i;
+        const isBlocked = blocked.has(`${d}-${i}`);
+        const open = !here.length && !isBlocked && !blockMode;
+        const label = `Buscar ramos con clase el ${slotLabel({ d, i })}`;
+        const blockLabel = `${isBlocked ? 'Desbloquear' : 'Bloquear'} ${slotLabel({ d, i })}`;
+        const attrs = blockMode ? ` tabindex="0" role="button" aria-pressed="${isBlocked}" aria-label="${esc(blockLabel)}" title="${esc(blockLabel)}"`
+          : open ? ` tabindex="0" role="button" aria-pressed="${picked}" aria-label="${esc(label)}" title="${esc(picked ? 'Quitar este filtro' : label)}"` : '';
+        g += `<div class="cell${open ? ' open' : ''}${picked && open ? ' slot' : ''}${isBlocked ? ' blocked' : ''}" data-d="${d}" data-i="${i}"${attrs}>${isBlocked && !here.length && !ghostHere.length ? '<span class="bltxt">Bloqueado</span>' : ''}${here.map((x) => `<div class="blk${clashCls(x)}${multi && x.s.n === multi.cur.n ? ' dim' : ''}" data-nrc="${esc(x.s.n)}" style="--c:${color(x.s.n)}" tabindex="0" aria-label="${esc(tipText(x, clashCls(x)))}" data-tip="${esc(tipText(x, clashCls(x)))}">${esc(x.s.c)}<small>${esc(typeName(x.type))}</small></div>`).join('')}${ghostHere.map((x) => x.alt
+          ? `<div class="blk ghost altg${clashCls(x)}" data-nrc="${esc(x.s.n)}" data-from="${esc(multi.cur.n)}" style="--c:${ghostBg(x.type)}" tabindex="0" role="button" aria-label="${esc(`Cambiar a la sección ${x.s.s}. ${tipText(x, clashCls(x))}`)}" data-tip="${esc(tipText(x, clashCls(x)))}">Sec. ${esc(x.s.s)}<small>${esc(typeName(x.type))}</small></div>`
+          : `<div class="blk ghost${clashCls(x)}" style="--c:${ghostBg(x.type)}" data-tip="${esc(tipText(x, clashCls(x)))}" aria-hidden="true">${esc(x.s.c)}<small>${esc(typeName(x.type))}</small></div>`).join('')}</div>`;
+      }
+    });
+    $('grid').innerHTML = g;
+    $('grid').classList.remove('focus');
+    $('grid').classList.toggle('blocking', blockMode);
+    $('grid').classList.toggle('nosat', !satUsed);
+    $('grid').classList.toggle('swapping', !!multi);
+    $('grid').classList.remove('altfocus');
+    return { hardSet, softSet, blockedSet };
+  }
+
+  // Other sections of a course in my horario, offered as swaps. Clashes are checked as if `cur` were already gone.
+  function altsHtml(cur) {
+    const sw = { cur, alts: cur.g.secs.filter((s) => s.n !== cur.n) };
+    const hint = sw.alts.length <= MULTI_ALTS ? 'Aparecen punteadas en la grilla: haz clic en una para cambiarte.' : 'Pasa el mouse por una sección para verla en la grilla.';
+    return `<p class="althint">${hint}</p><div class="alts" role="list" aria-label="Otras secciones de ${esc(cur.c)}">${altRows(sw)}</div>`;
+  }
+
+  function renderPlanner() {
+    if (!DATA) return;
+    const secs = mine.map((n) => byNrc.get(n)).filter(Boolean);
+    const { hardSet, softSet, blockedSet } = renderGrid();
+    renderPlans();
+
+    const cr = secs.reduce((t, s) => t + (Number(s.cr) || 0), 0);
+    $('tot').innerHTML = secs.length ? `<b>${secs.length}</b> ramo${secs.length === 1 ? '' : 's'} · <b>${cr}</b> créditos` : '';
+    $('tabcount').textContent = secs.length ? String(secs.length) : '';
+    const offGrid = secs.filter((s) => s.wk.some((w) => w.d > 5 || w.a < toMin(MODS[0][0]) || w.b > toMin(MODS[8][1])) || (s.wk.length === 0));
+    if (swapOpen && !secs.some((s) => s.c === swapOpen)) swapOpen = null;
+    const phone = isPhone();
+    $('chosen').innerHTML = secs.length
+      ? secs.map((s) => {
+          const n = s.g.secs.length - 1, open = swapOpen === s.c;
+          return `<div class="chwrap${open ? ' open' : ''}" data-nrc="${esc(s.n)}"><div class="ch"><span class="sw" style="--c:${color(s.n)}"></span>
+          <span class="nm" title="${esc(s.c)}-${esc(s.s)} ${esc(s.t)} · Campus ${esc(s.ca || 'por confirmar')}"><span>${esc(s.c)}-${esc(s.s)}</span> ${esc(s.t)}${s.wk.length ? '' : ' · sin horario fijo'}</span>
+          ${n ? `<button type="button" class="swap" data-course="${esc(s.c)}" aria-expanded="${open}" title="Ver las otras ${n} secciones">${open ? 'Ocultar' : `${n} secci${n === 1 ? 'ón' : 'ones'} más`}</button>` : ''}
+          <button type="button" class="x" data-nrc="${esc(s.n)}" aria-label="Quitar ${esc(s.c)}">×</button></div>${open && !phone ? altsHtml(s) : ''}</div>`;
+        }).join('')
+      : '<p class="note">Todavía no agregas ramos. Usa “Agregar” en cualquier sección y aparecerá aquí, con los choques marcados en rojo.</p>';
+    const clashed = [...new Set([...hardSet].filter((x) => !x.ghost).map((x) => x.s.c))];
+    const softOnly = [...new Set([...softSet].filter((x) => !hardSet.has(x) && !x.ghost).map((x) => x.s.c))];
+    const softMsg = softOnly.length ? `<div class="softnote">Topes solo entre ayudantías: ${softOnly.map(esc).join(', ')}.</div>` : '';
+    const inBlocked = [...new Set([...blockedSet].filter((x) => !x.ghost).map((x) => x.s.c))];
+    const blockedMsg = inBlocked.length ? `<div class="ownnote">${inBlocked.map(esc).join(', ')} ${inBlocked.length > 1 ? 'tienen' : 'tiene'} clases en tus horas bloqueadas.</div>` : '';
+    renderSheet();
+    $('clashwarn').innerHTML = blockedMsg + (clashed.length ? `<div class="warn">Hay topes de horario entre ${clashed.map(esc).join(', ')}.</div>${softMsg}` : softMsg || (offGrid.length ? `<p class="note">${offGrid.map((s) => esc(s.c)).join(', ')} tiene clases fuera de la grilla o sin horario fijo.</p>` : ''));
+
+  }
+
+  // Phone: the open swap list as a bottom sheet with a small week grid (current section, alternatives, other courses hatched).
+  let sheetSel = null, sheetFor = null;
+  function miniGrid(sw, sel) {
+    const showAll = sw.alts.length <= MULTI_ALTS;
+    const shownAlts = showAll ? sw.alts : sw.alts.filter((s) => s.n === sel);
+    const others = mine.filter((n) => n !== sw.cur.n).map((n) => byNrc.get(n)).filter(Boolean).flatMap((s) => s.wk);
+    const c = color(sw.cur.n);
+    const sat = [sw.cur, ...shownAlts].some((s) => s.wk.some((w) => w.d === 5));
+    const nd = sat ? 6 : 5;
+    const status = new Map(shownAlts.map((s) => [s.n, altStatus(s, sw.cur).cls]));
+    // Rows stop after the last module anything uses (at least the first six).
+    const used = [sw.cur, ...shownAlts].flatMap((s) => s.wk).concat(others);
+    const last = Math.max(5, ...MODS.map(([a, b], i) => (used.some((w) => w.a < toMin(b) && toMin(a) < w.b) ? i : -1)));
+    let g = '<div></div>' + DAYN.slice(0, nd).map((d) => `<div class="hd">${d}</div>`).join('');
+    MODS.forEach(([a, b], i) => {
+      if (i > last) return;
+      const ma = toMin(a), mb = toMin(b);
+      const at = (w, d) => w.d === d && w.a < mb && ma < w.b;
+      g += `<div class="mod">${i + 1}</div>`;
+      for (let d = 0; d < nd; d++) {
+        const busy = others.some((w) => at(w, d));
+        const me = sw.cur.wk.some((w) => at(w, d)) ? `<span class="mb me" style="--c:${c}">${esc(sw.cur.s)}</span>` : '';
+        const alts = shownAlts.filter((s) => s.wk.some((w) => at(w, d))).map((s) =>
+          `<button type="button" class="mb alt ${status.get(s.n)}${sel === s.n ? ' sel' : ''}" style="--c:${c}" data-pick="${esc(s.n)}" aria-label="Elegir sección ${esc(s.s)}">${esc(s.s)}</button>`).join('');
+        g += `<div class="mc${busy ? ' busy' : ''}">${me}${alts}</div>`;
+      }
+    });
+    return `<div class="mini${sel ? ' picked' : ''}" style="--days:${nd}">${g}</div>
+      <div class="minikey" style="--c:${c}"><span><i class="k1"></i>tu sección (${esc(sw.cur.s)})</span><span><i class="k2"></i>${showAll ? 'otras secciones' : 'la que elijas'}</span><span><i class="k3"></i>otros ramos</span></div>`;
+  }
+  function renderSheet() {
+    let el = $('swapsheet');
+    const sw = isPhone() ? swapCtx() : null;
+    document.body.classList.toggle('sheet-open', !!sw);
+    if (!sw) { el?.remove(); sheetSel = sheetFor = null; return; }
+    if (sheetFor !== sw.cur.n) { sheetSel = null; sheetFor = sw.cur.n; }
+    const fresh = !el;
+    if (fresh) { el = document.createElement('div'); el.id = 'swapsheet'; el.className = 'enter'; document.body.append(el); }
+    const scroll = el.querySelector('.alts')?.scrollTop || 0;
+    const pick = sw.alts.find((s) => s.n === sheetSel);
+    el.innerHTML = `<div class="sheetbg" data-close></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett">
+        <div class="sheethd"><div><h2 id="sheett">${esc(sw.cur.c)} · otras secciones</h2><p>${esc(sw.cur.t)} · estás en la Sec. ${esc(sw.cur.s)}</p></div>
+          <button type="button" class="ibtn" data-close aria-label="Cerrar">×</button></div>
+        ${miniGrid(sw, sheetSel)}
+        <div class="alts" role="list" aria-label="Otras secciones de ${esc(sw.cur.c)}">${altRows(sw, sheetSel)}</div>
+        <div class="sheetft"><button type="button" class="btn primary" id="sheetgo"${pick ? '' : ' disabled'}>${pick ? `Cambiar a la Sec. ${esc(pick.s)}` : 'Elige una sección'}</button></div>
+      </div>`;
+    el.querySelector('.alts').scrollTop = scroll;
+    if (fresh) { setTimeout(() => el.classList.remove('enter'), 200); el.querySelector('.alts .alt, [data-close]')?.focus({ preventScroll: true }); }
+  }
+
+  function renderPlans() {
+    const n = plans.length;
+    $('plans').innerHTML = plans.map((p, i) => `<button type="button" class="plan" role="tab" aria-selected="${i === cur}" data-plan="${i}">${esc(p.name)} <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>`).join('')
+      + (n < MAX_PLANS ? '<button type="button" class="plan add" id="planadd" title="Nuevo plan (copia del actual)" aria-label="Nuevo plan, copia del actual">+</button>' : '')
+      + (n > 1 ? `<button type="button" class="plan del${confirmDel ? ' confirm' : ''}" id="plandel" title="Borrar ${esc(plans[cur].name)}">${confirmDel ? `¿Borrar ${esc(plans[cur].name)}?` : '×'}</button>` : '');
+  }
+  function switchPlan(i) {
+    cur = i; mine = plans[cur].nrcs; confirmDel = false; swapOpen = null; previewNrc = null; previewReplace = null;
+    saveMine(); render(); renderPlanner();
+  }
+  function addPlan(nrcs, name = nextPlanName()) {
+    if (plans.length >= MAX_PLANS) return false;
+    plans.push({ name, nrcs: [...nrcs] });
+    switchPlan(plans.length - 1);
+    return true;
+  }
+
+  function toggle(nrc) {
+    mine = mine.includes(nrc) ? mine.filter((n) => n !== nrc) : [...mine, nrc];
+    saveMine(); render(); renderPlanner();
+  }
+
+  let t;
+  const rerender = () => { shown = PAGE; clearTimeout(t); t = setTimeout(render, 120); };
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+  $('form').addEventListener('input', rerender);
+  $('form').addEventListener('change', rerender);
+  $('days').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-d]'); if (!b) return;
+    const d = Number(b.dataset.d);
+    state.days.has(d) ? state.days.delete(d) : state.days.add(d);
+    b.setAttribute('aria-pressed', String(state.days.has(d)));
+    rerender();
+  });
+  $('clear').addEventListener('click', () => {
+    $('q').value = ''; $('campus').value = ''; $('formato').value = ''; $('area').value = ''; $('choques').value = ''; $('indesc').checked = false;
+    $('desde').value = '0'; $('hasta').value = String(MODS.length - 1);
+    state.slot = null; renderPlanner();
+    state.days.clear(); document.querySelectorAll('#days button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    rerender();
+  });
+  $('results').addEventListener('click', (e) => {
+    if (e.target.id === 'more') { shown += PAGE; render(); return; }
+    const f = e.target.closest('button.fold');
+    if (f) {
+      const c = f.dataset.course;
+      folded.has(c) ? folded.delete(c) : folded.add(c);
+      saveFolded(); render();
+      document.querySelector(`button.fold[data-course="${CSS.escape(c)}"]`)?.focus();
+      return;
+    }
+    const cb = e.target.closest('button.chainbtn');
+    if (cb) { openChain(cb.dataset.code); return; }
+    const rc = e.target.closest('button.rc');
+    if (rc) { $('q').value = rc.dataset.code; shown = PAGE; render(); $('form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const pr = e.target.closest('button.prof');
+    if (pr) {
+      $('q').value = pr.dataset.prof; shown = PAGE; render();
+      $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const b = e.target.closest('button.add'); if (b) toggle(b.dataset.nrc);
+  });
+  // Tooltip for grid blocks: first line bold, placed above the block and kept inside the viewport.
+  function showTip(el) {
+    const tip = $('tip');
+    const [head, ...rest] = el.dataset.tip.split('\n');
+    tip.innerHTML = `<b>${esc(head)}</b>${rest.length ? '\n' + rest.map(esc).join('\n') : ''}`;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - 8);
+    let top = r.top - t.height - 8;
+    if (top < 8) top = r.bottom + 8;
+    tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+  }
+  const hideTip = () => { $('tip').hidden = true; };
+  // Hover effects wait until the mouse rests, so sweeping across the page doesn't flash anything.
+  // Clearing is immediate. Keyboard focus skips the wait.
+  const HOVER_MS = 300;
+  function delayed() {
+    let t = null, key = null;
+    return {
+      later(k, fn) { if (k === key) return; key = k; clearTimeout(t); t = setTimeout(fn, HOVER_MS); },
+      now(fn) { key = null; clearTimeout(t); fn(); },
+    };
+  }
+  const tipHover = delayed();
+  $('grid').addEventListener('mouseover', (e) => {
+    const b = e.target.closest('.blk');
+    b ? tipHover.later(b, () => showTip(b)) : tipHover.now(hideTip);
+  });
+  $('grid').addEventListener('mouseleave', () => { tipHover.now(hideTip); focusAlt(null); });
+  $('grid').addEventListener('mouseover', (e) => focusAlt(e.target.closest('.blk.altg')?.dataset.nrc || null));
+  $('grid').addEventListener('focusin', (e) => focusAlt(e.target.closest('.blk.altg')?.dataset.nrc || null));
+  // Lights up one alternative everywhere: its dashed blocks in the grid and its row in the list.
+  function focusAlt(nrc) {
+    $('grid').classList.toggle('altfocus', !!nrc);
+    document.querySelectorAll('#grid .blk.altg, #chosen .alts .alt').forEach((b) => b.classList.toggle('on', b.dataset.nrc === nrc));
+  }
+  $('grid').addEventListener('focusin', (e) => { const b = e.target.closest('.blk'); if (b) showTip(b); });
+  $('grid').addEventListener('focusout', hideTip);
+  addEventListener('scroll', hideTip, { passive: true });
+
+  $('results').addEventListener('toggle', (e) => {
+    const d = e.target.closest?.('details.desc'); if (!d) return;
+    d.open ? openDesc.add(d.dataset.course) : openDesc.delete(d.dataset.course);
+  }, true);
+  $('foldall').addEventListener('click', () => {
+    const allFolded = lastShown.length && lastShown.every((c) => folded.has(c));
+    for (const c of lastShown) allFolded ? folded.delete(c) : folded.add(c);
+    saveFolded(); render();
+  });
+  $('orden').addEventListener('change', rerender);
+
+  function setView(v) {
+    document.body.dataset.view = v;
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    document.querySelectorAll('.viewswitch button').forEach((b) => b.setAttribute('aria-pressed', String((v === 'req') === (b.dataset.view === 'req'))));
+    if (v === 'req') renderChain();
+    scrollTo({ top: 0 });
+  }
+  document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (b) setView(b.dataset.view); });
+  document.querySelector('.viewswitch').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (b) setView(b.dataset.view); });
+  // The help popover closes on any click outside it.
+  document.addEventListener('click', (e) => { if ($('help').open && !e.target.closest('#help')) $('help').open = false; });
+
+  // Preview: hovering or focusing a section draws it in the grid.
+  function setPreview(nrc, replace = null) {
+    if (nrc === previewNrc && replace === previewReplace) return;
+    previewNrc = nrc; previewReplace = nrc ? replace : null; renderGrid();
+  }
+  // Only the "Agregar" button previews: that is where the intent to add is.
+  const addHover = delayed();
+  $('results').addEventListener('mouseover', (e) => {
+    const add = e.target.closest('button.add:not(.on)');
+    add ? addHover.later(add.dataset.nrc, () => setPreview(add.dataset.nrc)) : addHover.now(() => setPreview(null));
+  });
+  $('results').addEventListener('mouseleave', () => addHover.now(() => setPreview(null)));
+  $('results').addEventListener('focusin', (e) => setPreview(e.target.closest('button.add:not(.on)')?.dataset.nrc || null));
+  $('results').addEventListener('focusout', (e) => { if (!$('results').contains(e.relatedTarget)) setPreview(null); });
+
+  // Picking an empty module in the grid filters to sections with a class there that fit the horario.
+  function pickSlot(cell) {
+    const d = Number(cell.dataset.d), i = Number(cell.dataset.i);
+    const same = state.slot && state.slot.d === d && state.slot.i === i;
+    state.slot = same ? null : { d, i };
+    if (state.slot && !$('choques').value) $('choques').value = 'none';
+    renderPlanner(); shown = PAGE; render();
+    $(`grid`).querySelector(`.cell[data-d="${d}"][data-i="${i}"]`)?.focus({ preventScroll: true });
+    if (state.slot && matchMedia('(max-width: 1000px)').matches) setView('search');
+  }
+  function toggleBlock(cell) {
+    const k = `${cell.dataset.d}-${cell.dataset.i}`;
+    blocked.has(k) ? blocked.delete(k) : blocked.add(k);
+    saveBlocked(); renderPlanner(); shown = PAGE; render();
+    $('grid').querySelector(`.cell[data-d="${cell.dataset.d}"][data-i="${cell.dataset.i}"]`)?.focus({ preventScroll: true });
+  }
+  function setBlockMode(on) {
+    blockMode = on;
+    if (on) state.slot = null;
+    $('blockbtn').setAttribute('aria-pressed', String(on));
+    $('blockbtn').textContent = on ? 'Listo' : 'Bloquear horas';
+    $('blockhint').hidden = !on;
+    renderPlanner(); render();
+  }
+  $('blockbtn').addEventListener('click', () => setBlockMode(!blockMode));
+  $('unblockall').addEventListener('click', () => { blocked.clear(); saveBlocked(); renderPlanner(); render(); });
+  $('grid').addEventListener('click', (e) => {
+    if (blockMode) { const c = e.target.closest('.cell'); if (c) toggleBlock(c); return; }
+    const ag = e.target.closest('.blk.altg'); if (ag) { hideTip(); swapTo(ag.dataset.from, ag.dataset.nrc); return; }
+    if (e.target.closest('.blk:not(.ghost)')) return;
+    const cell = e.target.closest('.cell.open'); if (cell) pickSlot(cell);
+  });
+  $('grid').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (blockMode) { const c = e.target.closest('.cell'); if (c && e.target === c) { e.preventDefault(); toggleBlock(c); } return; }
+    if (e.target.matches('.blk.altg')) { e.preventDefault(); swapTo(e.target.dataset.from, e.target.dataset.nrc); return; }
+    const cell = e.target.closest('.cell.open');
+    if (cell && e.target === cell) { e.preventDefault(); pickSlot(cell); }
+  });
+  $('slotchip').addEventListener('click', () => { state.slot = null; renderPlanner(); shown = PAGE; render(); });
+
+  $('chosen').addEventListener('click', (e) => {
+    const x = e.target.closest('button.x'); if (x) { toggle(x.dataset.nrc); return; }
+    const sw = e.target.closest('button.swap');
+    if (sw) {
+      swapOpen = swapOpen === sw.dataset.course ? null : sw.dataset.course;
+      setPreview(null); renderPlanner();
+      if (!$('swapsheet')) $('chosen').querySelector(`button.swap[data-course="${CSS.escape(sw.dataset.course)}"]`)?.focus();
+      if (swapOpen) $('chosen').querySelector('.chwrap.open')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    const alt = e.target.closest('button.alt');
+    if (alt) swapTo(alt.dataset.from, alt.dataset.nrc);
+  });
+  function swapTo(from, to) {
+    const course = byNrc.get(from)?.c;
+    mine = mine.map((n) => (n === from ? to : n));
+    swapOpen = null; previewNrc = null; previewReplace = null;
+    saveMine(); render(); renderPlanner();
+    if (course) $('chosen').querySelector(`button.swap[data-course="${CSS.escape(course)}"]`)?.focus({ preventScroll: true });
+  }
+  // Sheet (phone): tap a row or a block to pick it, then confirm with the button.
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('#swapsheet')) return;
+    if (e.target.closest('[data-close]')) { const course = swapOpen; closeSwap(); if (course) $('chosen').querySelector(`button.swap[data-course="${CSS.escape(course)}"]`)?.focus({ preventScroll: true }); return; }
+    if (e.target.closest('#sheetgo')) { if (sheetSel) swapTo(sheetFor, sheetSel); return; }
+    const p = e.target.closest('button.alt, [data-pick]');
+    if (p) { const n = p.dataset.nrc || p.dataset.pick; sheetSel = sheetSel === n ? null : n; renderSheet(); $('swapsheet').querySelector(`.alts .alt[data-nrc="${CSS.escape(n)}"]`)?.focus({ preventScroll: true }); }
+  });
+  matchMedia('(max-width: 640px)').addEventListener('change', () => { if (swapOpen) renderPlanner(); });
+
+  // Clicking anywhere outside the open swap list (or pressing Esc) closes it.
+  function closeSwap() {
+    if (!swapOpen) return;
+    swapOpen = null; previewNrc = null; previewReplace = null; renderPlanner();
+  }
+  document.addEventListener('click', (e) => {
+    // Ignore clicks whose target was re-rendered away (the swap button itself, an alternative just picked).
+    if (!swapOpen || !document.contains(e.target) || e.target.closest('.chwrap.open, button.swap, #swapsheet, .blk.altg')) return;
+    closeSwap();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !swapOpen) return;
+    const course = swapOpen; closeSwap();
+    $('chosen').querySelector(`button.swap[data-course="${CSS.escape(course)}"]`)?.focus();
+  });
+
+  // Hovering a course in the list highlights its blocks; hovering an alternative section previews the swap.
+  function highlight(nrc) {
+    const grid = $('grid');
+    grid.classList.toggle('focus', !!nrc);
+    grid.querySelectorAll('.blk[data-nrc]').forEach((b) => b.classList.toggle('hl', b.dataset.nrc === nrc));
+  }
+  const chosenHover = delayed();
+  const clearChosen = () => { setPreview(null); highlight(null); focusAlt(null); };
+  function chosenTarget(e) {
+    const alt = e.target.closest?.('button.alt');
+    if (alt) return { key: 'alt' + alt.dataset.nrc, run: () => { highlight(null); $('grid').classList.contains('swapping') ? focusAlt(alt.dataset.nrc) : setPreview(alt.dataset.nrc, alt.dataset.from); } };
+    const row = e.target.closest?.('.ch')?.parentElement;
+    if (row) return { key: 'row' + row.dataset.nrc, run: () => { setPreview(null); highlight(row.dataset.nrc); } };
+    return null;
+  }
+  $('chosen').addEventListener('mouseover', (e) => {
+    const t = e.target.closest?.('button.alt') ? chosenTarget(e) : null;
+    t ? chosenHover.later(t.key, t.run) : chosenHover.now(clearChosen);
+  });
+  $('chosen').addEventListener('focusin', (e) => { const t = chosenTarget(e); chosenHover.now(t ? t.run : clearChosen); });
+  $('chosen').addEventListener('mouseleave', () => chosenHover.now(clearChosen));
+  $('chosen').addEventListener('focusout', (e) => { if (!$('chosen').contains(e.relatedTarget)) { setPreview(null); highlight(null); focusAlt(null); } });
+  $('plans').addEventListener('click', (e) => {
+    const tab = e.target.closest('button[data-plan]');
+    if (tab) { if (Number(tab.dataset.plan) !== cur) switchPlan(Number(tab.dataset.plan)); return; }
+    if (e.target.closest('#planadd')) { addPlan(mine); return; }
+    if (e.target.closest('#plandel')) {
+      if (!confirmDel) { confirmDel = true; renderPlans(); return; }
+      plans.splice(cur, 1); switchPlan(Math.max(0, cur - 1));
+    }
+  });
+  document.addEventListener('click', (e) => { if (confirmDel && !e.target.closest('#plandel')) { confirmDel = false; renderPlans(); } });
+
+  // ---- Files: the artifact viewer saves through the `downloads` capability; a saved copy of the page uses a plain link.
+  let downloads = null;
+  try { window.claude?.use?.('downloads').then((d) => { downloads = d; }, () => {}); } catch { /* no viewer */ }
+  const say = (msg) => { $('toast').textContent = msg; };
+  async function saveFile(filename, data) {
+    if (downloads) {
+      try { await downloads.save({ filename, data }); say(`Guardado: ${filename}`); }
+      catch (err) { say(err && err.code === 'declined' ? 'Descarga cancelada.' : `No se pudo guardar el archivo aquí (${err?.code || 'error'}).`); }
+      return;
+    }
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say(`Guardado: ${filename}`);
+  }
+  const fileSlug = () => `horario-uc-2027-1-${plans[cur].name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  // ---- .ics: one weekly event per class meeting, 3 Mar – 25 Jun 2027 (the term's class dates in Banner), in local time.
+  function icsText() {
+    const pad = (n) => String(n).padStart(2, '0');
+    const icsEsc = (v) => String(v).replace(/\\/g, '\\\\').replace(/[;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+    const fold = (line) => { const out = []; for (let i = 0; i < line.length; i += 73) out.push((i ? ' ' : '') + line.slice(i, i + 73)); return out.join('\r\n'); };
+    const now = new Date();
+    const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+    const first = new Date(2027, 2, 3); // Wed 3 Mar 2027
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//uchiddenhorario//2027-1//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsEsc('Horario UC 2027-1 · ' + plans[cur].name)}`];
+    for (const n of mine) {
+      const s = byNrc.get(n); if (!s) continue;
+      for (const [type, days, a, b, room] of s.m) {
+        if (isEval(type) || !a || !b) continue;
+        for (const d of days) {
+          const day = new Date(first); day.setDate(first.getDate() + (((d + 1) % 7) - first.getDay() + 7) % 7);
+          const ymd = `${day.getFullYear()}${pad(day.getMonth() + 1)}${pad(day.getDate())}`;
+          L.push('BEGIN:VEVENT', `UID:${s.n}-${type}-${d}@uchiddenhorario`, `DTSTAMP:${stamp}`,
+            `DTSTART:${ymd}T${a.replace(':', '')}00`, `DTEND:${ymd}T${b.replace(':', '')}00`, 'RRULE:FREQ=WEEKLY;UNTIL=20270625T235959',
+            `SUMMARY:${icsEsc(`${s.c} ${TYPE[type] || typeName(type)}`)}`,
+            `DESCRIPTION:${icsEsc(`${s.t}\nSección ${s.s} · NRC ${s.n}${s.p.length ? '\n' + s.p.join(', ') : ''}`)}`);
+          if (room) L.push(`LOCATION:${icsEsc(room)}`);
+          L.push('END:VEVENT');
+        }
+      }
+    }
+    L.push('END:VCALENDAR');
+    return L.map(fold).join('\r\n') + '\r\n';
+  }
+  $('exportics').addEventListener('click', () => {
+    $('moremenu').open = false;
+    if (!mine.length) { say('Agrega ramos primero.'); return; }
+    saveFile(`${fileSlug()}.ics`, icsText());
+  });
+
+  // ---- .png: the plan drawn on a canvas (light colors, independent of the page theme).
+  function drawPlan() {
+    const secs = mine.map((n) => byNrc.get(n)).filter(Boolean);
+    const S = 2, W = 960, timeW = 74, top = 74, headH = 28, rowH = 58, lunchH = 22;
+    const colW = (W - 24 - timeW) / 6, legendH = 22 * secs.length + 18;
+    const gridH = headH + rowH * MODS.length + lunchH;
+    const H = top + gridH + 20 + legendH;
+    const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    const c = cv.getContext('2d'); c.scale(S, S);
+    const sans = '"Inter", "Segoe UI", system-ui, sans-serif', mono = '"Inter", "Segoe UI", system-ui, sans-serif';
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#16201c'; c.font = `700 22px ${sans}`; c.fillText(`Mi horario · ${plans[cur].name}`, 12, 34);
+    const cr = secs.reduce((t, s) => t + (Number(s.cr) || 0), 0);
+    c.fillStyle = '#5f6b66'; c.font = `400 13px ${sans}`; c.fillText(`UC 2027-1 · ${secs.length} ramos · ${cr} créditos`, 12, 56);
+    const x0 = 12 + timeW, y0 = top;
+    c.font = `600 12px ${sans}`; c.textAlign = 'center';
+    DAYN.slice(0, 6).forEach((d, i) => c.fillText(d, x0 + colW * i + colW / 2, y0 + 18));
+    c.textAlign = 'left';
+    const rowY = (i) => y0 + headH + rowH * i + (i >= 4 ? lunchH : 0);
+    c.strokeStyle = '#dfe3df'; c.lineWidth = 1;
+    MODS.forEach(([a], i) => {
+      const y = rowY(i);
+      c.beginPath(); c.moveTo(12, y); c.lineTo(W - 12, y); c.stroke();
+      c.fillStyle = '#16201c'; c.font = `600 13px ${mono}`; c.fillText(String(i + 1), 16, y + 18);
+      c.fillStyle = '#5f6b66'; c.font = `400 11px ${mono}`; c.fillText(a, 16, y + 34);
+    });
+    c.fillStyle = '#eceeea'; c.fillRect(12, rowY(4) - lunchH, W - 24, lunchH);
+    c.fillStyle = '#5f6b66'; c.font = `500 10px ${sans}`; c.textAlign = 'center'; c.fillText('ALMUERZO 13:30–14:50', W / 2, rowY(4) - 7); c.textAlign = 'left';
+    for (let d = 0; d <= 6; d++) { const x = x0 + colW * d; c.beginPath(); c.moveTo(x, y0 + headH); c.lineTo(x, rowY(8) + rowH); c.stroke(); }
+    const blocks = secs.flatMap((s) => s.wk.map((w) => ({ ...w, s })));
+    const round = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    MODS.forEach(([a, b], i) => {
+      const ma = toMin(a), mb = toMin(b);
+      for (let d = 0; d < 6; d++) {
+        const cx = x0 + colW * d, cy = rowY(i);
+        if (blocked.has(`${d}-${i}`)) {
+          c.save(); c.beginPath(); c.rect(cx, cy, colW, rowH); c.clip(); c.strokeStyle = '#d5d9d5';
+          for (let k = -rowH; k < colW; k += 9) { c.beginPath(); c.moveTo(cx + k, cy + rowH); c.lineTo(cx + k + rowH, cy); c.stroke(); }
+          c.restore();
+        }
+        const here = blocks.filter((x) => x.d === d && x.a < mb && ma < x.b);
+        const w = (colW - 6) / Math.max(1, here.length);
+        here.forEach((x, k) => {
+          const bx = cx + 3 + w * k, by = cy + 3, bw = w - (here.length > 1 ? 2 : 0), bh = rowH - 6;
+          c.fillStyle = color(x.s.n); round(bx, by, bw, bh, 5); c.fill();
+          c.save(); c.beginPath(); c.rect(bx, by, bw, bh); c.clip();
+          c.fillStyle = '#16201c'; c.font = `600 12px ${mono}`; c.fillText(x.s.c, bx + 6, by + 18);
+          c.font = `400 11px ${mono}`; c.globalAlpha = 0.75; c.fillText(TYPE[x.type] || typeName(x.type), bx + 6, by + 34); c.restore();
+        });
+      }
+    });
+    let ly = rowY(8) + rowH + 30;
+    secs.forEach((s) => {
+      c.fillStyle = color(s.n); round(12, ly - 11, 13, 13, 3); c.fill();
+      c.fillStyle = '#16201c'; c.font = `500 13px ${mono}`; c.fillText(`${s.c}-${s.s}`, 34, ly);
+      c.font = `400 13px ${sans}`; c.fillText(s.t, 34 + 102, ly);
+      ly += 22;
+    });
+    return cv;
+  }
+  $('exportpng').addEventListener('click', () => {
+    $('moremenu').open = false;
+    if (!mine.length) { say('Agrega ramos primero.'); return; }
+    drawPlan().toBlob((blob) => { if (blob) saveFile(`${fileSlug()}.png`, blob); else say('No se pudo crear la imagen.'); }, 'image/png');
+  });
+
+  // ---- Share / import. A plan travels as its NRC list: copied text, or a #h=… link where the page has its own address.
+  $('share').addEventListener('click', async () => {
+    $('moremenu').open = false;
+    if (!mine.length) { say('Agrega ramos primero.'); return; }
+    const own = window.top === window && /^https?:$/.test(location.protocol);
+    const link = own ? `${location.href.split('#')[0]}#h=${mine.join(',')}` : '';
+    const text = `Mi horario UC 2027-1 (${plans[cur].name}): ${mine.join(' ')}${link ? '\n' + link : ''}\nPara verlo: en uchiddenhorario, Más ▾ → Importar NRCs.`;
+    try { await navigator.clipboard.writeText(text); say('Copiado para compartir. Quien lo reciba lo pega en Más ▾ → Importar NRCs.'); }
+    catch { say(`Copia a mano: ${mine.join(' ')}`); }
+  });
+  function importNrcs(text, name) {
+    const found = [...new Set(String(text).match(/\b\d{5}\b/g) || [])];
+    const ok = found.filter((n) => byNrc.has(n)).slice(0, 30);
+    if (!ok.length) { say(found.length ? 'Ninguno de esos NRC está en la oferta 2027-1.' : 'No encontré NRCs (números de 5 dígitos).'); return false; }
+    if (plans.length >= MAX_PLANS) { say(`Ya tienes ${MAX_PLANS} planes; borra uno para importar.`); return false; }
+    addPlan(ok, name);
+    const miss = found.length - ok.length;
+    say(`${plans[cur].name} creado con ${ok.length} ramo${ok.length > 1 ? 's' : ''}${miss ? ` (${miss} NRC no encontrado${miss > 1 ? 's' : ''})` : ''}.`);
+    return true;
+  }
+  $('importbtn').addEventListener('click', () => { if (importNrcs($('importin').value)) { $('importin').value = ''; $('moremenu').open = false; } });
+  $('importin').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('importbtn').click(); } });
+  // A tap on the phone backdrop lands on the <details> itself (its ::before), so that closes it too.
+  document.addEventListener('click', (e) => { if ($('moremenu').open && (!e.target.closest('#moremenu') || e.target === $('moremenu'))) $('moremenu').open = false; });
+
+  $('copy').addEventListener('click', async () => {
+    const text = mine.join(' ');
+    if (!text) { $('toast').textContent = 'Agrega ramos primero.'; return; }
+    try { await navigator.clipboard.writeText(text); $('toast').textContent = `Copiado: ${text}`; }
+    catch { $('toast').textContent = `Copia a mano: ${text}`; }
+  });
+
+  // Phones start with the filters folded; wide screens always show them.
+  const wide = matchMedia('(min-width: 1001px)');
+  const syncFiltros = () => { $('filtros').open = wide.matches; };
+  syncFiltros(); wide.addEventListener?.('change', syncFiltros);
+  $('filtros').addEventListener('toggle', () => { if (wide.matches && !$('filtros').open) $('filtros').open = true; });
+  load().then((d) => {
+    DATA = d; prepare();
+    $('reqlist').innerHTML = courses.filter((g) => (DATA.req || {})[g.c]).map((g) => `<option value="${g.c}">${esc(g.t)}</option>`).join('');
+    $('q').value = 'IIC1103';
+    render(); renderPlanner();
+    const h = /[#&]h=([\d,]+)/.exec(location.hash);
+    if (h) {
+      const list = h[1].split(',').filter((n) => byNrc.has(n));
+      if (list.length && !plans.some((p) => p.nrcs.join(',') === list.join(','))) importNrcs(list.join(' '), 'Compartido');
+      try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ }
+    }
+  }).catch((err) => {
+    $('results').innerHTML = `<div class="panel empty">No se pudo cargar la oferta de cursos (${esc(err.message)}). Recarga la página para intentarlo de nuevo.</div>`;
+  });
+})();
+</script>
