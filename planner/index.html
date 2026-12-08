@@ -2222,13 +2222,13 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     u.searchParams.set('t', DATA.term);
     u.searchParams.set('h', mine.join(','));
     const url = u.toString();
-    // Phones: the native share sheet. Elsewhere (or if it's dismissed / unavailable): copy the link.
+    // Always copy the link first (still inside the tap's user activation), then on phones open the native share sheet too.
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch { /* clipboard blocked */ }
+    say(copied ? 'Link copiado.' : `Copia a mano: ${url}`);
     if (isPhone() && navigator.share) {
-      try { await navigator.share({ title: `Horario UC ${TL()}`, url }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ title: `Horario UC ${TL()}`, url }); } catch { /* dismissed: the link is already copied */ }
     }
-    try { await navigator.clipboard.writeText(url); say('Link copiado.'); }
-    catch { say(`Copia a mano: ${url}`); }
   });
   function importNrcs(text, name) {
     const found = [...new Set(String(text).match(/\b\d{5}\b/g) || [])];
