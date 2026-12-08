@@ -1200,54 +1200,64 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return `${DAYN[slot.d]} · módulo ${slot.i + 1} (${a}–${b})`;
   }
 
-  // Prerequisites from Banner: data.req[code] = [expr, programs?]; expr uses siglas joined by " y " / " o ".
-  // Top-level "o" splits options (any one is enough); inside an option every "y" item is needed.
-  function splitTop(e, sep) {
-    const out = []; let d = 0, start = 0;
-    for (let i = 0; i < e.length; i++) {
-      if (e[i] === '(') d++; else if (e[i] === ')') d--;
-      else if (d === 0 && e.startsWith(sep, i)) { out.push(e.slice(start, i)); start = i + sep.length; i += sep.length - 1; }
-    }
-    out.push(e.slice(start));
-    return out.map(unwrapParens).filter(Boolean);
+  // Prerequisites from Banner: data.req[code] = [expr, programs?]. expr joins siglas (a trailing "~" marks a
+  // correquisito) and "[program]" with " y " / " o " and parentheses. "y" binds tighter than "o", and about a hundred
+  // expressions rely on that without parentheses ("A o B y C" = A o (B y C)), so they are parsed into a tree
+  // instead of being shown token by token. Malformed bits seen in the data ("A o o [X]", a lone "y") are skipped.
+  // Tree: { leaf: 'IIC2133' } or { op: 'and' | 'or', kids: [...] }, with same-operator children flattened.
+  function parseReq(expr) {
+    const toks = String(expr || '').match(/\[[^\]]*\]|\(|\)|[^\s()\[\]]+/g) || [];
+    let i = 0;
+    const node = (op, kids) => {
+      const flat = kids.filter(Boolean).flatMap((k) => (k.op === op ? k.kids : [k]));
+      return flat.length > 1 ? { op, kids: flat } : flat[0] || null;
+    };
+    const atom = () => {
+      const t = toks[i];
+      if (t === undefined || t === ')' || t === 'y' || t === 'o') return null;
+      i++;
+      if (t !== '(') return { leaf: t };
+      const inner = or();
+      if (toks[i] === ')') i++;
+      return inner;
+    };
+    const and = () => { const kids = [atom()]; while (toks[i] === 'y') { i++; kids.push(atom()); } return node('and', kids); };
+    const or = () => { const kids = [and()]; while (toks[i] === 'o') { i++; kids.push(and()); } return node('or', kids); };
+    const kids = [];
+    while (i < toks.length) { const before = i; kids.push(or()); if (i === before) i++; } // skip a stray ")" and go on
+    return node('or', kids);
   }
-  // Drop parentheses only when one pair wraps the whole text: "(A o B)" -> "A o B", but not "(A o B) y (C o D)".
-  function unwrapParens(e) {
-    e = e.trim();
-    while (e.startsWith('(') && e.endsWith(')')) {
-      let d = 0, wraps = true;
-      for (let i = 0; i < e.length - 1; i++) { if (e[i] === '(') d++; else if (e[i] === ')') d--; if (d === 0) { wraps = false; break; } }
-      if (!wraps) break;
-      e = e.slice(1, -1).trim();
-    }
-    return e;
+  // A tree as text: "+" between items that are all needed, "o" between alternatives; a group gets parentheses
+  // whenever it sits under the other operator, so the logic never depends on precedence.
+  function renderReq(t, leaf, parent = null) {
+    if (!t) return '';
+    if (t.leaf) return leaf(t.leaf);
+    const s = t.kids.map((k) => renderReq(k, leaf, t.op)).join(t.op === 'and' ? ' <span class="op">+</span> ' : ' <span class="op">o</span> ');
+    return parent && parent !== t.op ? `<span class="op">(</span>${s}<span class="op">)</span>` : s;
   }
   const courseName = (code) => byCode.get(code)?.t || (DATA.reqNames || {})[code] || '';
-  // Tokenize first, so a "y" inside a course name is never styled as an operator.
-  function reqPart(text, owner) {
-    return text.split(/(\[[^\]]+\]|\b[A-Z]{2,4}\d{3,4}[A-Z]?\b~?| y | o )/).map((tok) => {
-      if (!tok) return '';
-      if (tok === ' y ' || tok === ' o ') return ` <span class="op">${tok.trim()}</span> `;
-      if (tok.startsWith('[')) return `<span class="prog">alumno de ${esc(tok.slice(1, -1))}</span>`;
-      if (/^[A-Z]{2,4}\d{3,4}[A-Z]?~?$/.test(tok)) {
-        const co = tok.endsWith('~') || (owner && coPair(owner, tok.replace(/~$/, ''))); tok = tok.replace(/~$/, '');
-        const name = courseName(tok);
-        const chip = byCode.has(tok) ? `<button type="button" class="rc" data-code="${tok}" title="Buscar ${tok}">${tok}</button>` : `<span class="rc">${tok}</span>`;
-        return `${chip}${name ? ` <span class="rn">${esc(name)}</span>` : ''}${co ? ' <span class="cotag">(correquisito: puede ser el mismo semestre)</span>' : ''}`;
-      }
-      return esc(tok);
-    }).join('');
+  // Leaf in the result card: code only.
+  const leafCode = (tok) => (tok.startsWith('[') ? `<span class="op">alumno de ${esc(tok.slice(1, -1))}</span>` : `<b>${esc(tok.replace(/~$/, ''))}</b>`);
+  // Leaf in the detail dialog: searchable chip, course name and correquisito tag.
+  function leafFull(tok, owner) {
+    if (tok.startsWith('[')) return `<span class="prog">alumno de ${esc(tok.slice(1, -1))}</span>`;
+    const c = tok.replace(/~$/, '');
+    const co = tok.endsWith('~') || (owner && coPair(owner, c));
+    const name = courseName(c);
+    const chip = byCode.has(c) ? `<button type="button" class="rc" data-code="${esc(c)}" title="Buscar ${esc(c)}">${esc(c)}</button>` : `<span class="rc">${esc(c)}</span>`;
+    return `${chip}${name ? ` <span class="rn">${esc(name)}</span>` : ''}${co ? ' <span class="cotag">(correquisito: puede ser el mismo semestre)</span>' : ''}`;
   }
+  // Top-level alternatives of a requisite (any one is enough): the root's children if it is an "o", else the root alone.
+  const reqOptions = (t) => (!t ? [] : t.op === 'or' ? t.kids : [t]);
   // One line for the result card: first requisite option (codes only) + how many more; the rest lives in the detail dialog.
   function reqSummary(code) {
     const r = (DATA.req || {})[code];
     if (!r) return '';
     const [expr, programs = []] = r;
-    const opts = expr ? splitTop(expr, ' o ') : [];
+    const opts = reqOptions(parseReq(expr));
     if (!opts.length) return programs.length ? `Solo alumnos de ${esc(programs[0])}${programs.length > 1 ? ` y ${programs.length - 1} más` : ''}` : '';
-    const codes = (opts[0].match(/\b[A-Z]{2,4}\d{3,4}[A-Z]?\b/g) || []).map((c) => `<b>${esc(c)}</b>`).join(' + ');
     const rest = opts.length - 1;
-    return `${codes || esc(opts[0])}${rest ? ` <span class="op">o ${rest} opci${rest > 1 ? 'ones' : 'ón'} más</span>` : ''}`;
+    return `${renderReq(opts[0], leafCode)}${rest ? ` <span class="op">· o ${rest} opci${rest > 1 ? 'ones' : 'ón'} más</span>` : ''}`;
   }
   function courseSummary(g) {
     const req = reqSummary(g.c);
@@ -1332,16 +1342,17 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     const r = (DATA.req || {})[code];
     if (!r) return '';
     const [expr, programs = []] = r;
-    const opts = expr ? splitTop(expr, ' o ') : [];
+    const opts = reqOptions(parseReq(expr));
+    const leaf = (tok) => leafFull(tok, code);
     const progs = programs.map(esc).join(', ');
     if (opts.length <= 1) {
-      const items = opts.length ? splitTop(opts[0], ' y ') : [];
+      const items = !opts.length ? [] : opts[0].op === 'and' ? opts[0].kids : [opts[0]];
       const progLine = progs ? `<div class="prog">${items.length ? 'O ser alumno de' : 'Solo alumnos de'}: ${progs}</div>` : '';
-      return `<div class="req">${items.length ? `<div class="rhd"><span class="rh">Requisitos${items.length > 1 ? ' (todos)' : ''}</span></div><ul>${items.map((it) => `<li>${reqPart(it, code)}</li>`).join('')}</ul>` : ''}${progLine}</div>`;
+      return `<div class="req">${items.length ? `<div class="rhd"><span class="rh">Requisitos${items.length > 1 ? ' (todos)' : ''}</span></div><ul>${items.map((it) => `<li>${renderReq(it, leaf)}</li>`).join('')}</ul>` : ''}${progLine}</div>`;
     }
-    const li = (o) => `<li class="alt">${splitTop(o, ' y ').map((x) => reqPart(x, code)).join(' <span class="op">+</span> ')}</li>`;
-    return `<div class="req"><div class="rhd"><span class="rh">Requisitos · basta una de estas ${opts.length + (progs ? 1 : 0)} opciones</span></div><ul class="ropts">${opts.map(li).join('')}${progs ? `<li class="alt prog">Ser alumno de: ${progs}</li>` : ''}</ul></div>`;
+    return `<div class="req"><div class="rhd"><span class="rh">Requisitos · basta una de estas ${opts.length + (progs ? 1 : 0)} opciones</span></div><ul class="ropts">${opts.map((o) => `<li class="alt">${renderReq(o, leaf)}</li>`).join('')}${progs ? `<li class="alt prog">Ser alumno de: ${progs}</li>` : ''}</ul></div>`;
   }
+
 
 
 
