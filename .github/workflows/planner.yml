@@ -17,7 +17,11 @@ on:
         description: Actualizar data.json desde Banner antes de publicar
         type: boolean
         default: true
-  # Para activar la actualización diaria, descomenta esto (hora UTC):
+      full:
+        description: Actualización completa (nombres, requisitos, descripciones; lenta). Si no, solo secciones y cupos.
+        type: boolean
+        default: false
+  # Para activar la actualización diaria (solo secciones y cupos), descomenta esto (hora UTC):
   # schedule:
   #   - cron: "0 9 * * *"
 
@@ -41,31 +45,36 @@ jobs:
         with:
           node-version: 20
 
-      - name: Regenerar datos en un archivo temporal
+      - name: Descargar secciones (dumpRaw)
         env:
           TERM_CODE: ${{ inputs.term || '202720' }}
+        run: node planner/scripts/dumpRaw.mjs "$TERM_CODE" planner/data.new.json
+
+      - name: Diario - mezclar con los datos guardados
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.full) }}
+        run: node planner/scripts/mergeDaily.mjs planner/data.json planner/data.new.json
+
+      - name: Completo - regenerar nombres, requisitos y descripciones
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
         run: |
           set -euo pipefail
           NEW=planner/data.new.json
-          node planner/scripts/dumpRaw.mjs "$TERM_CODE" "$NEW"
           for s in addAreas addNames addDesc addReq fixReq addCoreq addHistory addReqNames addCatalogNames; do
             echo "::group::$s"
             node "planner/scripts/$s.mjs" "$NEW"
             echo "::endgroup::"
           done
-
-      - name: Validar antes de reemplazar data.json
-        run: |
-          set -euo pipefail
           node -e '
             const fs = require("fs");
-            const nw = fs.statSync("planner/data.new.json").size;
-            const old = fs.statSync("planner/data.json").size;
-            JSON.parse(fs.readFileSync("planner/data.new.json", "utf8"));
-            console.log("old", old, "new", nw);
-            if (nw < old * 0.5) { console.error("data.new.json es menos de la mitad del actual; no se reemplaza"); process.exit(1); }
+            const nw = JSON.parse(fs.readFileSync("planner/data.new.json", "utf8"));
+            const old = JSON.parse(fs.readFileSync("planner/data.json", "utf8"));
+            if (nw.sections.length < old.sections.length * 0.5) { console.error("Muy pocas secciones; no se reemplaza"); process.exit(1); }
           '
           mv planner/data.new.json planner/data.json
+
+      - name: Limpiar temporal
+        if: always()
+        run: rm -f planner/data.new.json
 
       - name: Commit si hubo cambios
         run: |
