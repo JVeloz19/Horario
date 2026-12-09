@@ -1,0 +1,108 @@
+{
+  "_nota": "Respuestas de classSearch/get_* para term=202622 (searchTerm vacío, max=500). Las descripciones vienen con entidades HTML. get_subject trae 245 materias (aquí las 5 primeras).",
+  "get_campus": [
+    { "code": "001", "description": "Casa Central" },
+    { "code": "004", "description": "Lo Contador" },
+    { "code": "003", "description": "Oriente" },
+    { "code": "002", "description": "San Joaqu&iacute;n" },
+    { "code": "008", "description": "Villarrica" }
+  ],
+  "get_instructionalMethod": [
+    { "code": "HIB", "description": "H&iacute;brido" },
+    { "code": "PR", "description": "Presencial" },
+    { "code": "OL", "description": "Remoto" },
+    { "code": "REPR", "description": "Remoto con Act.Presencial" }
+  ],
+  "get_attribute": [
+    { "code": "ARTS", "description": "Artes" },
+    { "code": "CTEC", "description": "Ciencia y Tecnologia" },
+    { "code": "CSOC", "description": "Ciencias Sociales" },
+    { "code": "EISU", "description": "Ecolog Integra y Sustentabilid" },
+    { "code": "FFIL", "description": "Formacion Filosofica" },
+    { "code": "FTEO", "description": "Formacion Teologica" },
+    { "code": "HUMS", "description": "Humanidades" },
+    { "code": "PMAT", "description": "Pensamiento Matematico" },
+    { "code": "SBIE", "description": "Salud y Bienestar" }
+  ],
+  "get_partOfTerm": [
+    { "code": "NR", "description": "Curso No Retirable" },
+    { "code": "1", "description": "Curso Retirable" }
+  ],
+  "get_level": [
+    { "code": "DT", "description": "Doctorado" },
+    { "code": "MG", "description": "Mag&iacute;ster" },
+    { "code": "PT", "description": "Post&iacute;tulo" },
+    { "code": "PR", "description": "Pregrado" },
+    { "code": "PV", "description": "Provisional" }
+  ],
+  "get_scheduleType": [
+    { "code": "AYU", "description": "Ayudant&iacute;a" },
+    { "code": "CAT", "description": "C&aacute;tedra" },
+    { "code": "LAB", "description": "Laboratorio" },
+    { "code": "LIB", "description": "Libre" },
+    { "code": "PRA", "description": "Pr&aacute;ctica" },
+    { "code": "SUP", "description": "Supervisada" },
+    { "code": "TAL", "description": "Taller" },
+    { "code": "TER", "description": "Terreno" },
+    { "code": "TES", "description": "Tesis, proyecto o seminario" }
+  ],
+  "get_college": [
+    { "code": "97", "description": "Actividades Universitarias" },
+    { "code": "11", "description": "Agronom&iacute;a y Sistemas Naturales" },
+    { "code": "94", "description": "Arquitectura" },
+    { "code": "33", "description": "Arte" },
+    { "code": "02", "description": "Astrof&iacute;sica" },
+    { "code": "07", "description": "Bachillerato" },
+    { "code": "52", "description": "CARA" },
+    { "code": "45", "description": "Ciencia Pol&iacute;tica" },
+    { "code": "12", "description": "Ciencias Biol&oacute;gicas" },
+    { "code": "09", "description": "College" },
+    { "code": "28", "description": "Comunicaciones" },
+    { "code": "01", "description": "Construcci&oacute;n Civil" },
+    { "code": "53", "description": "Deportes" },
+    { "code": "17", "description": "Derecho" },
+    { "code": "59", "description": "Dise&ntilde;o" },
+    { "code": "05", "description": "Econom&iacute;a y Administraci&oacute;n" },
+    { "code": "20", "description": "Educaci&oacute;n" },
+    { "code": "16", "description": "Escuela Ciencias de la Salud" },
+    { "code": "13", "description": "Escuela de Enfermer&iacute;a" },
+    { "code": "14", "description": "Escuela de Medicina" },
+    { "code": "15", "description": "Escuela de Odontolog&iacute;a" },
+    { "code": "51", "description": "Est&eacute;tica" },
+    { "code": "95", "description": "Estudios Urbanos" },
+    { "code": "67", "description": "Filosof&iacute;a" },
+    { "code": "03", "description": "F&iacute;sica" },
+    { "code": "57", "description": "Geograf&iacute;a" },
+    { "code": "56", "description": "Historia" },
+    { "code": "04", "description": "Ingenier&iacute;a" },
+    { "code": "64", "description": "Letras" },
+    { "code": "06", "description": "Matem&aacute;ticas" },
+    { "code": "70", "description": "M&uacute;sica" },
+    { "code": "29", "description": "Psicolog&iacute;a" },
+    { "code": "10", "description": "Qu&iacute;mica" },
+    { "code": "54", "description": "Requisito Idioma" },
+    { "code": "91", "description": "Sociolog&iacute;a" },
+    { "code": "34", "description": "Teatro" },
+    { "code": "38", "description": "Teolog&iacute;a" },
+    { "code": "30", "description": "Trabajo Social" },
+    { "code": "21", "description": "Villarrica" }
+  ],
+  "get_subject (primeras 5 de 245)": [
+    { "code": "ACO", "description": "ACO Teatro" },
+    { "code": "ACT", "description": "ACT Teatro" },
+    { "code": "ADE", "description": "ADE Estudios Urbanos" },
+    { "code": "ADP", "description": "ADP Administracion Publica" },
+    { "code": "ADU", "description": "ADU Arquitectura" }
+  ],
+  "get_subjectcoursecombo (searchTerm=IIC22)": [
+    { "code": "IIC2213", "description": "IIC2213 IIC Ingenieria" },
+    { "code": "IIC2214", "description": "IIC2214 IIC Ingenieria" },
+    { "code": "IIC2223", "description": "IIC2223 IIC Ingenieria" },
+    { "code": "IIC2224", "description": "IIC2224 IIC Ingenieria" },
+    { "code": "IIC2233", "description": "IIC2233 IIC Ingenieria" },
+    { "code": "IIC2283", "description": "IIC2283 IIC Ingenieria" }
+  ],
+  "get_instructor (forma)": [
+    { "code": "<id numérico>", "description": "Apellido1|Apellido2, Nombre(s)" }
+  ]
+}

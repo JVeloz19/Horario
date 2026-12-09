@@ -1,0 +1,355 @@
+openapi: 3.1.0
+info:
+  title: Banner 9 Student Registration SSB (UC) — búsqueda de cursos
+  version: "2026-12-08"
+  description: >
+    Endpoints anónimos de la búsqueda de cursos de Banner 9 en la UC, tal como los llama su interfaz web.
+    No es una API publicada por Ellucian ni por la UC. Ver docs/banner-api.md para el detalle y los hallazgos.
+    searchResults requiere una sesión con periodo elegido (term/search), y la UC protege ese paso con reCAPTCHA.
+servers:
+  - url: https://registration9.uc.cl/StudentRegistrationSsb/ssb
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Sesión con el periodo elegido mediante term/search (paso protegido por captcha).
+  parameters:
+    term:
+      name: term
+      in: query
+      required: true
+      schema: { type: string, example: "202622" }
+      description: Código de periodo AAAA20 / AAAA22 / AAAA24.
+    crn:
+      name: courseReferenceNumber
+      in: query
+      required: true
+      schema: { type: string, example: "12431" }
+    searchTerm:
+      name: searchTerm
+      in: query
+      schema: { type: string, default: "" }
+      description: Texto contenido en el código o la descripción.
+    offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+      description: Número de página (base 1), no índice.
+    max:
+      name: max
+      in: query
+      schema: { type: integer, default: 10 }
+  schemas:
+    CodeDescription:
+      type: object
+      properties:
+        code: { type: string }
+        description: { type: string, description: Con entidades HTML. }
+    Faculty:
+      type: object
+      properties:
+        bannerId: { type: string }
+        category: { type: [string, "null"] }
+        class: { type: string }
+        courseReferenceNumber: { type: string }
+        displayName: { type: string, example: "Apellido1|Apellido2, Nombre" }
+        emailAddress: { type: string }
+        primaryIndicator: { type: boolean }
+        term: { type: string }
+    MeetingTime:
+      type: object
+      properties:
+        beginTime: { type: [string, "null"], example: "1220" }
+        endTime: { type: [string, "null"], example: "1330" }
+        startDate: { type: string, description: "DD/MM/YYYY con sesión en español; MM/DD/YYYY en inglés." }
+        endDate: { type: string }
+        monday: { type: boolean }
+        tuesday: { type: boolean }
+        wednesday: { type: boolean }
+        thursday: { type: boolean }
+        friday: { type: boolean }
+        saturday: { type: boolean }
+        sunday: { type: boolean }
+        building: { type: [string, "null"] }
+        buildingDescription: { type: [string, "null"] }
+        room: { type: [string, "null"] }
+        campus: { type: [string, "null"] }
+        campusDescription: { type: [string, "null"] }
+        meetingType: { type: string, example: CLAS, description: "CLAS, AYU, LAB, TAL, TER, EXAM, INT1, INT2…" }
+        meetingTypeDescription: { type: string }
+        meetingScheduleType: { type: string }
+        hoursWeek: { type: number }
+        creditHourSession: { type: number }
+        category: { type: string }
+        class: { type: string }
+        courseReferenceNumber: { type: string }
+        term: { type: string }
+    MeetingFaculty:
+      type: object
+      properties:
+        category: { type: string }
+        class: { type: string }
+        courseReferenceNumber: { type: string }
+        faculty: { type: array, items: { $ref: "#/components/schemas/Faculty" } }
+        meetingTime: { $ref: "#/components/schemas/MeetingTime" }
+        term: { type: string }
+    ReservedSeatSummary:
+      type: object
+      properties:
+        maximumEnrollmentReserved: { type: integer }
+        maximumEnrollmentUnreserved: { type: integer }
+        seatsAvailableReserved: { type: integer }
+        seatsAvailableUnreserved: { type: integer }
+        waitCapacityReserved: { type: integer }
+        waitCapacityUnreserved: { type: integer }
+        waitAvailableReserved: { type: integer }
+        waitAvailableUnreserved: { type: integer }
+        termCode: { type: string }
+        courseReferenceNumber: { type: string }
+        class: { type: string }
+    Section:
+      type: object
+      properties:
+        id: { type: integer }
+        term: { type: string }
+        termDesc: { type: string }
+        courseReferenceNumber: { type: string }
+        partOfTerm: { type: string, description: "1 = retirable, NR = no retirable" }
+        subject: { type: string }
+        subjectDescription: { type: string }
+        courseNumber: { type: string }
+        subjectCourse: { type: string }
+        sequenceNumber: { type: string }
+        courseTitle: { type: string }
+        campusDescription: { type: string }
+        scheduleTypeDescription: { type: string }
+        instructionalMethod: { type: string }
+        instructionalMethodDescription: { type: string }
+        creditHours: { type: [number, "null"] }
+        creditHourLow: { type: [number, "null"] }
+        creditHourHigh: { type: [number, "null"] }
+        creditHourIndicator: { type: [string, "null"] }
+        maximumEnrollment: { type: integer }
+        enrollment: { type: integer }
+        seatsAvailable: { type: integer }
+        waitCapacity: { type: integer }
+        waitCount: { type: integer }
+        waitAvailable: { type: integer }
+        crossList: { type: [string, "null"] }
+        crossListCapacity: { type: [integer, "null"] }
+        crossListCount: { type: [integer, "null"] }
+        crossListAvailable: { type: [integer, "null"] }
+        openSection: { type: boolean }
+        isSectionLinked: { type: boolean }
+        linkIdentifier: { type: [string, "null"] }
+        faculty: { type: array, items: { $ref: "#/components/schemas/Faculty" } }
+        meetingsFaculty: { type: array, items: { $ref: "#/components/schemas/MeetingFaculty" } }
+        reservedSeatSummary: { $ref: "#/components/schemas/ReservedSeatSummary" }
+        sectionAttributes: { type: "null", description: Siempre null en la UC. }
+    SearchResults:
+      type: object
+      properties:
+        success: { type: boolean }
+        totalCount: { type: integer }
+        data: { type: [array, "null"], items: { $ref: "#/components/schemas/Section" } }
+        pageOffset: { type: integer }
+        pageMaxSize: { type: integer }
+        sectionsFetchedCount: { type: integer }
+        pathMode: { type: string }
+        searchResultsConfigs:
+          type: array
+          items:
+            type: object
+            properties:
+              config: { type: string }
+              display: { type: string }
+              title: { type: string }
+              required: { type: boolean }
+              width: { type: string }
+        ztcEncodedImage: { type: "null" }
+  responses:
+    Html:
+      description: Fragmento HTML (o texto con entidades). Un NRC inexistente da HTTP 500 con la página de error.
+      content:
+        text/html: { schema: { type: string } }
+    Lookup:
+      description: Lista de valores.
+      content:
+        application/json:
+          schema: { type: array, items: { $ref: "#/components/schemas/CodeDescription" } }
+paths:
+  /classSearch/getTerms:
+    get:
+      summary: Lista de periodos (del más nuevo al más antiguo)
+      parameters:
+        - $ref: "#/components/parameters/searchTerm"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/max"
+      responses:
+        "200": { $ref: "#/components/responses/Lookup" }
+  /classSearch/{lookup}:
+    get:
+      summary: Valores de un filtro de búsqueda
+      parameters:
+        - name: lookup
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [get_subject, get_campus, get_college, get_instructionalMethod, get_attribute, get_partOfTerm,
+                   get_level, get_scheduleType, get_session, get_department, get_building,
+                   get_subjectcoursecombo, get_instructor]
+        - $ref: "#/components/parameters/term"
+        - $ref: "#/components/parameters/searchTerm"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/max"
+      responses:
+        "200": { $ref: "#/components/responses/Lookup" }
+  /term/search:
+    post:
+      summary: Elegir el periodo de la sesión (la interfaz lo protege con reCAPTCHA)
+      parameters:
+        - name: mode
+          in: query
+          required: true
+          schema: { type: string, enum: [search] }
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [term]
+              properties:
+                term: { type: string }
+                studyPath: { type: string }
+                studyPathText: { type: string }
+                startDatepicker: { type: string }
+                endDatepicker: { type: string }
+      responses:
+        "200": { description: Periodo guardado en la sesión. }
+  /term/getParamRC:
+    get:
+      summary: ¿Está activado el captcha de selección de periodo? (propio de la UC)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reCapt: { type: string, enum: ["Y", "N"] }
+                  reCap: { type: string }
+  /classSearch/resetDataForm:
+    get:
+      summary: Limpiar el formulario de búsqueda guardado en la sesión
+      security: [{ session: [] }]
+      responses:
+        "200":
+          description: "true"
+          content:
+            text/html: { schema: { type: string, example: "true" } }
+  /searchResults/searchResults:
+    get:
+      summary: Buscar secciones del periodo de la sesión
+      description: Llamar resetDataForm antes; si no, el servidor repite la búsqueda anterior e ignora los parámetros.
+      security: [{ session: [] }]
+      parameters:
+        - { name: txt_term, in: query, required: true, schema: { type: string } }
+        - { name: txt_subject, in: query, schema: { type: string } }
+        - { name: txt_courseNumber, in: query, schema: { type: string } }
+        - { name: txt_subjectcoursecombo, in: query, schema: { type: string }, description: Sigla completa exacta. }
+        - { name: txt_instructor, in: query, schema: { type: string } }
+        - { name: txt_campus, in: query, schema: { type: string } }
+        - { name: txt_college, in: query, schema: { type: string } }
+        - { name: txt_attribute, in: query, schema: { type: string } }
+        - { name: txt_partOfTerm, in: query, schema: { type: string } }
+        - { name: txt_instructionalMethod, in: query, schema: { type: string } }
+        - { name: chk_open_only, in: query, schema: { type: boolean } }
+        - { name: txt_credithourlow, in: query, schema: { type: number } }
+        - { name: txt_credithourhigh, in: query, schema: { type: number } }
+        - { name: chk_include_0, in: query, schema: { type: boolean }, description: "Domingo. chk_include_1 … chk_include_6 = lunes … sábado." }
+        - { name: select_start_hour, in: query, schema: { type: string, example: "08" } }
+        - { name: select_start_min, in: query, schema: { type: string, example: "00" } }
+        - { name: select_start_ampm, in: query, schema: { type: string, enum: [AM, PM] } }
+        - { name: select_end_hour, in: query, schema: { type: string } }
+        - { name: select_end_min, in: query, schema: { type: string } }
+        - { name: select_end_ampm, in: query, schema: { type: string, enum: [AM, PM] } }
+        - { name: txt_courseTitle, in: query, schema: { type: string }, description: Solo título exacto completo. }
+        - { name: txt_keywordlike, in: query, schema: { type: string }, description: Sin resultados en la UC. }
+        - { name: txt_keywordany, in: query, schema: { type: string }, description: Sin resultados en la UC. }
+        - { name: startDatepicker, in: query, schema: { type: string } }
+        - { name: endDatepicker, in: query, schema: { type: string } }
+        - { name: uniqueSessionId, in: query, schema: { type: string }, description: Opcional. }
+        - { name: pageOffset, in: query, schema: { type: integer, default: 0 }, description: Índice del primer resultado. }
+        - { name: pageMaxSize, in: query, schema: { type: integer, maximum: 500 } }
+        - { name: sortColumn, in: query, schema: { type: string, example: subjectDescription } }
+        - { name: sortDirection, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        "200":
+          description: Resultados (sin sesión, totalCount 0 y data null).
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/SearchResults" } }
+  /searchResults/getFacultyMeetingTimes:
+    get:
+      summary: Horario y profesores de una sección
+      parameters:
+        - $ref: "#/components/parameters/term"
+        - $ref: "#/components/parameters/crn"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fmt: { type: array, items: { $ref: "#/components/schemas/MeetingFaculty" } }
+        "500": { description: NRC inexistente. }
+  /searchResults/{detail}:
+    get:
+      summary: Pestaña de detalle de una sección (también acepta POST con form term + courseReferenceNumber)
+      parameters:
+        - name: detail
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [getClassDetails, getCourseDescription, getSyllabus, getRestrictions,
+                   getSectionPrerequisites, getSectionCatalogDetails]
+        - $ref: "#/components/parameters/term"
+        - $ref: "#/components/parameters/crn"
+      responses:
+        "200": { $ref: "#/components/responses/Html" }
+        "500": { description: NRC inexistente o parámetro faltante. }
+  /searchResults/fetchLinkedSections:
+    post:
+      summary: Secciones vinculadas (vacío en la UC)
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                term: { type: string }
+                courseReferenceNumber: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  linkedData: { type: array, items: {} }
+  /keepAlive/data:
+    get:
+      summary: Mantener viva la sesión
+      security: [{ session: [] }]
+      responses:
+        "200":
+          description: "I am Alive"
+          content:
+            text/html: { schema: { type: string } }

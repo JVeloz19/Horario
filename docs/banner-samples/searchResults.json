@@ -1,0 +1,112 @@
+{
+  "_nota": "GET searchResults/searchResults?txt_subjectcoursecombo=IIC2233&txt_term=202622&pageOffset=0&pageMaxSize=10&sortColumn=subjectDescription&sortDirection=asc (sesión en español). Solo la primera sección; correo e ID de profesor redactados; searchResultsConfigs recortado.",
+  "success": true,
+  "totalCount": 5,
+  "data": [
+    {
+      "id": 176052,
+      "term": "202622",
+      "termDesc": "2026 Segundo Semestre",
+      "courseReferenceNumber": "12431",
+      "partOfTerm": "1",
+      "courseNumber": "2233",
+      "subject": "IIC",
+      "subjectDescription": "IIC Ingenieria",
+      "sequenceNumber": "1",
+      "campusDescription": "San Joaqu&iacute;n",
+      "scheduleTypeDescription": "C&aacute;tedra",
+      "courseTitle": "Programacion Avanzada",
+      "creditHours": 10,
+      "maximumEnrollment": 100,
+      "enrollment": 65,
+      "seatsAvailable": 35,
+      "waitCapacity": 0,
+      "waitCount": 0,
+      "waitAvailable": 0,
+      "crossList": null,
+      "crossListCapacity": null,
+      "crossListCount": null,
+      "crossListAvailable": null,
+      "creditHourHigh": null,
+      "creditHourLow": 10,
+      "creditHourIndicator": null,
+      "openSection": true,
+      "linkIdentifier": null,
+      "isSectionLinked": false,
+      "subjectCourse": "IIC2233",
+      "faculty": [
+        {
+          "bannerId": "<redactado>",
+          "category": null,
+          "class": "net.hedtech.banner.student.faculty.FacultyResultDecorator",
+          "courseReferenceNumber": "12431",
+          "displayName": "Middleton|Moreno, Jaime Andr&eacute;s",
+          "emailAddress": "<redactado>@uc.cl",
+          "primaryIndicator": true,
+          "term": "202622"
+        }
+      ],
+      "meetingsFaculty": [
+        {
+          "category": "01",
+          "class": "net.hedtech.banner.student.schedule.SectionSessionDecorator",
+          "courseReferenceNumber": "12431",
+          "faculty": [],
+          "meetingTime": {
+            "beginTime": "1220",
+            "building": "01",
+            "buildingDescription": "Economia",
+            "campus": "002",
+            "campusDescription": "San Joaqu&iacute;n",
+            "category": "01",
+            "class": "net.hedtech.banner.general.overall.MeetingTimeDecorator",
+            "courseReferenceNumber": "12431",
+            "creditHourSession": 0,
+            "endDate": "27/11/2026",
+            "endTime": "1330",
+            "friday": false,
+            "hoursWeek": 1.16,
+            "meetingScheduleType": "CAT",
+            "meetingType": "AYU",
+            "meetingTypeDescription": "Ayudant&iacute;a",
+            "monday": false,
+            "room": "AE102",
+            "saturday": false,
+            "startDate": "05/08/2026",
+            "sunday": false,
+            "term": "202622",
+            "thursday": false,
+            "tuesday": true,
+            "wednesday": false
+          },
+          "term": "202622"
+        }
+      ],
+      "reservedSeatSummary": {
+        "class": "net.hedtech.banner.student.schedule.SectionReservedSeatSummaryDecorator",
+        "courseReferenceNumber": "12431",
+        "maximumEnrollmentReserved": 98,
+        "maximumEnrollmentUnreserved": 2,
+        "seatsAvailableReserved": 33,
+        "seatsAvailableUnreserved": 2,
+        "termCode": "202622",
+        "waitAvailableReserved": 0,
+        "waitAvailableUnreserved": 0,
+        "waitCapacityReserved": 0,
+        "waitCapacityUnreserved": 0
+      },
+      "sectionAttributes": null,
+      "instructionalMethod": "PR",
+      "instructionalMethodDescription": "Presencial"
+    }
+  ],
+  "pageOffset": 0,
+  "pageMaxSize": 10,
+  "sectionsFetchedCount": 5,
+  "pathMode": "search",
+  "searchResultsConfigs": [
+    { "config": "courseReferenceNumber", "display": "NRC", "title": "NRC", "required": false, "width": "3%" },
+    { "config": "subject", "display": "Materia", "title": "Materia", "required": false, "width": "3%" }
+  ],
+  "ztcEncodedImage": null
+}
