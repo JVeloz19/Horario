@@ -13,8 +13,8 @@
 //   reservas.reset()      borra lo guardado de este periodo
 //
 // Formato de salida: {term, fecha, l: [etiquetas], s: {nrc: [[escuela, programa, concentración, cohorte, periodo de
-// admisión, ofrecidas]]}}. Escuela, programa, concentración y cohorte son índices en l (0 = vacío). La fila
-// "Vacantes libres" no se guarda (ya está en rs de data.json).
+// admisión, ofrecidas, nivel]]}}. Escuela, programa, concentración, cohorte y nivel son índices en l (0 = vacío). La
+// fila "Vacantes libres" no se guarda (ya está en rs de data.json). Una regla puede definirse solo por nivel.
 
 (() => {
   const CFG = {
@@ -126,15 +126,17 @@
   }
 
   function pack() {
-    const term = S.term || CFG.term;
-    if (!term) throw new Error('Llama a reservas.start() primero (o fija CFG.term).');
+    // Sin start() previo (script recién pegado), el periodo sale de las claves guardadas.
+    const stored = [...new Set(Object.keys(localStorage).map((k) => /^rv:(\d{6}):/.exec(k)?.[1]).filter(Boolean))];
+    const term = S.term || CFG.term || (stored.length === 1 ? stored[0] : null);
+    if (!term) throw new Error(`Fija reservas.CFG.term (periodos guardados: ${stored.join(', ') || 'ninguno'}).`);
     const pre = `rv:${term}:`;
     const l = [''], ix = new Map([['', 0]]);
     const id = (x) => { if (!ix.has(x)) { ix.set(x, l.length); l.push(x); } return ix.get(x); };
     const s = {};
     for (const k of Object.keys(localStorage).filter((k) => k.startsWith(pre)).sort()) {
       const v = JSON.parse(localStorage.getItem(k));
-      s[k.slice(pre.length)] = v.r.filter((r) => r[1] !== 'Vacantes libres').map((r) => [id(r[1]), id(r[2]), id(r[3]), id(r[4]), r[5], r[6]]);
+      s[k.slice(pre.length)] = v.r.filter((r) => r[1] !== 'Vacantes libres').map((r) => [id(r[1]), id(r[2]), id(r[3]), id(r[4]), r[5], r[6], id(r[0])]);
     }
     return { term, fecha: CFG.fecha, l, s };
   }
@@ -142,6 +144,7 @@
   function download() {
     const out = pack();
     const missing = S.total ? S.total - Object.keys(out.s).length : 0;
+    S.term = out.term;
     if (missing > 0) console.warn(`reservas: el archivo queda incompleto, faltan ${missing} secciones.`);
     const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `reservas-${out.term}.json` });

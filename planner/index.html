@@ -1421,7 +1421,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return `${s.max} cupos${s.rs && rm ? `<br>Reservados: ${rm} · Libres: ${lm}` : ''}`;
   }
   // Offered reserved seats per program, downloaded once from Buscacursos (reservas/<term>.json):
-  // {l: labels, s: {nrc: [[escuela, programa, concentración, cohorte (label idx), periodo admisión, ofrecidas]]}}.
+  // {l: labels, s: {nrc: [[escuela, programa, concentración, cohorte (label idx), periodo admisión, ofrecidas, nivel (label idx, optional)]]}}.
   const RSV = new Map();
   // Resolves to the file, {} when this term has none (404), or null on a network error (not cached, so it retries).
   const loadRsv = (t) => {
@@ -1433,16 +1433,18 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     // Strip the code: "04 - Ingeniería", "M091-Major en …", "054901-Magíster en …".
     const name = (i) => (l[i] || '').replace(/^\w{1,6}\s*-\s*/, '');
     const total = rows.reduce((t, r) => t + r[5], 0) + free;
-    const repeated = new Set(rows.map((r) => r[0]).filter((e, i, a) => a.indexOf(e) !== i));
     const li = (cls, label, sub, n) => `<li class="${cls}"><span class="vn">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><b>${Number(n) | 0}</b><i aria-hidden="true"><i style="width:${total ? Math.min(100, (100 * n) / total) : 0}%"></i></i></li>`;
-    return `<ul class="vprog">${rows.map(([e, pr, co, coh, adm, n]) => {
-      const school = name(e) || 'Otros';
+    // A rule can be by escuela, programa, concentración, cohorte or nivel alone: the first non-empty one names the row.
+    const parts = rows.map(([e, pr, co, coh, adm, n, lv]) => {
       const m = /^Per (\d{6}) (.+)$/.exec(l[coh] || '');
-      const who = m ? [m[2] !== school && m[2], `ingreso ${termLabel(m[1])}`] : [l[coh], adm && `ingreso ${termLabel(adm)}`];
-      const sub = [name(pr), name(co), ...who].filter(Boolean);
-      if (!sub.length && repeated.has(e)) sub.push('otros ingresos');
-      return li('r', school, sub.join(' · '), n);
-    }).join('')}${free ? li('l', 'Libres', 'cualquier alumno', free) : ''}</ul>`;
+      const cohort = m ? m[2] : l[coh] || '';
+      const ingreso = m ? `ingreso ${termLabel(m[1])}` : adm ? `ingreso ${termLabel(adm)}` : '';
+      const fields = [name(e), name(pr), name(co), cohort, lv ? `Nivel ${name(lv)}` : ''].filter(Boolean);
+      const label = fields[0] || (ingreso ? 'Alumnos' : 'Otros');
+      return { label, sub: [...new Set(fields.slice(1).filter((f) => f !== label)), ingreso].filter(Boolean), n };
+    });
+    const repeated = new Set(parts.map((p) => p.label).filter((x, i, a) => a.indexOf(x) !== i));
+    return `<ul class="vprog">${parts.map(({ label, sub, n }) => li('r', label, (sub.length ? sub : repeated.has(label) ? ['otros ingresos'] : []).join(' · '), n)).join('')}${free ? li('l', 'Libres', 'cualquier alumno', free) : ''}</ul>`;
   }
   function openVac(nrc, opener = document.activeElement) {
     const s = byNrc.get(nrc); if (!s) return;
