@@ -9,6 +9,7 @@ on:
       - planner/data.json
       - planner/terms.json
       - planner/terms/**
+      - planner/reservas/**
   # Botón manual: actualiza data.json (solo el último semestre) desde Banner y publica.
   # Los semestres anteriores (planner/terms/*.json) quedan congelados: nunca se regeneran.
   workflow_dispatch:
@@ -131,6 +132,8 @@ jobs:
           mkdir _site
           cp planner/index.html planner/data.json _site/
           if [ -f planner/terms.json ]; then cp planner/terms.json _site/ && cp -r planner/terms _site/; fi
+          # Vacantes reservadas por programa, bajadas una vez de Buscacursos (planner/scripts/reservasBuscacursos.js).
+          if [ -d planner/reservas ]; then cp -r planner/reservas _site/; fi
 
       - uses: actions/configure-pages@v5
 

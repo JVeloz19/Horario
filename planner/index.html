@@ -292,6 +292,21 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .blkdlg .sheethd h2 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .blkdlg .bdot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; align-self: center; }
 .blkdlg section p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
+.vacdlg { width: min(440px, calc(100% - 32px)); }
+.vacdlg .infobody p { margin: 0; }
+.vacdlg .vbig { font-size: 14px; color: var(--muted); }
+.vacdlg .vbig b { font-size: 22px; line-height: 28px; color: var(--ink); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+.vacdlg .vprog { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.vacdlg .vprog li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+.vacdlg .vprog .vn small { display: block; color: var(--muted); font-size: 12px; line-height: 16px; }
+.vacdlg .vprog b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.vacdlg .vprog > li > i { grid-column: 1 / -1; display: block; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
+.vacdlg .vprog > li > i > i { display: block; height: 100%; min-width: 2px; background: var(--reserved); }
+.vacdlg .vprog li.l > i > i { background: var(--accent); }
+.vacdlg .vload { padding: 12px 0; justify-content: flex-start; }
+.vacdlg #vprogs .vnote { margin-top: 8px; }
+.vacdlg .vnote { font-size: 13px; line-height: 18px; color: var(--muted); }
 .blkdlg .bmeets { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
 .blkdlg .bmeets li { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; padding: 6px 8px; margin: 0 -8px; border-radius: var(--radius); }
 .blkdlg .bmeets li.here { background: var(--surface-2); }
@@ -326,6 +341,9 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .sec { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 12px 12px 12px 16px; border-top: 1px solid var(--line-soft); }
 header + .sec { border-top: 0; }
 .secno { font-size: 12px; color: var(--muted); line-height: 16px; }
+.secno .vac { display: block; min-height: 24px; padding: 4px 0; margin: -4px 0; border: 0; background: none; font: inherit; white-space: nowrap; color: var(--accent); cursor: pointer; text-align: left; }
+.secno .vac:hover { text-decoration: underline; }
+.blkdlg section .linkbtn, .vacdlg #vprogs .linkbtn, .vacdlg .vwin { margin: 4px 0 0 -8px; font-size: 14px; }
 .secno b { display: block; color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
 .secbody { min-width: 0; display: grid; gap: 2px; }
 .profs { font-size: 14px; }
@@ -635,7 +653,7 @@ header + .sec { border-top: 0; }
 @media (pointer: coarse), (max-width: 640px) {
   .ch .x { min-width: 36px; min-height: 36px; }
   .helpbtn { width: 32px; height: 32px; }
-  .swap, .linkbtn, .days button { min-height: 36px; }
+  .swap, .linkbtn, .days button, .secno .vac { min-height: 36px; }
   .days button { padding-inline: 9px; }
   .toggle input { width: 20px; height: 20px; }
   .helpbtn svg { width: 18px; height: 18px; }
@@ -1111,6 +1129,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return { ...base, term: old.term, termName: old.termName, snapshot: old.snapshot, dates: old.dates, subjects: old.subjects, sections: old.sections, areas: old.areas || base.areas };
   }
 
+  // Banner sends some titles with HTML entities ("&iquest;Como…", "…&nbsp;"); a <textarea> decodes them without running anything.
+  const unent = (t) => { if (!/&[#\w]+;/.test(t || '')) return t; const x = document.createElement('textarea'); x.innerHTML = t; return x.value.replace(/\u00a0/g, ' ').trim(); };
   function prepare() {
     const groups = new Map();
     for (const s of DATA.sections) {
@@ -1121,8 +1141,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       const areaNames = s.a.map((a) => (DATA.areas || {})[a] || a);
       const [desc = '', en = ''] = (DATA.desc || {})[s.c] || [];
       // Banner caps titles at 30 chars; the syllabus carries the full Spanish name.
-      s.tShort = s.t;
-      s.t = (DATA.full || {})[s.c] || s.t;
+      s.tShort = s.t = unent(s.t);
+      s.t = unent((DATA.full || {})[s.c]) || s.t;
       s.hay = norm([s.c, s.t, s.tShort, en, s.p.join(' '), s.n, DATA.subjects[s.c.replace(/\d.*$/, '')] || '', areaNames.join(' '), s.a.length ? 'ofg' : ''].join(' '));
       s.wk = weekly(s);
       if (!groups.has(s.c)) groups.set(s.c, { c: s.c, t: s.t, cr: s.cr, secs: [], d: desc, en, dn: norm(desc) });
@@ -1347,6 +1367,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
         <section><h3 class="rh">Horario</h3><ul class="bmeets">${rows || '<li>Sin horario fijo</li>'}</ul></section>
         <section><h3 class="rh">Lugar</h3><p>${esc(s.ca || 'Campus por confirmar')}${s.f ? ` · ${esc(s.f)}` : ''}</p></section>
         <section><h3 class="rh">${s.p.length > 1 ? 'Profesores' : 'Profesor'}</h3><p>${s.p.length ? s.p.map(esc).join('<br>') : 'Por confirmar'}</p></section>
+        <section><h3 class="rh">Vacantes</h3><p>${seatsHtml(s)}</p>${s.rs && s.rs[0] ? '<button type="button" class="linkbtn" data-act="vac">Ver por programa</button>' : ''}</section>
       </div>
       <div class="bacts">
         <button type="button" class="btn" data-act="info">Detalles del ramo</button>
@@ -1359,6 +1380,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       if (e.target.closest('[data-close]')) return el.close();
       const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
       el.close();
+      if (act === 'vac') { openVac(s.n, blkEl); return; }
       if (act === 'info') openInfo(s.c);
       else if (act === 'rm') toggle(s.n);
       else if (act === 'swap') { swapOpen = s.c; setPreview(null); renderPlanner(); }
@@ -1387,6 +1409,79 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   // Correquisitos go both ways: the lab lists the course as a plain prerequisite while the course says the lab
   // may be taken in parallel. If either side says "same semester", treat the pair as correquisitos.
   const termLabel = (t) => `${t.slice(0, 4)}${{ 20: '-1', 22: '-2', 24: ' TAV', 21: ' TAV' }[t.slice(4)] || ''}`;
+  // Buscacursos' reserved-seat breakdown for one section. It opens in the user's own browser (Buscacursos sits behind
+  // Cloudflare's bot check, so it can't be fetched from here). termcode is AAAA-N; the cantidad_* params are unused.
+  const vacUrl = (s) => 'https://buscacursos.uc.cl/informacionVacReserva.ajax.php?' + new URLSearchParams({
+    nrc: s.n, termcode: `${DATA.term.slice(0, 4)}-${{ 20: 1, 22: 2, 24: 3, 21: 3 }[DATA.term.slice(4)] || 1}`,
+    cantidad_dis: 0, cantidad_min: 0, cantidad_ocu: 0, nombre: s.t, sigla: s.c, seccion: s.s });
+  const openVacWin = (s) => window.open(vacUrl(s), 'bcvac', 'popup,noopener,width=820,height=600');
+  function seatsHtml(s) {
+    if (s.max == null) return 'Sin información';
+    const [rm, , lm] = s.rs || [];
+    return `${s.max} cupos${s.rs && rm ? `<br>Reservados: ${rm} · Libres: ${lm}` : ''}`;
+  }
+  // Offered reserved seats per program, downloaded once from Buscacursos (reservas/<term>.json):
+  // {l: labels, s: {nrc: [[escuela, programa, concentración, cohorte (label idx), periodo admisión, ofrecidas]]}}.
+  const RSV = new Map();
+  // Resolves to the file, {} when this term has none (404), or null on a network error (not cached, so it retries).
+  const loadRsv = (t) => {
+    if (!RSV.has(t)) RSV.set(t, fetch(`reservas/${t}.json`).then((r) => (r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(r.status)))
+      .catch(() => { RSV.delete(t); return null; }));
+    return RSV.get(t);
+  };
+  function progHtml(rows, l, free) {
+    // Strip the code: "04 - Ingeniería", "M091-Major en …", "054901-Magíster en …".
+    const name = (i) => (l[i] || '').replace(/^\w{1,6}\s*-\s*/, '');
+    const total = rows.reduce((t, r) => t + r[5], 0) + free;
+    const repeated = new Set(rows.map((r) => r[0]).filter((e, i, a) => a.indexOf(e) !== i));
+    const li = (cls, label, sub, n) => `<li class="${cls}"><span class="vn">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><b>${Number(n) | 0}</b><i aria-hidden="true"><i style="width:${total ? Math.min(100, (100 * n) / total) : 0}%"></i></i></li>`;
+    return `<ul class="vprog">${rows.map(([e, pr, co, coh, adm, n]) => {
+      const school = name(e) || 'Otros';
+      const m = /^Per (\d{6}) (.+)$/.exec(l[coh] || '');
+      const who = m ? [m[2] !== school && m[2], `ingreso ${termLabel(m[1])}`] : [l[coh], adm && `ingreso ${termLabel(adm)}`];
+      const sub = [name(pr), name(co), ...who].filter(Boolean);
+      if (!sub.length && repeated.has(e)) sub.push('otros ingresos');
+      return li('r', school, sub.join(' · '), n);
+    }).join('')}${free ? li('l', 'Libres', 'cualquier alumno', free) : ''}</ul>`;
+  }
+  function openVac(nrc, opener = document.activeElement) {
+    const s = byNrc.get(nrc); if (!s) return;
+    $('vacdlg')?.remove();
+    const el = Object.assign(document.createElement('dialog'), { id: 'vacdlg', className: 'infodlg blkdlg vacdlg' });
+    el.setAttribute('aria-labelledby', 'vact vacsub'); el.setAttribute('closedby', 'any');
+    // rs missing = Banner gave no split (not the same as "no reserved seats").
+    const [rm, , lm] = s.rs || [];
+    const dot = mine.includes(s.n) ? `<i class="bdot" style="--c:${color(s.n)}"></i>` : '';
+    const body = s.max == null ? '<p>Banner no informa cupos para esta sección.</p>'
+      : !s.rs ? '<p class="vnote">Banner no informa cuántos cupos son reservados.</p><button type="button" class="linkbtn vwin" data-act="win">Verlo en Buscacursos ↗</button>'
+      : !rm ? '<p class="vnote">Sin cupos reservados: cualquier alumno puede tomarla.</p>'
+      : '<section id="vprogs" aria-live="polite"><p class="loading vload">Cargando reparto…</p></section>';
+    el.innerHTML = `
+      <div class="sheethd"><div><h2 id="vact">${dot}<span class="sigla">${esc(s.c)}-${esc(s.s)}</span> ${esc(s.t)}</h2>
+        <p id="vacsub">Cupos · NRC ${esc(s.n)} · ${esc(TL())}</p></div>
+        <button type="button" class="ibtn" data-close aria-label="Cerrar">×</button></div>
+      <div class="infobody">
+        ${s.max == null ? '' : `<p class="vbig"><b>${s.max}</b> cupos</p>`}
+        ${body}
+      </div>
+      <div class="bacts"><button type="button" class="btn" data-close>Cerrar</button></div>`;
+    el.addEventListener('close', () => { el.remove(); if (opener?.isConnected) opener.focus({ preventScroll: true }); });
+    el.addEventListener('click', (e) => {
+      if (e.target === el) { const r = el.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) el.close(); return; }
+      if (e.target.closest('[data-close]')) return el.close();
+      if (e.target.closest('[data-act="win"]')) openVacWin(s);
+    });
+    document.body.append(el);
+    el.showModal();
+    if (s.rs && rm) loadRsv(DATA.term).then((d) => {
+      const box = el.querySelector('#vprogs'); if (!box) return;
+      const rows = d?.s?.[s.n];
+      const link = '<button type="button" class="linkbtn" data-act="win">Verlo en Buscacursos ↗</button>';
+      box.innerHTML = rows?.length
+        ? `<h3 class="rh">Por programa</h3>${progHtml(rows, d.l || [], lm)}<p class="vnote">Según Buscacursos${d.fecha ? ` al ${esc(d.fecha)}` : ''}.</p>${link}`
+        : `<p>Reservados: ${rm} · Libres: ${lm}</p><p class="vnote">${d ? 'No tenemos el reparto por programa de esta sección.' : 'No se pudo cargar el reparto por programa. Revisa tu conexión.'}</p>${link}`;
+    });
+  }
   let coPairs = null;
   const coPair = (a, b) => {
     if (!coPairs) {
@@ -1440,7 +1535,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           const on = mine.includes(s.n);
           const clashes = on ? [] : clashesWithMine(s);
           return `<div class="sec" data-nrc="${esc(s.n)}">
-            <div class="secno"><b>Sec. ${esc(s.s)}</b>NRC ${esc(s.n)}</div>
+            <div class="secno"><b>Sec. ${esc(s.s)}</b>NRC ${esc(s.n)}<button type="button" class="vac" data-vac="${esc(s.n)}" aria-label="${s.max == null ? 'Cupos' : `${s.max} cupos`}, ver reparto por programa">${s.max == null ? 'Cupos' : `${s.max} cupos`} ›</button></div>
             <div class="secbody">
               <div class="profs">${s.p.length ? s.p.map((p) => `<button type="button" class="prof" data-prof="${esc(p)}" title="Ver todos los ramos de ${esc(p)}">${esc(p)}</button>`).join(' ') : 'Profesor por confirmar'}</div>
               <div class="where">${esc(s.ca)} · ${esc(s.f)} ${s.a.map((a) => `<span class="ofg" title="Optativo de Formación General">OFG · ${esc((DATA.areas || {})[a] || a)}</span>`).join(' ')}</div>
@@ -1819,6 +1914,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       document.querySelector(`button.fold[data-course="${CSS.escape(c)}"]`)?.focus();
       return;
     }
+    const vb = e.target.closest('button.vac');
+    if (vb) { openVac(vb.dataset.vac); return; }
     const cs = e.target.closest('button.csum');
     if (cs) { openInfo(cs.dataset.course); return; }
     const rc = e.target.closest('button.rc');
