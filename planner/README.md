@@ -5,6 +5,7 @@ Página única (`index.html` + `data.json`) para armar tu horario sin iniciar se
 - Búsqueda de ramos con filtros (campus, formato, área FG, días, módulos, choques, vacantes).
 - Mi horario: grilla semanal, choques (también topes solo de ayudantía), horas bloqueadas, varios planes (A, B, …).
 - Cambiar de sección: las alternativas se ven punteadas en la grilla; en el celular, en una hoja inferior con mini grilla.
+- Programa de cada ramo (de Banner o del catálogo UC), en un panel con pestañas, búsqueda dentro del programa y comparación entre dos ramos. Siempre con la advertencia de que puede no estar actualizado.
 - Cadena de requisitos: grafo hacia atrás desde un ramo, con correquisitos al mismo nivel y ramos que ya no se dictan.
 - Exportar: copiar NRCs, .ics, .png, enlace para compartir, HTML portable.
 
@@ -16,11 +17,15 @@ Sirve la carpeta con cualquier servidor estático (la página hace `fetch('data.
 cd planner && python3 -m http.server 8000
 ```
 
-O genera un solo HTML con los datos incluidos:
+O genera los HTML portables (un solo archivo, se abren sin servidor):
 
 ```sh
-node planner/scripts/buildPortable.cjs   # escribe planner/horario-uc-2027-1.html
+node planner/scripts/buildPortable.cjs
+# planner/horario-uc-2027-1-liviano.html   sin programas (~5 MB)
+# planner/horario-uc-2027-1-completo.html  con los programas comprimidos adentro
 ```
+
+Los programas están en `planner/programas/<PREFIJO>.json` y la página baja solo el del ramo que abres.
 
 ## Actualizar los datos
 
@@ -37,6 +42,7 @@ node planner/scripts/addCoreq.mjs planner/data.json            # correquisitos (
 node planner/scripts/addHistory.mjs planner/data.json          # último semestre dictado de cada requisito
 node planner/scripts/addReqNames.mjs planner/data.json
 node planner/scripts/addCatalogNames.mjs planner/data.json     # nombres desde catalogo.uc.cl (lento, con pausa)
+node planner/scripts/addProgramas.mjs planner/data.json planner/programas   # programas: Banner, y el catálogo si falta
 ```
 
 `rawreq.mjs` y `evals.mjs` son herramientas de inspección (requisitos en bruto y fechas de evaluaciones).
