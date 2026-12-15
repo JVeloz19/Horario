@@ -1,5 +1,5 @@
 // Download every course's program (syllabus) for the term in data.json: Banner's getSyllabus first,
-// catalogo.uc.cl as fallback. Writes <outDir>/<PREFIX>.json = { CODE: { src, text } } plus <outDir>/index.json.
+// catalogo.uc.cl as fallback. Writes <outDir>/<SUBJECT><first digit>.json (IIC1.json, IIC2.json…) = { CODE: { src, text } } plus <outDir>/index.json.
 // Usage: node addProgramas.mjs <data.json> <outDir> [limit|CODE,CODE]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createAnonymousUcSession, searchCourse } from '../../backend/ucClient.js';
@@ -15,7 +15,7 @@ const decode = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePo
 function clean(html) {
   let t = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|tr|h\d)>/gi, '\n').replace(/<[^>]+>/g, '');
   t = decode(decode(t)).replace(/\r/g, '').replace(/\t/g, ' ').replace(/ /g, ' ');
-  t = t.replace(/([a-záéíóú])\?([a-záéíóú])/gi, '$1ñ$2').replace(/(^|[\s("])\?(?=[A-Za-zÁÉÍÓÚáéíóú])/g, '$1¿');
+  t = t.replace(/(?:https?:\/\/|www\.)\S+|([a-záéíóú])\?([a-záéíóú])/gi, (m, a, b) => (a ? `${a}ñ${b}` : m)).replace(/(^|[\s("])\?(?=[A-Za-zÁÉÍÓÚáéíóú])/g, '$1¿');
   t = t.split('\n').map((l) => l.replace(/ +/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return t;
 }
@@ -71,9 +71,9 @@ async function worker() {
 await Promise.all(Array.from({ length: 24 }, worker));
 for (const code of misses) { const t = await catalog(code); if (t) { out[code] = { src: 'catalogo', text: t }; fromC++; } else none++; }
 
-// One file per subject prefix; merge into files that already exist (re-runs on a subset keep the rest).
+// One file per subject and first digit (IIC1, IIC2…); merge into files that already exist (re-runs on a subset keep the rest).
 const byPrefix = {};
-for (const [code, p] of Object.entries(out)) (byPrefix[code.match(/^[A-Z]+/)[0]] ??= {})[code] = p;
+for (const [code, p] of Object.entries(out)) (byPrefix[code.match(/^[A-Z]+\d?/)[0]] ??= {})[code] = p;
 for (const [pre, progs] of Object.entries(byPrefix)) {
   const f = `${outDir}/${pre}.json`;
   const old = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};

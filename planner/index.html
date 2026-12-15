@@ -231,7 +231,7 @@ input[type="checkbox"] { accent-color: var(--accent-emph); width: 16px; height: 
 .pp-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: #fd8c73; }
 .pp-tabs input { margin-left: auto; height: 28px; width: 160px; font-size: 13px; }
 @media (max-width: 760px), (min-width: 641px) { #progpanel:not(.wide) .pp-tabs { padding-bottom: 0; } }
-.pp-body { flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: grid; align-content: start; gap: 18px; font-size: 14px; line-height: 21px; }
+.pp-body { flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
 .pp-body h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .pp-body p { margin: 0 0 6px; max-width: 75ch; }
 .pp-body ol, .pp-body ul { margin: 0; padding-left: 22px; display: grid; gap: 4px; max-width: 75ch; }
@@ -2153,7 +2153,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return progCache.get(pre);
   }
   async function getProg(code) {
-    const all = await progFile(code.match(/^[A-Z]+/)[0]);
+    // Files are split by subject and first digit of the number: IIC1xxx → IIC1.json, IIC2xxx → IIC2.json.
+    const all = await progFile(code.match(/^[A-Z]+\d?/)[0]);
     const p = all[code];
     return p ? { ...parseProg(fixEnt(p.text)), src: p.src, code } : null;
   }
@@ -2166,7 +2167,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   // ("FACULTAD DE INGENIERIA / Julio 2015"). Whatever doesn't fit stays as plain text.
   // Some programs keep accented-letter entities (&Yacute;, &ntilde;…) that the download didn't know.
   const MARK = { acute: '\u0301', grave: '\u0300', uml: '\u0308', tilde: '\u0303', circ: '\u0302' };
-  const fixEnt = (t) => t.replace(/&([A-Za-z])(acute|grave|uml|tilde|circ);/g, (_, l, m) => (l + MARK[m]).normalize('NFC'));
+  const fixEnt = (t) => t.replace(/&([A-Za-z])(acute|grave|uml|tilde|circ);/g, (_, l, m) => (l + MARK[m]).normalize('NFC'))
+    // The download guessed "?" between letters was a lost ñ; inside links it was a real "?".
+    .replace(/(?:https?:\/\/|www\.)\S+/g, (u) => u.replace(/ñ/g, '?'));
   const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const SEC_RE = /^(DESCRIPCION|RESULTADOS DE APRENDIZAJE|OBJETIVOS?( GENERAL| ESPECIFICOS| DEL CURSO|$)|CONTENIDOS?|METODOLOGIA|EVALUACION|BIBLIOGRAFIA)/;
   function parseProg(text) {
