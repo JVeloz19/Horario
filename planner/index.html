@@ -1104,7 +1104,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     const hiddenKey = (c) => `uc:newterm-hidden:${c}`;
     const now = Date.now();
     const t = TERMS.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.added || '') && x.code !== DATA.term)
-      .filter((x) => { const a = isoToDate(x.added).getTime(); return now >= a && now < a + NEW_DAYS * 864e5; })
+      // "added" is a UTC date (the workflow's clock): read it as UTC midnight, not local, or in Chile (UTC-3/-4) a term
+      // added in the evening would look like it was added tomorrow. No lower bound, for the same reason.
+      .filter((x) => now < Date.parse(`${x.added}T00:00:00Z`) + NEW_DAYS * 864e5)
       .filter((x) => { try { return !localStorage.getItem(hiddenKey(x.code)); } catch { return true; } })
       .sort((a, b) => b.added.localeCompare(a.added))[0];
     if (!t) { box.hidden = true; return; }
