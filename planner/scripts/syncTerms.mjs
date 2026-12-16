@@ -157,6 +157,7 @@ if (newPrincipal) {
     if (nw.term !== newPrincipal) throw new Error(`el archivo dice ${nw.term}`);
     if (nw.sections.length < principal.sections.length * NEW_MIN_RATIO) throw new Error(`solo ${nw.sections.length} secciones`);
     nw.termName ||= defaultName(newPrincipal);
+    nw.added = todayIso; // the page announces it for a week
     // The old principal keeps its own sections and stays live in terms/ until its classes end.
     const old = Object.fromEntries(Object.entries(principal).filter(([k]) => !ENRICH_KEYS.includes(k)));
     const oldPath = join(TERMS_DIR, `${principal.term}.json`);
@@ -176,6 +177,7 @@ for (const c of newTavs) {
     d.term = String(d.term);
     if (d.term !== c || !d.sections.length) throw new Error('descarga vacía');
     d.termName ||= defaultName(c);
+    d.added = todayIso; // the page announces it for a week
     const p = join(TERMS_DIR, `${c}.json`);
     writeJson(p, d);
     files.set(c, { path: p, data: d, fresh: true });

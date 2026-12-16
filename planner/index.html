@@ -129,6 +129,20 @@ button, input, select { font: inherit; color: inherit; }
   .snapshot .short { display: inline; }
   .wrap { padding-top: 12px; gap: 12px; }
 }
+/* "TAV 2026 añadido": a newly added semester, for a week (terms.json "added"). Tap = open it; × = hide it. */
+.newterm { display: inline-flex; align-items: center; height: 24px; border-radius: 2em; background: var(--accent-soft);
+  color: var(--accent); font-size: 12px; line-height: 18px; font-weight: 500; flex: none; min-width: 0; }
+.newterm[hidden] { display: none; }
+.newterm a { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 2px 0 9px; color: inherit; text-decoration: none; white-space: nowrap; border-radius: 2em 0 0 2em; }
+.newterm a::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.newterm a:hover { text-decoration: underline; }
+.newterm button { display: grid; place-items: center; width: 26px; height: 100%; padding: 0 4px 0 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 0 2em 2em 0; opacity: .75; }
+.newterm button svg { width: 12px; height: 12px; }
+.newterm button:hover { opacity: 1; }
+.newterm a:focus-visible, .newterm button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Phones: no room next to the semester picker, so it gets its own row under the bar. */
+@media (max-width: 520px) { .appbar-in { flex-wrap: wrap; } .newterm { order: 3; margin: -4px 0 10px; } }
+@media (prefers-reduced-motion: no-preference) { .newterm:not([hidden]) { animation: uc-fade .2s ease-out; } }
 
 /* ---------- boxes, buttons, form controls ---------- */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -817,6 +831,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M6 6.25v7.5M10 6.25v7.5"/><rect x="6.75" y="8" width="2.5" height="2.25" rx=".4" fill="currentColor" stroke="none"/></svg></span>
       <h1>Horario UC</h1><select id="termsel" class="termsel" aria-label="Semestre" disabled><option>…</option></select>
     </div>
+    <span class="newterm" id="newterm" hidden><a id="newterm-go" href="#"></a><button type="button" id="newterm-x" aria-label="Ocultar aviso"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button></span>
     <button type="button" class="themesw" id="themebtn" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Modo oscuro">
       <span class="ico sun" aria-hidden="true"><svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg></span>
       <span class="ico moon" aria-hidden="true"><svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 10.3A5.4 5.4 0 0 1 5.7 3.4a5.4 5.4 0 1 0 6.9 6.9z"/><path d="M11.6 1.8v2.4M10.4 3h2.4" stroke-width="1.3"/></svg></span>
@@ -1066,6 +1081,31 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     });
     // bfcache can restore the page with a selection that no longer matches the data.
     window.addEventListener('pageshow', (e) => { if (e.persisted) sel.value = DATA.term; });
+    showNewTerm();
+  }
+  // Announce a semester added in the last 7 days ("added" in terms.json, set by syncTerms), unless it is the one shown
+  // or the user hid it. The newest addition wins.
+  const NEW_DAYS = 7;
+  function showNewTerm() {
+    const box = $('newterm'); if (!box) return;
+    const hiddenKey = (c) => `uc:newterm-hidden:${c}`;
+    const now = Date.now();
+    const t = TERMS.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.added || '') && x.code !== DATA.term)
+      .filter((x) => { const a = isoToDate(x.added).getTime(); return now >= a && now < a + NEW_DAYS * 864e5; })
+      .filter((x) => { try { return !localStorage.getItem(hiddenKey(x.code)); } catch { return true; } })
+      .sort((a, b) => b.added.localeCompare(a.added))[0];
+    if (!t) { box.hidden = true; return; }
+    const name = t.code.slice(4) === '24' ? `TAV ${t.code.slice(0, 4)}` : termLabel(t.code);
+    const go = $('newterm-go');
+    go.innerHTML = `<span>${esc(name)} añadido</span>`;
+    go.title = `${name} añadido: ver sus ramos`;
+    go.setAttribute('aria-label', `${name} añadido. Ver ese semestre`);
+    const u = new URL(location.href);
+    if (t.code === latestTerm().code) u.searchParams.delete('t'); else u.searchParams.set('t', t.code);
+    u.hash = '';
+    go.href = u.toString();
+    $('newterm-x').onclick = () => { try { localStorage.setItem(hiddenKey(t.code), '1'); } catch { /* storage unavailable */ } box.hidden = true; $('termsel').focus(); };
+    box.hidden = false;
   }
   const nextPlanName = () => { const used = new Set(plans.map((p) => p.name)); return `Plan ${[...'ABCDEF'].find((l) => !used.has(`Plan ${l}`)) || plans.length + 1}`; };
   // Blocked modules as blocks, so clash checks treat them like an occupied class.
