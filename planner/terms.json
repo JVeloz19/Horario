@@ -5,6 +5,11 @@
   "file": "data.json"
  },
  {
+  "code": "202624",
+  "name": "2026 TAV",
+  "file": "terms/202624.json"
+ },
+ {
   "code": "202622",
   "name": "2026 Segundo Semestre",
   "file": "terms/202622.json"

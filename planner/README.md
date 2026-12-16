@@ -24,6 +24,21 @@ node planner/scripts/buildPortable.cjs   # escribe planner/horario-uc-2027-1.htm
 
 ## Actualizar los datos
 
+Lo hace solo el workflow `.github/workflows/planner.yml` con `planner/scripts/syncTerms.mjs`; no hay que tocar nada al cambiar de semestre:
+
+- **Cada 8 horas** (07:00, 15:00 y 23:00 UTC) busca semestres nuevos en Banner: el semestre siguiente al de `data.json` y los TAV.
+  - Un semestre regular nuevo, cuando ya tiene al menos el 30 % de las secciones del actual, se descarga completo (nombres, descripciones, requisitos) y pasa a ser `data.json`. El anterior se mueve a `terms/<código>.json` y sigue en vivo.
+  - Un TAV nuevo se agrega como `terms/<código>.json`, en vivo. Nunca reemplaza a `data.json`.
+- **Una vez al día** (09:00 UTC) actualiza secciones, cupos y áreas FG de todos los semestres en vivo: `data.json` y los `terms/*.json` sin `profsFrom`.
+- **Al terminar un semestre** (21 días después del fin de clases) lo congela: profesores desde Buscacursos (Banner agrega ayudantes en semestres pasados), marca `profsFrom` y no se vuelve a tocar.
+- Solo publica en Pages si algo cambió. Si un paso falla, publica lo que sí funcionó y la ejecución queda en rojo.
+
+A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `publicar`; `full` regenera también requisitos y descripciones), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
+
+Las vacantes reservadas por programa (`reservas/<código>.json`) siguen siendo manuales: Buscacursos las protege con Cloudflare y hay que bajarlas desde el navegador con `reservasBuscacursos.js`.
+
+### Scripts sueltos
+
 Los scripts usan la sesión anónima de `backend/ucClient.js` (Node 18+). Desde la raíz del repo:
 
 ```sh

@@ -1,5 +1,5 @@
 // Rebuild planner/terms.json from data.json (latest term) and every planner/terms/<code>.json, newest first.
-// Only term files cleaned by fixProfsBuscacursos (profsFrom === 'buscacursos') are listed.
+// Lists every terms/<code>.json: frozen ones (profsFrom set by syncTerms) and live ones (still refreshed daily).
 // Usage (from planner/): node scripts/buildTerms.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
@@ -11,8 +11,9 @@ const out = [{ code: String(latest.term), name: nameOf(latest), file: 'data.json
 const skipped = [];
 for (const f of readdirSync('terms').filter((x) => /^\d{6}\.json$/.test(x))) {
   const d = JSON.parse(readFileSync(`terms/${f}`, 'utf8'));
-  if (String(d.term) >= String(latest.term)) { skipped.push(`${f} (no es anterior a ${latest.term})`); continue; }
-  if (d.profsFrom !== 'buscacursos') { skipped.push(`${f} (sin limpiar profesores)`); continue; }
+  // A TAV (AAAA24) can sort after data.json's semester and still be a separate term; only the same code is skipped.
+  if (String(d.term) === String(latest.term)) { skipped.push(`${f} (es el mismo semestre que data.json)`); continue; }
+  if (!Array.isArray(d.sections) || !d.sections.length) { skipped.push(`${f} (sin secciones)`); continue; }
   out.push({ code: String(d.term), name: nameOf(d), file: `terms/${f}` });
 }
 out.sort((a, b) => b.code.localeCompare(a.code));
