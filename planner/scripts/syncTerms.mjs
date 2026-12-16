@@ -1,4 +1,5 @@
-// Daily sync of every semester the planner shows, with no manual steps:
+// Keeps every semester the planner shows in sync, with no manual steps (the workflow runs --detect every 8 hours
+// and --refresh once a day):
 //
 //   1. Detects new terms in Banner: the next regular semester after data.json's, and the TAV (summer) terms of
 //      data.json's year and the year before. A term counts as published when Banner returns sections for it.
@@ -18,13 +19,14 @@
 // can publish what did work and still flag the run. Files are only written once a step has fully succeeded.
 //
 // Usage (from the repo root): node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]
-//   --detect   steps 1-3 and 6 only: look for new terms (cheap when there is none; the workflow runs it twice a day)
-//   --refresh  steps 4-6 only: daily refresh of the live terms and freezing
+//   --detect   steps 1-3 and 6 only: look for new terms (cheap when there is none; the workflow runs it every 8 hours)
+//   --refresh  steps 4-6 only: daily refresh of the live terms, and freezing the ones whose classes ended
 //   (neither)  everything
-//   --full     with the refresh, also re-run the slow enrichment of data.json (names, descriptions, requisites)
+//   --full     with the refresh, also re-run the slow enrichment of data.json (names, descriptions, requisites);
+//              ignored with --detect
 //   --dry-run  only detect and report; writes nothing
 // SYNC_SUMMARY=<file> writes a one-line summary there (commit message), and GITHUB_STEP_SUMMARY gets the report.
-import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync, copyFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync, copyFileSync, appendFileSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -53,9 +55,19 @@ const defaultName = (code) => `${code.slice(0, 4)} ${LABEL[kind(code)] ?? ''}`.t
 const nextRegular = (code) => (kind(code) === '20' ? `${year(code)}22` : `${year(code) + 1}20`);
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
-const writeJson = (p, v) => { if (!DRY) writeFileSync(p, JSON.stringify(v)); };
+// Write to a temp file and rename, so a killed run never leaves a half-written JSON behind.
+const writeJson = (p, v) => { if (DRY) return; writeFileSync(`${p}.tmp`, JSON.stringify(v)); renameSync(`${p}.tmp`, p); };
+const copyJson = (from, to) => writeJson(to, readJson(from));
 const todayIso = new Date().toISOString().slice(0, 10);
 const daysSince = (iso) => Math.floor((Date.parse(todayIso) - Date.parse(iso)) / 86400000);
+// End of classes: dates[1] from dumpRaw (ISO), else a conservative guess from the term code.
+const GUESS_END = { 20: (y) => `${y}-07-15`, 22: (y) => `${y}-12-15`, 24: (y) => `${y + 1}-02-15` };
+function classesEnd(d) {
+  const iso = d.dates?.[1];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') && Number.isFinite(Date.parse(iso))) return { end: iso, guessed: false };
+  const g = GUESS_END[kind(String(d.term))];
+  return g ? { end: g(year(String(d.term))), guessed: true } : null;
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const report = [];   // lines for the summary
@@ -86,20 +98,25 @@ async function probe(term) {
   }
   throw new Error(`no se pudo consultar ${term} en Banner: ${last?.message ?? last}`);
 }
-// Fresh dump of a term (+ FG areas) into the temp folder.
+// Fresh dump of a term (+ FG areas) into the temp folder. areasOk = false if addAreas failed.
 function dump(term, { areas = true } = {}) {
   const out = join(tmp, `${term}.json`);
   run('dumpRaw', term, out);
+  let areasOk = !areas;
   if (areas) {
-    try { run('addAreas', out); } catch { warn(`${term}: no se pudieron bajar las áreas FG; se conservan las anteriores`); }
+    try { run('addAreas', out); areasOk = true; } catch { warn(`${term}: no se pudieron bajar las áreas FG; se conservan las anteriores`); }
   }
-  return out;
+  return { out, areasOk };
 }
 
 const principal = readJson(DATA);
+principal.term = String(principal.term);
 const files = new Map(); // code -> { path, data }
 for (const f of readdirSync(TERMS_DIR).filter((x) => /^\d{6}\.json$/.test(x))) {
-  files.set(f.slice(0, 6), { path: join(TERMS_DIR, f), data: readJson(join(TERMS_DIR, f)) });
+  const code = f.slice(0, 6);
+  // A leftover copy of data.json's own term (e.g. a run killed mid-switch) is ignored; step 2 rewrites it.
+  if (code === principal.term) { warn(`terms/${f} es el mismo semestre que data.json; se ignora`); continue; }
+  files.set(code, { path: join(TERMS_DIR, f), data: readJson(join(TERMS_DIR, f)) });
 }
 const isLive = (code) => code === principal.term || (files.has(code) && !files.get(code).data.profsFrom);
 note(`Semestre principal (data.json): ${principal.term}, ${principal.sections.length} secciones`);
@@ -112,9 +129,11 @@ const candidates = [nextRegular(principal.term), `${year(principal.term) - 1}24`
 const found = new Map();
 if (DETECT) await step('Detectar semestres nuevos en Banner', async () => {
   for (const c of candidates) {
-    const n = await probe(c);
-    note(`  ${c} (${defaultName(c)}): ${n} secciones en Banner`);
-    if (n > 0) found.set(c, n);
+    try {
+      const n = await probe(c);
+      note(`  ${c} (${defaultName(c)}): ${n} secciones en Banner`);
+      if (n > 0) found.set(c, n);
+    } catch (e) { fail(e.message); }
   }
 });
 const newPrincipal = [...found].find(([c, n]) => isRegular(c) && n >= principal.sections.length * NEW_MIN_RATIO)?.[0];
@@ -131,16 +150,16 @@ if (DRY) {
 let replaced = false;
 if (newPrincipal) {
   await step(`Semestre nuevo ${newPrincipal}: descarga y datos completos`, async () => {
-    const out = dump(newPrincipal, { areas: false });
+    const { out } = dump(newPrincipal, { areas: false });
     for (const s of ENRICH) { console.log(`--- ${s}`); run(s, out); }
     const nw = readJson(out);
+    nw.term = String(nw.term);
     if (nw.term !== newPrincipal) throw new Error(`el archivo dice ${nw.term}`);
     if (nw.sections.length < principal.sections.length * NEW_MIN_RATIO) throw new Error(`solo ${nw.sections.length} secciones`);
     nw.termName ||= defaultName(newPrincipal);
     // The old principal keeps its own sections and stays live in terms/ until its classes end.
     const old = Object.fromEntries(Object.entries(principal).filter(([k]) => !ENRICH_KEYS.includes(k)));
     const oldPath = join(TERMS_DIR, `${principal.term}.json`);
-    if (files.has(principal.term) && files.get(principal.term).data.profsFrom) throw new Error(`terms/${principal.term}.json ya existe congelado`);
     writeJson(oldPath, old);
     writeJson(DATA, nw);
     files.set(principal.term, { path: oldPath, data: old });
@@ -153,7 +172,8 @@ if (newPrincipal) {
 // ---- 3. New TAV ----------------------------------------------------------------------------------------------
 for (const c of newTavs) {
   await step(`TAV nuevo ${c}: descarga`, async () => {
-    const d = readJson(dump(c));
+    const d = readJson(dump(c).out);
+    d.term = String(d.term);
     if (d.term !== c || !d.sections.length) throw new Error('descarga vacía');
     d.termName ||= defaultName(c);
     const p = join(TERMS_DIR, `${c}.json`);
@@ -172,16 +192,22 @@ if (REFRESH) {
   for (const { code, path } of targets) {
     await step(`Actualizar ${code}${path === DATA ? ' (data.json)' : ''}`, async () => {
       const before = readFileSync(path, 'utf8');
-      const out = dump(code);
+      const { out, areasOk } = dump(code);
       if (path === DATA && FULL) {
         for (const s of ENRICH.filter((x) => x !== 'addAreas')) { console.log(`--- ${s}`); run(s, out); }
         const nw = readJson(out), old = JSON.parse(before);
-        if (nw.term !== old.term) throw new Error(`el archivo nuevo es de ${nw.term}`);
+        if (String(nw.term) !== String(old.term)) throw new Error(`el archivo nuevo es de ${nw.term}`);
         if (nw.sections.length < old.sections.length * 0.5) throw new Error(`muy pocas secciones (${nw.sections.length} de ${old.sections.length}); no se reemplaza`);
         nw.termName ||= old.termName;
-        copyFileSync(out, path);
+        nw.areas ||= old.areas;
+        if (!areasOk) { const prev = new Map(old.sections.map((x) => [x.n, x])); for (const x of nw.sections) if (!x.a && prev.get(x.n)?.a) x.a = prev.get(x.n).a; }
+        writeJson(path, nw);
       } else {
-        run('mergeDaily', path, out);
+        // mergeDaily writes in place: it works on a temp copy, which then replaces the real file atomically.
+        const work = join(tmp, `merge-${code}.json`);
+        writeFileSync(work, before);
+        run('mergeDaily', work, out);
+        if (readFileSync(work, 'utf8') !== before) copyJson(work, path);
       }
       if (readFileSync(path, 'utf8') !== before) changes.push(`${code}${path === DATA && FULL ? ' completo' : ''}`);
       if (path !== DATA) files.get(code).data = readJson(path);
@@ -192,8 +218,10 @@ if (REFRESH) {
 // ---- 5. Freeze live terms whose classes ended -------------------------------------------------------------
 for (const [code, f] of REFRESH ? files : []) {
   if (!isLive(code) || f.fresh) continue;
-  const end = f.data.dates?.[1];
-  if (!end) { warn(`${code} no tiene fechas de clases; no se puede saber cuándo congelarlo`); continue; }
+  const ce = classesEnd(f.data);
+  if (!ce) { warn(`${code}: no se sabe cuándo terminan sus clases; no se congela`); continue; }
+  const { end } = ce;
+  if (ce.guessed) note(`${code} no tiene fechas de clases; se estima el fin el ${end}`);
   const age = daysSince(end);
   if (age < FREEZE_AFTER_DAYS) continue;
   await step(`Congelar ${code} (clases terminaron el ${end})`, async () => {
@@ -202,16 +230,17 @@ for (const [code, f] of REFRESH ? files : []) {
     try {
       run('fixProfsBuscacursos', work);
     } catch (e) {
-      if (age < FREEZE_FALLBACK_DAYS) { warn(`${code}: Buscacursos falló (${e.message.split('\n')[0]}); se reintenta mañana`); return; }
+      // Reported as an error (red run) so it is noticed before the fallback kicks in.
+      if (age < FREEZE_FALLBACK_DAYS) { fail(`${code}: Buscacursos falló al congelar (${e.message.split('\n')[0]}); se reintenta mañana, y desde el día ${FREEZE_FALLBACK_DAYS} tras el fin de clases se congela con los profesores principales de Banner`); return; }
       const d = readJson(work);
       for (const s of d.sections) { if (s.p1 > 0) s.p = s.p.slice(0, s.p1); delete s.p1; }
       d.profsFrom = 'banner';
-      writeJson(work, d);
+      writeFileSync(work, JSON.stringify(d));
       warn(`${code}: Buscacursos sigue fallando; se congela con los profesores principales de Banner`);
     }
     const d = readJson(work);
     if (!d.profsFrom) throw new Error('no quedó marcado como congelado');
-    copyFileSync(work, f.path);
+    copyJson(work, f.path);
     f.data = d;
     note(`${code} congelado (profesores: ${d.profsFrom})`);
     changes.push(`congelado ${code}`);

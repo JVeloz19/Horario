@@ -14,12 +14,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "detectar = buscar semestres nuevos · actualizar = cupos de los semestres en vivo · todo = ambos"
+        description: "detectar = buscar semestres nuevos · actualizar = cupos de los semestres en vivo y congelar los terminados · todo = ambos · publicar = solo publicar"
         type: choice
         options: [todo, detectar, actualizar, publicar]
         default: todo
       full:
-        description: Al actualizar, regenerar también nombres, requisitos y descripciones de data.json (lento)
+        description: Con actualizar o todo, regenerar también nombres, requisitos y descripciones de data.json (lento)
         type: boolean
         default: false
   schedule:
@@ -49,9 +49,11 @@ jobs:
           node-version: 20
 
       # Lo que hace cada modo está explicado al inicio de planner/scripts/syncTerms.mjs.
+      # Límite propio, menor que el del job: si se pasa, igual corren el commit (lo que ya terminó) y el aviso.
       - name: Sincronizar semestres
         id: sync
         continue-on-error: true
+        timeout-minutes: 300
         env:
           EVENT: ${{ github.event_name }}
           CRON: ${{ github.event.schedule }}
@@ -80,7 +82,7 @@ jobs:
           # Los semestres congelados (con "profsFrom") nunca se modifican ni se borran.
           bad=""
           for f in $(git diff --name-only HEAD -- planner/terms); do
-            if git show "HEAD:$f" 2>/dev/null | grep -q '"profsFrom":'; then bad="$bad $f"; fi
+            if grep -q '"profsFrom":' <(git show "HEAD:$f" 2>/dev/null); then bad="$bad $f"; fi
           done
           if [ -n "$bad" ]; then
             echo "::error::Cambios en semestres congelados:$bad. No se publica."
@@ -105,6 +107,7 @@ jobs:
               exit 0
             fi
             echo "Intento $i fallido"
+            git rebase --abort 2>/dev/null || true
             if [ "$i" -lt 3 ]; then sleep 5; fi
           done
           echo "::error::No se pudo publicar tras 3 intentos"

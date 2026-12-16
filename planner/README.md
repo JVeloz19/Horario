@@ -31,7 +31,8 @@ Lo hace solo el workflow `.github/workflows/planner.yml` con `planner/scripts/sy
   - Un TAV nuevo se agrega como `terms/<código>.json`, en vivo. Nunca reemplaza a `data.json`.
 - **Una vez al día** (09:00 UTC) actualiza secciones, cupos y áreas FG de todos los semestres en vivo: `data.json` y los `terms/*.json` sin `profsFrom`.
 - **Al terminar un semestre** (21 días después del fin de clases) lo congela: profesores desde Buscacursos (Banner agrega ayudantes en semestres pasados), marca `profsFrom` y no se vuelve a tocar.
-- Solo publica en Pages si algo cambió. Si un paso falla, publica lo que sí funcionó y la ejecución queda en rojo.
+- Las ejecuciones automáticas solo publican en Pages si algo cambió (el botón publica siempre). Si un paso falla, se publica lo que sí funcionó y la ejecución queda en rojo.
+- Congelar necesita Buscacursos. Si falla desde GitHub Actions, la ejecución queda en rojo y se reintenta cada día; a los 45 días del fin de clases se congela igual, con los profesores principales de Banner (`profsFrom: "banner"`).
 
 A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `publicar`; `full` regenera también requisitos y descripciones), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
 
