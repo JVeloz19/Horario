@@ -5,6 +5,7 @@ Página única (`index.html` + `data.json`) para armar tu horario sin iniciar se
 - Búsqueda de ramos con filtros (campus, formato, área FG, días, módulos, choques, vacantes).
 - Mi horario: grilla semanal, choques (también topes solo de ayudantía), horas bloqueadas, varios planes (A, B, …).
 - Cambiar de sección: las alternativas se ven punteadas en la grilla; en el celular, en una hoja inferior con mini grilla.
+- Programa de cada ramo (de Banner o del catálogo UC), en un panel con pestañas, búsqueda dentro del programa y comparación entre dos ramos. Siempre con la advertencia de que puede no estar actualizado.
 - Cadena de requisitos: grafo hacia atrás desde un ramo, con correquisitos al mismo nivel y ramos que ya no se dictan.
 - Exportar: copiar NRCs, .ics, .png, enlace para compartir, HTML portable.
 
@@ -16,11 +17,15 @@ Sirve la carpeta con cualquier servidor estático (la página hace `fetch('data.
 cd planner && python3 -m http.server 8000
 ```
 
-O genera un solo HTML con los datos incluidos:
+O genera los HTML portables (un solo archivo, se abren sin servidor):
 
 ```sh
-node planner/scripts/buildPortable.cjs   # escribe planner/horario-uc-2027-1.html
+node planner/scripts/buildPortable.cjs
+# planner/horario-uc-2027-1-liviano.html   sin programas (~5 MB)
+# planner/horario-uc-2027-1-completo.html  con los programas comprimidos adentro
 ```
+
+Los programas están en `planner/programas/<PREFIJO>.json` y la página baja solo el del ramo que abres.
 
 ## Actualizar los datos
 
@@ -31,10 +36,11 @@ Lo hace solo el workflow `.github/workflows/planner.yml` con `planner/scripts/sy
   - Un TAV nuevo se agrega como `terms/<código>.json`, en vivo. Nunca reemplaza a `data.json`.
 - **Una vez al día** (09:00 UTC) actualiza secciones, cupos y áreas FG de todos los semestres en vivo: `data.json` y los `terms/*.json` sin `profsFrom`.
 - **Al terminar un semestre** (21 días después del fin de clases) lo congela: profesores desde Buscacursos (Banner agrega ayudantes en semestres pasados), marca `profsFrom` y no se vuelve a tocar.
+- **El día 1 de cada mes** vuelve a bajar los programas de curso (`syncProgramas.mjs`, que usa `addProgramas.mjs`) y los compara por hash con la descarga anterior. Cada sigla guarda su hash, cuándo apareció y cuándo cambió por última vez en `planner/programas-hist/hashes.json`; cada mes con cambios queda en `planner/programas-hist/cambios.json` (nuevos, cambiados y quitados). Un cambio solo de espacios no cuenta. Si la descarga trae menos del 80 % de los programas, no se reemplaza nada.
 - Las ejecuciones automáticas solo publican en Pages si algo cambió (el botón publica siempre). Si un paso falla, se publica lo que sí funcionó y la ejecución queda en rojo.
 - Congelar necesita Buscacursos. Si falla desde GitHub Actions, la ejecución queda en rojo y se reintenta cada día; a los 45 días del fin de clases se congela igual, con los profesores principales de Banner (`profsFrom: "banner"`).
 
-A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `publicar`; `full` regenera también requisitos y descripciones), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
+A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `programas`, `publicar`; `full` regenera también requisitos y descripciones), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
 
 Las vacantes reservadas por programa (`reservas/<código>.json`) siguen siendo manuales: Buscacursos las protege con Cloudflare y hay que bajarlas desde el navegador con `reservasBuscacursos.js`.
 
@@ -53,6 +59,7 @@ node planner/scripts/addCoreq.mjs planner/data.json            # correquisitos (
 node planner/scripts/addHistory.mjs planner/data.json          # último semestre dictado de cada requisito
 node planner/scripts/addReqNames.mjs planner/data.json
 node planner/scripts/addCatalogNames.mjs planner/data.json     # nombres desde catalogo.uc.cl (lento, con pausa)
+node planner/scripts/addProgramas.mjs planner/data.json planner/programas   # programas: Banner, y el catálogo si falta
 ```
 
 `rawreq.mjs` y `evals.mjs` son herramientas de inspección (requisitos en bruto y fechas de evaluaciones).

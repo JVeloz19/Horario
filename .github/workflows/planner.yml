@@ -10,13 +10,14 @@ on:
       - planner/terms.json
       - planner/terms/**
       - planner/reservas/**
+      - planner/programas/**
   # Botón manual: detectar semestres nuevos y/o actualizar los que están en vivo, y publicar.
   workflow_dispatch:
     inputs:
       mode:
-        description: "detectar = buscar semestres nuevos · actualizar = cupos de los semestres en vivo y congelar los terminados · todo = ambos · publicar = solo publicar"
+        description: "detectar = buscar semestres nuevos · actualizar = cupos de los semestres en vivo y congelar los terminados · todo = ambos · programas = volver a bajar los programas de curso y registrar cuáles cambiaron · publicar = solo publicar"
         type: choice
-        options: [todo, detectar, actualizar, publicar]
+        options: [todo, detectar, actualizar, programas, publicar]
         default: todo
       full:
         description: Con actualizar o todo, regenerar también nombres, requisitos y descripciones de data.json (lento)
@@ -27,6 +28,9 @@ on:
     - cron: "0 7,15,23 * * *"
     # Actualización diaria de los semestres en vivo (secciones y cupos), 09:00 UTC (6:00 en Chile en verano).
     - cron: "0 9 * * *"
+    # Programas de curso, el día 1 de cada mes a las 05:41 UTC: se bajan de nuevo y se comparan por hash con la
+    # descarga anterior (planner/programas-hist/).
+    - cron: "41 5 1 * *"
 
 jobs:
   update:
@@ -48,7 +52,7 @@ jobs:
         with:
           node-version: 20
 
-      # Lo que hace cada modo está explicado al inicio de planner/scripts/syncTerms.mjs.
+      # Lo que hace cada modo está explicado al inicio de planner/scripts/syncTerms.mjs y syncProgramas.mjs.
       # Límite propio, menor que el del job: si se pasa, igual corren el commit (lo que ya terminó) y el aviso.
       - name: Sincronizar semestres
         id: sync
@@ -61,6 +65,10 @@ jobs:
           FULL: ${{ inputs.full }}
           SYNC_SUMMARY: ${{ runner.temp }}/sync-summary.txt
         run: |
+          if [ "$CRON" = "41 5 1 * *" ] || { [ "$EVENT" = workflow_dispatch ] && [ "$MODE" = programas ]; }; then
+            node planner/scripts/syncProgramas.mjs
+            exit
+          fi
           ARGS=()
           if [ "$EVENT" = schedule ]; then
             if [ "$CRON" = "0 9 * * *" ]; then ARGS+=(--refresh); else ARGS+=(--detect); fi
@@ -88,7 +96,7 @@ jobs:
             echo "::error::Cambios en semestres congelados:$bad. No se publica."
             exit 1
           fi
-          git add planner/data.json planner/terms planner/terms.json
+          git add planner/data.json planner/terms planner/terms.json planner/programas planner/programas-hist
           if git diff --cached --quiet; then
             echo "Sin cambios"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -131,13 +139,15 @@ jobs:
         with:
           ref: main
 
-      - name: Armar sitio (index.html, data.json y semestres anteriores)
+      - name: Armar sitio (index.html, data.json, semestres, reservas y programas)
         run: |
           mkdir _site
           cp planner/index.html planner/data.json _site/
           if [ -f planner/terms.json ]; then cp planner/terms.json _site/ && cp -r planner/terms _site/; fi
           # Vacantes reservadas por programa, bajadas una vez de Buscacursos (planner/scripts/reservasBuscacursos.js).
           if [ -d planner/reservas ]; then cp -r planner/reservas _site/; fi
+          # Programas de curso (uno por sigla y primer dígito); la página baja solo el del ramo que abres.
+          if [ -d planner/programas ]; then cp -r planner/programas _site/; fi
 
       - uses: actions/configure-pages@v5
 
