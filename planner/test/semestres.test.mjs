@@ -96,36 +96,138 @@ test('un semestre terminado se congela con los profesores de Buscacursos', (t) =
   assert.ok(d.sections.every((s) => s.p.length === 1 && s.p[0] === 'Ana Soto'));
 });
 
-// Known problems of the semester change. "todo" tests run and are reported, but do not fail the suite; the PR that
-// fixes them removes the mark.
-const PENDING = { todo: 'se arregla en el PR del cambio de semestre' };
-
-test('un semestre que aparece incompleto y crece termina con todos sus datos', PENDING, (t) => {
+test('un semestre que aparece incompleto y crece termina con todos sus datos', (t) => {
   const p = withPlanner(t);
   p.sync(['--detect'], { terms: { [OLD]: oldSem, [NEW]: first(newSem, 0.5) }, req });
   assert.equal(p.read('data.json').term, NEW);
-  p.sync(['--refresh'], { terms: { [OLD]: oldSem, [NEW]: newSem }, req });
+  const r = p.sync(['--refresh'], { terms: { [OLD]: oldSem, [NEW]: newSem }, req });
+  assert.equal(r.code, 0, r.output);
   const d = p.read('data.json');
   assert.equal(d.sections.length, newSem.sections.length);
   assert.deepEqual(missing(d, 'desc'), []);
+  assert.deepEqual(missing(d, 'full'), []);
   assert.deepEqual(d.req, { IIC1006: ['IIC1005'], MAT1012: ['MAT1001'] });
+  assert.deepEqual([d.faltan.full, d.faltan.desc, d.faltan.req], [[], [], []]);
+  assert.equal(d.hist.MAT1001, OLD);
 });
 
-test('si fallan las descripciones y requisitos, no se publica vacío a la primera', PENDING, (t) => {
+test('si fallan las descripciones y requisitos espera, pero no más de 48 horas', (t) => {
   const p = withPlanner(t);
-  p.sync(['--detect'], { terms: { [OLD]: oldSem, [NEW]: newSem }, fallas: ['detalles'] });
+  const down = { terms: { [OLD]: oldSem, [NEW]: newSem }, req, fallas: ['detalles'] };
+  const r = p.sync(['--detect'], down);
+  assert.equal(r.code, 1, r.output);
   assert.equal(p.read('data.json').term, OLD);
+  const seen = p.read('estado.json').primeraVez[NEW];
+  p.sync(['--detect'], down);
+  assert.equal(p.read('estado.json').primeraVez[NEW], seen, 'el plazo cuenta desde la primera vez');
+
+  p.write('estado.json', { primeraVez: { [NEW]: new Date(Date.now() - 49 * 3600000).toISOString() } });
+  assert.equal(p.sync(['--detect'], down).code, 0);
+  const d = p.read('data.json');
+  assert.equal(d.term, NEW);
+  assert.equal(d.desc.IIC1006[0], 'Descripción guardada de IIC1006', 'mientras tanto sirve la del semestre anterior');
+  assert.equal(d.faltan.req.length, courses(d).length);
+  assert.deepEqual(p.read('estado.json').primeraVez, {});
+
+  p.sync(['--detect'], { ...down, fallas: [] });
+  const done = p.read('data.json');
+  assert.deepEqual(missing(done, 'desc'), []);
+  assert.deepEqual(done.req, { IIC1006: ['IIC1005'], MAT1012: ['MAT1001'] });
 });
 
-test('un paso secundario que falla no bloquea el semestre nuevo', PENDING, (t) => {
+test('unos pocos ramos sin respuesta no demoran el semestre, y se piden de nuevo', (t) => {
   const p = withPlanner(t);
-  p.sync(['--detect'], { terms: { [OLD]: oldSem, [NEW]: newSem }, fallas: ['periodos'] });
-  assert.equal(p.read('data.json').term, NEW);
+  const terms = { [OLD]: oldSem, [NEW]: newSem };
+  assert.equal(p.sync(['--detect'], { terms, req, sinRespuesta: ['MAT1012'] }).code, 0);
+  assert.deepEqual(p.read('data.json').faltan.req, ['MAT1012']);
+  p.sync(['--detect'], { terms, req });
+  const d = p.read('data.json');
+  assert.deepEqual(d.faltan.req, []);
+  assert.deepEqual(d.req.MAT1012, ['MAT1001']);
 });
 
-test('el semestre anterior conserva las descripciones de los ramos que no siguen', PENDING, (t) => {
+test('un paso secundario que falla no bloquea el semestre nuevo y se retoma', (t) => {
+  // MAT0500 is a requisite nobody had looked for, last offered in 202622.
+  const past = semester('202622', { from: 0, to: 1 });
+  past.sections.push({ ...past.sections[0], n: '99999', c: 'MAT0500', t: 'Curso antiguo' });
+  const terms = { 202622: past, [OLD]: oldSem, [NEW]: newSem }, reqs = { ...req, ART1012: 'MAT0500' };
+  const p = withPlanner(t);
+  assert.equal(p.sync(['--detect'], { terms, req: reqs, fallas: ['periodos'] }).code, 0);
+  assert.equal(p.read('data.json').term, NEW);
+  const r = p.sync(['--detect'], { terms, req: reqs, fallas: ['periodos'] });
+  assert.equal(r.code, 0, r.output);
+  assert.equal(p.read('data.json').hist.MAT0500, undefined);
+  p.sync(['--detect'], { terms, req: reqs });
+  const d = p.read('data.json');
+  assert.equal(d.hist.MAT0500, '202622');
+  assert.equal(d.reqNames.MAT0500, 'Curso antiguo');
+});
+
+test('un requisito que no se encuentra en ningún semestre no se busca de nuevo', (t) => {
+  const p = withPlanner(t);
+  const banner = { terms: { [OLD]: oldSem, [NEW]: newSem }, req: { ART1012: 'MAT0001' } };
+  p.sync(['--detect'], banner);
+  p.sync(['--detect'], banner);
+  assert.deepEqual(p.read('data.json').sinHist, ['MAT0001']);
+  assert.deepEqual(p.read('data.json').sinFicha, ['MAT0001']);
+  const before = p.text('data.json');
+  const r = p.sync(['--detect'], banner);
+  assert.doesNotMatch(r.output, /--- /);
+  assert.equal(p.text('data.json'), before);
+});
+
+test('el semestre anterior conserva los datos de los ramos que no siguen', (t) => {
   const p = withPlanner(t);
   p.sync(['--detect'], { terms: { [OLD]: oldSem, [NEW]: newSem } });
   const d = p.read('data.json'), old = p.read(`terms/${OLD}.json`);
-  assert.deepEqual(courses(old).filter((c) => !d.desc[c] && !old.desc?.[c]), []);
+  for (const k of ['desc', 'full']) assert.deepEqual(courses(old).filter((c) => !d[k][c] && !old[k]?.[c]), []);
+  assert.equal(old.desc.IIC1006, undefined, 'no se repiten los que ya están en data.json');
+});
+
+test('los programas del semestre nuevo se bajan en la ejecución siguiente', (t) => {
+  const p = withPlanner(t);
+  const banner = { terms: { [OLD]: oldSem, [NEW]: newSem } };
+  p.sync(['--detect'], banner);
+  assert.equal(p.read('data.json').faltan.programas, true);
+  const r = p.sync(['--detect'], banner);
+  assert.equal(r.code, 0, r.output);
+  assert.equal(p.read('data.json').faltan.programas, undefined);
+  assert.ok(p.read('programas/IIC1.json').IIC1012);
+});
+
+test('una baja grande que se repite tres días se acepta', (t) => {
+  const p = withPlanner(t);
+  const banner = { terms: { [OLD]: first(oldSem, 0.7) } };
+  assert.equal(p.sync(['--refresh'], banner).code, 1);
+  assert.equal(p.sync(['--refresh'], banner).code, 1, 'dos veces el mismo día cuentan una');
+  const drop = p.read('estado.json').bajas[OLD];
+  assert.equal(drop.dias.length, 1);
+  p.write('estado.json', { bajas: { [OLD]: { ...drop, dias: ['2027-01-01', '2027-01-02'] } } });
+  const r = p.sync(['--refresh'], banner);
+  assert.equal(r.code, 0, r.output);
+  assert.equal(p.read('data.json').sections.length, banner.terms[OLD].sections.length);
+  assert.deepEqual(p.read('estado.json').bajas, {});
+});
+
+test('si Buscacursos no responde, un semestre terminado se congela con los profesores de Banner', (t) => {
+  const done = semester('202622', { start: '2025-08-04', end: '2025-11-28' });
+  const p = withPlanner(t, { data: enriched(OLD, oldSem), terms: { 202622: stored('202622', done) } });
+  const r = p.sync(['--refresh'], { terms: { [OLD]: oldSem, 202622: done }, fallas: ['buscacursos'] });
+  assert.equal(r.code, 0, r.output);
+  const d = p.read('terms/202622.json');
+  assert.equal(d.profsFrom, 'banner');
+  assert.ok(d.sections.every((s) => s.p.length === 1 && s.p[0] === 'Ana Soto'));
+});
+
+test('data.json sin listas de pendientes: pide lo que no tiene y no rehace el historial', (t) => {
+  const { faltan, sinHist, sinFicha, ...legacy } = enriched(OLD, oldSem);
+  delete legacy.desc.IIC1003;
+  legacy.req = { IIC1006: ['MAT0001'] };
+  const p = withPlanner(t, { data: legacy });
+  const r = p.sync(['--detect'], { terms: { [OLD]: oldSem }, req: { IIC1006: 'MAT0001' } });
+  assert.equal(r.code, 0, r.output);
+  const d = p.read('data.json');
+  assert.deepEqual(missing(d, 'desc'), []);
+  assert.deepEqual(d.sinHist, ['MAT0001']);
+  assert.doesNotMatch(r.output, /--- addHistory/);
 });

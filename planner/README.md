@@ -32,21 +32,22 @@ Los programas están en `planner/programas/<PREFIJO>.json` y la página baja sol
 Lo hace solo el workflow `.github/workflows/planner.yml` con `planner/scripts/syncTerms.mjs`; no hay que tocar nada al cambiar de semestre:
 
 - **Cada 8 horas** (07:00, 15:00 y 23:00 UTC) busca semestres nuevos en Banner: el semestre siguiente al de `data.json` y los TAV.
-  - Un semestre regular nuevo, cuando ya tiene al menos el 30 % de las secciones del actual, se descarga completo (nombres, descripciones, requisitos) y pasa a ser `data.json`. El anterior se mueve a `terms/<código>.json` y sigue en vivo.
+  - Un semestre regular nuevo, cuando ya tiene al menos el 30 % de las secciones del actual, se descarga con nombres, descripciones y requisitos (unos 20 minutos) y pasa a ser `data.json`. Si Banner no responde por más del 5 % de los ramos, se reintenta en la próxima búsqueda; a las 48 horas se publica igual, con lo que haya. El anterior se mueve a `terms/<código>.json`, con los datos de los ramos que ya no siguen, y sigue en vivo.
   - Un TAV nuevo se agrega como `terms/<código>.json`, en vivo. Nunca reemplaza a `data.json`.
-- **Una vez al día** (09:00 UTC) actualiza secciones, cupos y áreas FG de todos los semestres en vivo: `data.json` y los `terms/*.json` sin `profsFrom`. Si Banner devuelve menos del 90 % de las secciones (60 % en un TAV), o una materia entera desaparece (salvo en TAV), no se reemplaza y la ejecución queda en rojo.
+- **Una vez al día** (09:00 UTC) actualiza secciones, cupos y áreas FG de todos los semestres en vivo: `data.json` y los `terms/*.json` sin `profsFrom`. Si Banner devuelve menos del 90 % de las secciones (60 % en un TAV), o una materia entera desaparece (salvo en TAV), no se reemplaza y la ejecución queda en rojo. Si la misma baja se repite 3 días, se acepta (salvo que quede menos de la mitad).
+- **En cada ejecución** completa lo que falte en `data.json`: nombres, descripciones y requisitos de los ramos en `faltan` (los que fallaron y los que aparecieron después), los programas de un semestre nuevo, y el historial y los nombres de los requisitos que ya no se dictan. Si algo falla o no alcanza el tiempo, sigue en la ejecución siguiente, sin bloquear lo demás. `estado.json` recuerda entre ejecuciones cuándo apareció un semestre y qué bajas se rechazaron.
 - **Al terminar un semestre** (21 días después del fin de clases) lo congela: profesores desde Buscacursos (Banner agrega ayudantes en semestres pasados), marca `profsFrom` y no se vuelve a tocar.
 - **El día 1 de cada mes** vuelve a bajar los programas de curso (`syncProgramas.mjs`, que usa `addProgramas.mjs`) y los compara por hash con la descarga anterior. Cada sigla guarda su hash, cuándo apareció y cuándo cambió por última vez en `planner/programas-hist/hashes.json`; cada mes con cambios queda en `planner/programas-hist/cambios.json` (nuevos y cambiados). Un cambio solo de espacios no cuenta. Nunca se borra un programa: el que no se pudo bajar, o el de un ramo que no se dicta este semestre, conserva su última versión. Si la descarga trae menos del 80 % de los programas que ya había para los ramos del semestre, no se cambia nada.
 - Las ejecuciones automáticas solo publican en Pages si algo cambió (el botón publica siempre). Si un paso falla, se publica lo que sí funcionó y la ejecución queda en rojo.
-- Congelar necesita Buscacursos. Si falla desde GitHub Actions, la ejecución queda en rojo y se reintenta cada día; a los 45 días del fin de clases se congela igual, con los profesores principales de Banner (`profsFrom: "banner"`).
+- Buscacursos bloquea a GitHub Actions (HTTP 403 en el ensayo del 28 de diciembre de 2026), así que al congelar desde ahí quedan los profesores principales de Banner (`profsFrom: "banner"`).
 
-A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `programas`, `publicar`; `full` regenera también requisitos y descripciones), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
+A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `programas`, `publicar`; `full` vuelve a pedir también nombres, requisitos y descripciones de todos los ramos), o desde la raíz del repo `node planner/scripts/syncTerms.mjs [--detect | --refresh] [--full] [--dry-run]`.
 
 Las vacantes reservadas por programa (`reservas/<código>.json`) siguen siendo manuales: Buscacursos las protege con Cloudflare y hay que bajarlas desde el navegador con `reservasBuscacursos.js`.
 
 ### Pruebas y ensayo
 
-- `node --test planner/test/*.test.mjs` revisa la sintaxis de los scripts y de la página, y simula el cambio de semestre con un Banner falso, sin usar la red. Corre solo en cada PR (`.github/workflows/pruebas.yml`). Las pruebas marcadas `todo` son problemas conocidos: se informan, pero no dejan el PR en rojo.
+- `node --test planner/test/*.test.mjs` revisa la sintaxis de los scripts y de la página, y simula el cambio de semestre con un Banner falso, sin usar la red. Corre solo en cada PR (`.github/workflows/pruebas.yml`).
 - El workflow *Ensayo de semestre nuevo* (`ensayo.yml`, botón manual) hace el cambio completo con Banner de verdad, en una copia: trata un semestre ya guardado como si acabara de aparecer. No guarda ni publica nada; en el resumen quedan la duración de cada paso y lo que faltó. También se puede correr con `node planner/scripts/ensayo.mjs 202622`.
 
 ### Avisos por Telegram
@@ -74,7 +75,7 @@ node planner/scripts/addNames.mjs planner/data.json            # nombres complet
 node planner/scripts/addDesc.mjs planner/data.json             # descripciones
 node planner/scripts/addReq.mjs planner/data.json              # requisitos
 node planner/scripts/fixReq.mjs planner/data.json
-node planner/scripts/addCoreq.mjs planner/data.json            # correquisitos (marca "~")
+node planner/scripts/addCoreq.mjs planner/data.json            # correquisitos (marca "~"; addReq ya los trae)
 node planner/scripts/addHistory.mjs planner/data.json          # último semestre dictado de cada requisito
 node planner/scripts/addReqNames.mjs planner/data.json
 node planner/scripts/addCatalogNames.mjs planner/data.json     # nombres desde catalogo.uc.cl (lento, con pausa)

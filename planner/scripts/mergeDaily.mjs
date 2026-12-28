@@ -21,14 +21,15 @@ if (fresh.term !== old.term) {
 // subjects are only reported. dumpRaw already aborts if a subject comes back incomplete.
 const tav = String(old.term).endsWith('24');
 const ratio = Number(process.env.MIN_SECTION_RATIO ?? (tav ? 0.6 : 0.9));
-if (fresh.sections.length < old.sections.length * ratio) {
+const accept = process.env.ACEPTAR_BAJA === '1'; // syncTerms: the same drop was seen several days in a row
+if (!accept && fresh.sections.length < old.sections.length * ratio) {
   console.error(`Descartado: ${fresh.sections.length} secciones nuevas vs ${old.sections.length} actuales (< ${(ratio * 100).toFixed(0)}%, MIN_SECTION_RATIO=${ratio}).`);
   process.exit(1);
 }
 const subjCount = (secs) => { const m = new Map(); for (const s of secs) { const k = /^[A-Za-z]+/.exec(s.c || '')?.[0]; if (k) m.set(k, (m.get(k) || 0) + 1); } return m; };
 const oldSubj = subjCount(old.sections), newSubj = subjCount(fresh.sections);
 const lost = [...oldSubj].filter(([k, n]) => n >= 5 && !newSubj.get(k)).map(([k, n]) => `${k} (${n})`);
-if (lost.length && tav) console.log(`Aviso: materias con >=5 secciones antes y 0 ahora: ${lost.join(', ')}.`);
+if (lost.length && (tav || accept)) console.log(`Aviso: materias con >=5 secciones antes y 0 ahora: ${lost.join(', ')}.`);
 else if (lost.length) {
   console.error(`Descartado: materias con >=5 secciones antes y 0 ahora: ${lost.join(', ')}.`);
   process.exit(1);
@@ -56,7 +57,7 @@ if (canon(fresh.sections) === canon(old.sections) && canon(fresh.subjects) === c
 // Courses that appear now but were not in the previous data (no cached requisites/descriptions for them).
 const known = new Set(old.sections.map((s) => s.c));
 const missing = [...new Set(fresh.sections.map((s) => s.c))].filter((c) => !known.has(c));
-if (missing.length) console.log(`Aviso: ${missing.length} ramos nuevos sin requisitos/descripción guardados (corre la actualización completa): ${missing.slice(0, 15).join(', ')}`);
+if (missing.length) console.log(`Aviso: ${missing.length} ramos nuevos sin requisitos/descripción guardados: ${missing.slice(0, 15).join(', ')}`);
 
 const merged = { ...old, term: fresh.term, termName: fresh.termName || old.termName, snapshot: fresh.snapshot, dates: fresh.dates || old.dates, subjects: fresh.subjects, sections: fresh.sections };
 writeFileSync(oldPath, JSON.stringify(merged));

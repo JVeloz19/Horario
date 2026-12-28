@@ -56,7 +56,9 @@ const cookie = Object.entries(session.cookies).map(([k, v]) => `${k}=${v}`).join
 
 const first = new Map();
 for (const s of data.sections) if (!first.has(s.c)) first.set(s.c, s);
-let todo = [...first.values()];
+// data.faltan.full (courses Banner has not answered for yet, set by syncTerms) limits the run to those; without it, all.
+const answered = new Set();
+let todo = [...first.values()].filter((s) => !data.faltan?.full || data.faltan.full.includes(s.c));
 if (limitArg) todo = todo.slice(0, Number(limitArg));
 const full = {};
 const rejected = [];
@@ -82,6 +84,7 @@ async function worker() {
     const s = todo.shift();
     const html = await fetchOne(s.n);
     if (html == null) { failed++; continue; }
+    answered.add(s.c);
     const name = parse(html);
     if (!name) none++;
     else if (!sameCourse(name, s.t)) rejected.push(`${s.c}: "${s.t}" vs "${name}"`);
@@ -95,7 +98,8 @@ if (limitArg) {
   for (const [c, n] of Object.entries(full)) console.log(`${c}  ${first.get(c).t}  ->  ${n}`);
   console.log('rechazados:', rejected);
 } else {
-  data.full = full;
+  data.full = data.faltan ? { ...data.full, ...full } : full;
+  if (data.faltan?.full) data.faltan.full = data.faltan.full.filter((c) => !answered.has(c));
   writeFileSync(path, JSON.stringify(data));
   writeFileSync('names-rejected.txt', rejected.join('\n'));
 }

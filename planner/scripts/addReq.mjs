@@ -1,7 +1,10 @@
 // One-off: add each course's prerequisites (from Banner's getSectionPrerequisites) to planner/data.json as data.req[code],
-// an expression like "(IIC2412 o IIC2413) y (IIC2132 o IIC2133)".  Usage: node addReq.mjs <data.json> [limit]
+// an expression like "(IIC2412 o IIC2413) y (IIC2132 o IIC2133)". Courses with correquisitos are stored already clean, as
+// addCoreq.mjs would leave them (["IIC2233~"]), from the same request; fixReq.mjs cleans the rest.
+// Usage: node addReq.mjs <data.json> [limit]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createAnonymousUcSession, searchCourse } from '../../backend/ucClient.js';
+import { parseCoreq } from './requisitos.mjs';
 const BASE = 'https://registration9.uc.cl/StudentRegistrationSsb/ssb';
 const [path, limitArg] = process.argv.slice(2);
 const data = JSON.parse(readFileSync(path, 'utf8'));
@@ -49,14 +52,18 @@ await searchCourse({ subjectCourse: 'IIC2133', term: data.term, session });
 const cookie = Object.entries(session.cookies).map(([k, v]) => `${k}=${v}`).join('; ');
 const first = new Map();
 for (const s of data.sections) if (!first.has(s.c)) first.set(s.c, s.n);
-let todo = [...first.entries()];
+// data.faltan.req (courses Banner has not answered for yet, set by syncTerms) limits the run to those; without it, all.
+const answered = new Set();
+let todo = [...first.entries()].filter(([c]) => !data.faltan?.req || data.faltan.req.includes(c));
 if (limitArg) todo = todo.slice(0, Number(limitArg));
 const req = {};
 async function fetchOne(crn) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(`${BASE}/searchResults/getSectionPrerequisites`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams({ term: data.term, courseReferenceNumber: crn }).toString() });
-      if (res.ok) return await res.text();
+      // A whole page instead of a fragment is Banner's error or login page, not an answer.
+      const html = res.ok ? await res.text() : null;
+      if (html != null && !/<html|<!doctype/i.test(html)) return html;
     } catch { /* retry */ }
     await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
   }
@@ -68,7 +75,9 @@ async function worker() {
     const [course, crn] = todo.shift();
     const html = await fetchOne(crn);
     if (html == null) { failed++; continue; }
-    const r = parse(html);
+    answered.add(course);
+    const co = parseCoreq(html);
+    const r = co?.[0].includes('~') ? co : parse(html);
     if (r) req[course] = r;
     else if (!/No prerequisite/i.test(html) && /Preq/i.test(html)) unknown++;
     if (++done % 500 === 0) console.error(`${done} listos`);
@@ -76,5 +85,12 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 4 }, worker));
 if (limitArg) { for (const [c, r] of Object.entries(req)) console.log(c.padEnd(9), r); }
-else { data.req = req; writeFileSync(path, JSON.stringify(data)); }
+else {
+  if (data.faltan?.req) {
+    // An answered course without prerequisites loses the ones it had.
+    data.req = { ...Object.fromEntries(Object.entries(data.req ?? {}).filter(([c]) => !answered.has(c))), ...req };
+    data.faltan.req = data.faltan.req.filter((c) => !answered.has(c));
+  } else data.req = req;
+  writeFileSync(path, JSON.stringify(data));
+}
 console.error(`fin: ${done} ramos, ${Object.keys(req).length} con requisitos, ${unknown} sin parsear, ${failed} fallidos`);

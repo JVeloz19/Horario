@@ -15,7 +15,8 @@ function unwrap(e) {
 function splitTop(e, sep) { const out = []; let d = 0, start = 0; for (let i = 0; i < e.length; i++) { if (e[i] === '(') d++; else if (e[i] === ')') d--; else if (d === 0 && e.startsWith(sep, i)) { out.push(e.slice(start, i)); start = i + sep.length; i += sep.length - 1; } } out.push(e.slice(start)); return out.map((x) => x.trim()).filter(Boolean); }
 let moved = 0, fixed = 0;
 for (const [code, raw] of Object.entries(data.req)) {
-  let e = decode(Array.isArray(raw) ? raw[0] : raw).replace(/\s+/g, ' ');
+  if (Array.isArray(raw)) continue; // already clean
+  let e = decode(raw).replace(/\s+/g, ' ');
   if (!balanced(e)) { e = e.replace(/[()]/g, ''); fixed++; }
   e = unwrap(e);
   const terms = splitTop(e, ' o ');

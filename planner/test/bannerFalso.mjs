@@ -4,6 +4,7 @@
 // What it answers comes from the JSON file in BANNER_FALSO:
 //   terms   { code: { subjects: { SIGLA: name }, start, end, sections: [section as in data.json] } }  (absent = not published)
 //   req     { SIGLA: "SIGLA" }  one prerequisite per course
+//   sinRespuesta  [SIGLA]  courses whose names, descriptions and requisites fail with HTTP 500
 //   fallas  what fails with HTTP 500: "detalles" (names, descriptions, requisites), "periodos" (list of terms),
 //           "buscacursos"
 // addCatalogNames.mjs uses curl instead of fetch; the tests put a fake curl first in PATH.
@@ -50,8 +51,9 @@ function buscacursos(url) {
 function details(endpoint, form) {
   if (fails.has('detalles')) return broken();
   const code = world.terms[form.get('term')]?.sections.find((s) => s.n === form.get('courseReferenceNumber'))?.c;
+  if (world.sinRespuesta?.includes(code)) return broken();
   // The scripts only accept a name whose first word matches the section's title ("Curso …").
-  if (endpoint === 'getSyllabus') return html(`<p>CURSO: CURSO COMPLETO ${code}</p>`);
+  if (endpoint === 'getSyllabus') return html(`<p>CURSO: CURSO COMPLETO ${code}</p><p>${'Contenidos del programa. '.repeat(15)}</p>`);
   if (endpoint === 'getCourseDescription') return html(`Descripción del curso ${code}, con sus contenidos principales.`);
   const req = world.req?.[code]?.match(/^([A-Z]+)(\w+)$/);
   if (!req) return html('No prerequisite information available.');
@@ -61,6 +63,7 @@ function details(endpoint, form) {
 globalThis.fetch = async (input, options = {}) => {
   const url = new URL(input), q = url.searchParams, endpoint = url.pathname.split('/').pop();
   if (url.hostname === 'buscacursos.uc.cl') return buscacursos(url);
+  if (url.hostname === 'catalogo.uc.cl') return html('sin ficha');
   if (url.hostname !== 'registration9.uc.cl') throw new Error(`Pedido no previsto en las pruebas: ${url}`);
   switch (endpoint) {
     case 'termSelection': case 'classSearch': return html('<html></html>');
