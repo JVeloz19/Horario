@@ -1,0 +1,38 @@
+name: Ensayo de semestre nuevo
+
+# Botón manual. Hace el cambio de semestre completo en una copia, con Banner de verdad, como si el semestre elegido
+# acabara de aparecer. No guarda ni publica nada: solo tiene permiso de lectura. El resultado está en el resumen de la
+# ejecución. Lo que hace está explicado al inicio de planner/scripts/ensayo.mjs.
+on:
+  workflow_dispatch:
+    inputs:
+      semestre:
+        description: Semestre regular ya guardado en planner/terms/ que se tratará como nuevo
+        default: "202622"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensayo
+  cancel-in-progress: false
+
+jobs:
+  ensayo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # El mismo límite que tiene la sincronización real en planner.yml.
+      - name: Ensayar el cambio de semestre
+        timeout-minutes: 300
+        env:
+          SEMESTRE: ${{ inputs.semestre }}
+        run: node planner/scripts/ensayo.mjs "$SEMESTRE"

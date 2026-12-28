@@ -1,0 +1,35 @@
+name: Pruebas del planificador
+
+# Corre en cada PR que toca el planificador. No usa la red: Banner, el catálogo y Buscacursos son falsos
+# (planner/test/bannerFalso.mjs).
+on:
+  pull_request:
+    paths:
+      - planner/**
+      - backend/ucClient.js
+      - backend/package.json
+      - .github/workflows/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # La misma versión de Node que planner.yml.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: node --test planner/test/*.test.mjs
