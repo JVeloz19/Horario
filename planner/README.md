@@ -44,6 +44,11 @@ A mano: el botón *Run workflow* (modos `todo`, `detectar`, `actualizar`, `progr
 
 Las vacantes reservadas por programa (`reservas/<código>.json`) siguen siendo manuales: Buscacursos las protege con Cloudflare y hay que bajarlas desde el navegador con `reservasBuscacursos.js`.
 
+### Pruebas y ensayo
+
+- `node --test planner/test/*.test.mjs` revisa la sintaxis de los scripts y de la página, y simula el cambio de semestre con un Banner falso, sin usar la red. Corre solo en cada PR (`.github/workflows/pruebas.yml`). Las pruebas marcadas `todo` son problemas conocidos: se informan, pero no dejan el PR en rojo.
+- El workflow *Ensayo de semestre nuevo* (`ensayo.yml`, botón manual) hace el cambio completo con Banner de verdad, en una copia: trata un semestre ya guardado como si acabara de aparecer. No guarda ni publica nada; en el resumen quedan la duración de cada paso y lo que faltó. También se puede correr con `node planner/scripts/ensayo.mjs 202622`.
+
 ### Scripts sueltos
 
 Los scripts usan la sesión anónima de `backend/ucClient.js` (Node 18+). Desde la raíz del repo:
