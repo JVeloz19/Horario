@@ -54,6 +54,8 @@ export class Planner {
   }
 
   write(file, value) { writeFileSync(join(this.dir, file), JSON.stringify(value)); }
+  // What the last run left for avisos.mjs.
+  get result() { return JSON.parse(readFileSync(join(this.root, 'resultado.json'), 'utf8')); }
   text(file) { return readFileSync(join(this.dir, file), 'utf8'); }
   read(file) { return JSON.parse(this.text(file)); }
   close() { rmSync(this.root, { recursive: true, force: true }); }
@@ -62,10 +64,10 @@ export class Planner {
   run(script, args, banner) {
     const world = join(this.root, 'banner.json');
     writeFileSync(world, JSON.stringify(banner));
-    const { GITHUB_STEP_SUMMARY, SYNC_SUMMARY, ...env } = process.env;
+    const { GITHUB_STEP_SUMMARY, SYNC_SUMMARY, SYNC_RESULT, ...env } = process.env;
     const r = spawnSync(process.execPath, [join(this.dir, 'scripts', script), ...args], {
       cwd: this.root, encoding: 'utf8', timeout: 120_000,
-      env: { ...env, BANNER_FALSO: world, NODE_OPTIONS: `--import=${pathToFileURL(join(HERE, 'bannerFalso.mjs'))}`, PATH: `${join(this.root, 'bin')}:${process.env.PATH}` },
+      env: { ...env, BANNER_FALSO: world, SYNC_RESULT: join(this.root, 'resultado.json'), NODE_OPTIONS: `--import=${pathToFileURL(join(HERE, 'bannerFalso.mjs'))}`, PATH: `${join(this.root, 'bin')}:${process.env.PATH}` },
     });
     return { code: r.status, output: `${r.stdout}${r.stderr}` };
   }

@@ -64,6 +64,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           FULL: ${{ inputs.full }}
           SYNC_SUMMARY: ${{ runner.temp }}/sync-summary.txt
+          SYNC_RESULT: ${{ runner.temp }}/resultado.json
         run: |
           if [ "$CRON" = "41 5 1 * *" ] || { [ "$EVENT" = workflow_dispatch ] && [ "$MODE" = programas ]; }; then
             node planner/scripts/syncProgramas.mjs
@@ -81,6 +82,17 @@ jobs:
           fi
           echo "syncTerms ${ARGS[*]}"
           node planner/scripts/syncTerms.mjs "${ARGS[@]}"
+
+      # Qué pasó, para los avisos por Telegram (avisos.yml). Si esto falla, los datos se publican igual.
+      - name: Guardar el resultado para los avisos
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resultado.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Commit si hubo cambios
         id: commit

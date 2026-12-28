@@ -13,6 +13,7 @@
 // Usage (from the repo root): node planner/scripts/syncProgramas.mjs [--no-download <folder>]
 //   --no-download <folder>  compare against an existing download instead of downloading (for testing)
 // SYNC_SUMMARY=<file> writes a one-line summary there (commit message), and GITHUB_STEP_SUMMARY gets the report.
+// SYNC_RESULT=<file> writes what happened as JSON, for the Telegram notices (avisos.mjs).
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, mkdtempSync, rmSync, existsSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,10 @@ function load(dir) {
   }
   return out;
 }
+
+// ok: false until the end, so a failure anywhere is recorded.
+const saveResult = (r) => { if (process.env.SYNC_RESULT) writeFileSync(process.env.SYNC_RESULT, JSON.stringify({ tipo: 'programas', ...r })); };
+saveResult({ ok: false });
 
 const args = process.argv.slice(2);
 let fresh = args[0] === '--no-download' ? args[1] : null;
@@ -104,3 +109,4 @@ const report = [`Programas: ${nAfter} descargados (antes había ${nBefore})`, li
 console.log(report.join('\n') || 'Sin cambios');
 if (process.env.SYNC_SUMMARY) writeFileSync(process.env.SYNC_SUMMARY, line);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Programas\n\n${report.join('\n')}\n${changed ? '' : '\nSin cambios desde la descarga anterior.\n'}`);
+saveResult({ ok: true, nuevos: nuevos.length, cambiados: cambiados.length });

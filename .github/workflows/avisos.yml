@@ -1,0 +1,67 @@
+name: Avisos por Telegram
+
+# Avisa por Telegram si una actualización falla, si aparece un semestre o si el sitio no responde, y los lunes manda un
+# resumen. Solo lee: no toca los datos. Qué avisa y cuándo está al inicio de planner/scripts/avisos.mjs; cómo crear el
+# bot, en planner/README.md. Sin los secrets TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID no hace nada.
+on:
+  workflow_run:
+    workflows: ["Planner (actualizar datos y publicar en Pages)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # Chequeo propio, por si planner.yml dejó de correr: 12:23 UTC (09:23 en Chile en verano).
+    - cron: "23 12 * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prueba = un mensaje para ver que el bot está conectado · ejemplos = un ejemplo de cada mensaje · revisar = el chequeo normal"
+        type: choice
+        options: [prueba, ejemplos, revisar]
+        default: prueba
+
+permissions:
+  contents: read
+  actions: read
+
+# De a uno. Si uno en espera se cancela, el siguiente lee todas las ejecuciones que falten.
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+
+jobs:
+  avisos:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: planner/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Lo que ya se avisó. Cada ejecución guarda una copia nueva y lee la última.
+      - uses: actions/cache/restore@v4
+        with:
+          path: avisos-estado.json
+          key: avisos-estado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: avisos-estado-
+
+      - name: Revisar y avisar
+        env:
+          MODO: ${{ inputs.modo || 'revisar' }}
+          AVISOS_ESTADO: avisos-estado.json
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node planner/scripts/avisos.mjs "$MODO"
+
+      # También si Telegram falló: los mensajes sin enviar quedan guardados para la próxima.
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && hashFiles('avisos-estado.json') != '' }}
+        with:
+          path: avisos-estado.json
+          key: avisos-estado-${{ github.run_id }}-${{ github.run_attempt }}
