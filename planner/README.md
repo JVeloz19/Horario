@@ -49,6 +49,20 @@ Las vacantes reservadas por programa (`reservas/<código>.json`) siguen siendo m
 - `node --test planner/test/*.test.mjs` revisa la sintaxis de los scripts y de la página, y simula el cambio de semestre con un Banner falso, sin usar la red. Corre solo en cada PR (`.github/workflows/pruebas.yml`). Las pruebas marcadas `todo` son problemas conocidos: se informan, pero no dejan el PR en rojo.
 - El workflow *Ensayo de semestre nuevo* (`ensayo.yml`, botón manual) hace el cambio completo con Banner de verdad, en una copia: trata un semestre ya guardado como si acabara de aparecer. No guarda ni publica nada; en el resumen quedan la duración de cada paso y lo que faltó. También se puede correr con `node planner/scripts/ensayo.mjs 202622`.
 
+### Avisos por Telegram
+
+`.github/workflows/avisos.yml` corre después de cada ejecución de `planner.yml` y una vez al día por su cuenta. Avisa por Telegram si una actualización falla, si aparece o se archiva un semestre, si se actualizan los programas, si no se pudo publicar, si la actualización diaria no corre hace 48 horas o si el sitio no responde. Cada problema se avisa una vez, se recuerda cada 3 días y se cierra con un mensaje; los lunes llega un resumen. Si un lunes no llega, los workflows dejaron de correr. Solo lee: no toca los datos.
+
+Para conectarlo (una vez):
+
+1. En Telegram, habla con [@BotFather](https://t.me/BotFather), envía `/newbot` y sigue los pasos. Te da el token del bot.
+2. Abre el chat de tu bot nuevo y envíale cualquier mensaje: un bot no puede escribirte antes.
+3. Habla con [@userinfobot](https://t.me/userinfobot): te responde con tu `Id`, que es el chat id.
+4. En GitHub, *Settings → Secrets and variables → Actions → New repository secret*, crea `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. El token no va en ningún archivo ni chat.
+5. En *Actions → Avisos por Telegram → Run workflow*, elige `prueba`. Con `ejemplos` llega uno de cada mensaje.
+
+Mientras falten los secrets no envía nada y no falla.
+
 ### Scripts sueltos
 
 Los scripts usan la sesión anónima de `backend/ucClient.js` (Node 18+). Desde la raíz del repo:

@@ -26,6 +26,7 @@
 //              ignored with --detect
 //   --dry-run  only detect and report; writes nothing
 // SYNC_SUMMARY=<file> writes a one-line summary there (commit message), and GITHUB_STEP_SUMMARY gets the report.
+// SYNC_RESULT=<file> writes what happened as JSON, for the Telegram notices (avisos.mjs).
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync, copyFileSync, appendFileSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -73,6 +74,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = [];   // lines for the summary
 const changes = [];  // short phrases for the commit message
 let failed = false;
+// What happened, for avisos.mjs. Written at the start too, so a run that dies halfway is told apart (terminado: false).
+const result = { tipo: 'semestres', terminado: false, detectar: DETECT, actualizar: REFRESH, sinRespuesta: [], incompletos: [], nuevos: [], semestres: [], congelar: [] };
+const saveResult = () => { if (process.env.SYNC_RESULT) writeFileSync(process.env.SYNC_RESULT, JSON.stringify(result)); };
+saveResult();
 const note = (msg) => { console.log(msg); report.push(msg); };
 const fail = (msg) => { failed = true; console.log(`::error::${msg}`); report.push(`ERROR: ${msg}`); };
 const warn = (msg) => { console.log(`::warning::${msg}`); report.push(`Aviso: ${msg}`); };
@@ -133,11 +138,12 @@ if (DETECT) await step('Detectar semestres nuevos en Banner', async () => {
       const n = await probe(c);
       note(`  ${c} (${defaultName(c)}): ${n} secciones en Banner`);
       if (n > 0) found.set(c, n);
-    } catch (e) { fail(e.message); }
+    } catch (e) { fail(e.message); result.sinRespuesta.push(c); }
   }
 });
 const newPrincipal = [...found].find(([c, n]) => isRegular(c) && n >= principal.sections.length * NEW_MIN_RATIO)?.[0];
 for (const [c, n] of found) {
+  if (isRegular(c) && c !== newPrincipal) result.incompletos.push({ code: c, secciones: n, minimo: Math.ceil(principal.sections.length * NEW_MIN_RATIO) });
   if (isRegular(c) && c !== newPrincipal) note(`  ${c} todavía está incompleto (${n} secciones); se espera a que tenga al menos ${Math.ceil(principal.sections.length * NEW_MIN_RATIO)}`);
 }
 const newTavs = [...found.keys()].filter((c) => !isRegular(c));
@@ -149,6 +155,8 @@ if (DRY) {
 // ---- 2. New regular semester -> data.json -----------------------------------------------------------------
 let replaced = false;
 if (newPrincipal) {
+  const res = { code: newPrincipal, ok: false };
+  result.nuevos.push(res);
   await step(`Semestre nuevo ${newPrincipal}: descarga y datos completos`, async () => {
     const { out } = dump(newPrincipal, { areas: false });
     for (const s of ENRICH) { console.log(`--- ${s}`); run(s, out); }
@@ -167,11 +175,14 @@ if (newPrincipal) {
     note(`${newPrincipal} es ahora el semestre principal (${nw.sections.length} secciones); ${principal.term} pasa a terms/`);
     changes.push(`nuevo ${newPrincipal}`);
     replaced = true;
+    Object.assign(res, { ok: true, secciones: nw.sections.length });
   });
 }
 
 // ---- 3. New TAV ----------------------------------------------------------------------------------------------
 for (const c of newTavs) {
+  const res = { code: c, ok: false };
+  result.nuevos.push(res);
   await step(`TAV nuevo ${c}: descarga`, async () => {
     const d = readJson(dump(c).out);
     d.term = String(d.term);
@@ -183,6 +194,7 @@ for (const c of newTavs) {
     files.set(c, { path: p, data: d, fresh: true });
     note(`${c} agregado (${d.sections.length} secciones)`);
     changes.push(`nuevo ${c}`);
+    Object.assign(res, { ok: true, secciones: d.sections.length });
   });
 }
 
@@ -192,9 +204,14 @@ if (REFRESH) {
   if (!replaced) targets.push({ code: principal.term, path: DATA });
   for (const [code, f] of files) if (isLive(code) && !f.fresh && !(replaced && code === principal.term)) targets.push({ code, path: f.path });
   for (const { code, path } of targets) {
+    const res = { code, ok: false };
+    result.semestres.push(res);
     await step(`Actualizar ${code}${path === DATA ? ' (data.json)' : ''}`, async () => {
       const before = readFileSync(path, 'utf8');
+      const prev = JSON.parse(before);
+      Object.assign(res, { antes: prev.sections.length, fecha: prev.snapshot });
       const { out, areasOk } = dump(code);
+      res.secciones = readJson(out).sections.length;
       if (path === DATA && FULL) {
         for (const s of ENRICH.filter((x) => x !== 'addAreas')) { console.log(`--- ${s}`); run(s, out); }
         const nw = readJson(out), old = JSON.parse(before);
@@ -213,6 +230,7 @@ if (REFRESH) {
       }
       if (readFileSync(path, 'utf8') !== before) changes.push(`${code}${path === DATA && FULL ? ' completo' : ''}`);
       if (path !== DATA) files.get(code).data = readJson(path);
+      res.ok = true;
     });
   }
 }
@@ -226,6 +244,8 @@ for (const [code, f] of REFRESH ? files : []) {
   if (ce.guessed) note(`${code} no tiene fechas de clases; se estima el fin el ${end}`);
   const age = daysSince(end);
   if (age < FREEZE_AFTER_DAYS) continue;
+  const res = { code, ok: false };
+  result.congelar.push(res);
   await step(`Congelar ${code} (clases terminaron el ${end})`, async () => {
     const work = join(tmp, `freeze-${code}.json`);
     copyFileSync(f.path, work);
@@ -246,6 +266,7 @@ for (const [code, f] of REFRESH ? files : []) {
     f.data = d;
     note(`${code} congelado (profesores: ${d.profsFrom})`);
     changes.push(`congelado ${code}`);
+    res.ok = true;
   });
 }
 
@@ -254,6 +275,8 @@ await step('Reconstruir terms.json', async () => {
   execFileSync(process.execPath, [join(SCRIPTS, 'buildTerms.mjs')], { stdio: 'inherit', cwd: PLANNER });
 });
 
+result.terminado = true;
+saveResult();
 const summary = changes.length ? `Actualizar semestres: ${changes.join(', ')}` : '';
 if (process.env.SYNC_SUMMARY) writeFileSync(process.env.SYNC_SUMMARY, summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Semestres\n\n${report.map((l) => `- ${l.trim()}`).join('\n')}\n`);

@@ -35,7 +35,7 @@ const steps = []; // { name, start, end }
 const closeStep = () => { if (steps.length) steps.at(-1).end ??= Date.now(); };
 // Runs a script showing its output, and times each step it announces ("::group::title" or "--- script").
 function run(script, args) {
-  const { GITHUB_STEP_SUMMARY, SYNC_SUMMARY, ...env } = process.env; // the rehearsal writes its own summary
+  const { GITHUB_STEP_SUMMARY, SYNC_SUMMARY, SYNC_RESULT, ...env } = process.env; // the rehearsal writes its own summary
   const child = spawn(process.execPath, [join(planner, 'scripts', script), ...args], { cwd: tmp, env, stdio: ['ignore', 'pipe', 'pipe'] });
   const lines = [];
   for (const stream of [child.stdout, child.stderr]) {
