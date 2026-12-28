@@ -16,7 +16,11 @@ if (fresh.term !== old.term) {
   console.error(`El semestre cambió (${old.term} -> ${fresh.term}); usa la actualización completa.`);
   process.exit(1);
 }
-const ratio = Number(process.env.MIN_SECTION_RATIO ?? 0.9);
+// A TAV (AAAA24) is small and really loses many sections to cancellations before classes start, sometimes whole
+// subjects. With the regular limits it would be rejected every day from then on, so it gets a lower floor and lost
+// subjects are only reported. dumpRaw already aborts if a subject comes back incomplete.
+const tav = String(old.term).endsWith('24');
+const ratio = Number(process.env.MIN_SECTION_RATIO ?? (tav ? 0.6 : 0.9));
 if (fresh.sections.length < old.sections.length * ratio) {
   console.error(`Descartado: ${fresh.sections.length} secciones nuevas vs ${old.sections.length} actuales (< ${(ratio * 100).toFixed(0)}%, MIN_SECTION_RATIO=${ratio}).`);
   process.exit(1);
@@ -24,7 +28,8 @@ if (fresh.sections.length < old.sections.length * ratio) {
 const subjCount = (secs) => { const m = new Map(); for (const s of secs) { const k = /^[A-Za-z]+/.exec(s.c || '')?.[0]; if (k) m.set(k, (m.get(k) || 0) + 1); } return m; };
 const oldSubj = subjCount(old.sections), newSubj = subjCount(fresh.sections);
 const lost = [...oldSubj].filter(([k, n]) => n >= 5 && !newSubj.get(k)).map(([k, n]) => `${k} (${n})`);
-if (lost.length) {
+if (lost.length && tav) console.log(`Aviso: materias con >=5 secciones antes y 0 ahora: ${lost.join(', ')}.`);
+else if (lost.length) {
   console.error(`Descartado: materias con >=5 secciones antes y 0 ahora: ${lost.join(', ')}.`);
   process.exit(1);
 }
