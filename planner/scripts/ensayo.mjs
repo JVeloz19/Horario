@@ -66,7 +66,7 @@ const count = (key) => Object.keys(result[key] ?? {}).length;
 const all = new Set(result.sections.map((s) => s.c));
 if (changed) {
   notes.push(`${result.sections.length} secciones de ${all.size} ramos`);
-  notes.push(`Con descripción: ${count('desc')} · nombre completo: ${count('full')} · requisitos: ${count('req')} · historial: ${count('hist')}`);
+  notes.push(`Con descripción: ${count('desc')} · nombre completo: ${count('full')} · requisitos: ${count('req')} (${Object.values(result.req ?? {}).filter((r) => r[0].includes('~')).length} con correquisitos) · historial: ${count('hist')}`);
   // Last line of addNames, addDesc and addReq, in that order: "fin: N ramos, …, N fallidos".
   const ends = sync.lines.map((l) => /^fin: (\d+) ramos, .*?(\d+) fallidos$/.exec(l)).filter(Boolean);
   for (const [i, label] of ['Nombres', 'Descripciones', 'Requisitos'].entries()) {

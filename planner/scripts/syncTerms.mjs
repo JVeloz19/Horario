@@ -163,6 +163,8 @@ function inheritDetails(nw, prev) {
 function inheritHistory(nw, prev) {
   const titles = new Map(prev.sections.map((s) => [s.c, s.t]));
   const notFound = new Set(prev.sinHist ?? []), noPage = new Set(prev.sinFicha ?? []);
+  // Without an answer about its requisites, a course is left for addHistory, which asks for them.
+  for (const c of prev.faltan?.req ?? []) if (!prev.req?.[c]) titles.delete(c);
   nw.hist = {}; nw.sinHist = []; nw.reqNames = {}; nw.sinFicha = [];
   for (let pending; (pending = withoutHistory(nw).filter((c) => titles.has(c) || prev.hist?.[c] || notFound.has(c))).length;) {
     for (const c of pending) {

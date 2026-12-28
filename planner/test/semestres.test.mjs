@@ -231,3 +231,16 @@ test('data.json sin listas de pendientes: pide lo que no tiene y no rehace el hi
   assert.deepEqual(d.sinHist, ['MAT0001']);
   assert.doesNotMatch(r.output, /--- addHistory/);
 });
+
+test('un ramo del semestre anterior cuyos requisitos no se conocían se pregunta de nuevo', (t) => {
+  const data = enriched(OLD, oldSem);
+  data.faltan.req = ['MAT1001'];
+  const p = withPlanner(t, { data });
+  const banner = { terms: { [OLD]: oldSem, [NEW]: newSem }, req: { MAT1012: 'MAT1001', MAT1001: 'MAT1002' } };
+  assert.equal(p.sync(['--detect'], banner).code, 0);
+  const r = p.sync(['--complete'], banner);
+  assert.equal(r.code, 0, r.output);
+  const d = p.read('data.json');
+  assert.deepEqual(d.req.MAT1001, ['MAT1002']);
+  assert.equal(d.hist.MAT1001, OLD);
+});
