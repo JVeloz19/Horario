@@ -1247,8 +1247,10 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       dropTermParam(); NOTICE = `No se pudo cargar el semestre ${termLabel(SEL_TERM)}; se muestra el más reciente.`;
       return base;
     }
-    // Older semesters only store their own sections; names, descriptions and requisites come from the latest data.
-    return { ...base, term: old.term, termName: old.termName, snapshot: old.snapshot, dates: old.dates, subjects: old.subjects, sections: old.sections, areas: old.areas || base.areas };
+    // Older semesters store their own sections, and the names, descriptions and requisites of the courses that the latest
+    // data does not have; the rest comes from there.
+    const both = (k) => ({ ...base[k], ...old[k] });
+    return { ...base, desc: both('desc'), full: both('full'), req: both('req'), term: old.term, termName: old.termName, snapshot: old.snapshot, dates: old.dates, subjects: old.subjects, sections: old.sections, areas: old.areas || base.areas };
   }
 
   // Banner sends some titles with HTML entities ("&iquest;Como…", "…&nbsp;"); a <textarea> decodes them without running anything.

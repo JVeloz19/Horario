@@ -1,6 +1,8 @@
 // One-off: for every course a prerequisite chain reaches that is not offered in data.term, find the last
 // term Banner shows it (data.hist[code] = term), its title (data.reqNames) and, from that term's section,
-// its own prerequisites (data.req), repeating until the chain closes.  Usage: node addHistory.mjs <data.json>
+// its own prerequisites (data.req), repeating until the chain closes. Courses already in data.hist, or in data.sinHist
+// (looked for and not found in any term), are not looked for again, so a run that was cut continues where it was.
+// Usage: node addHistory.mjs <data.json>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createAnonymousUcSession, searchCourse, listTerms } from '../../backend/ucClient.js';
 const BASE = 'https://registration9.uc.cl/StudentRegistrationSsb/ssb';
@@ -11,7 +13,7 @@ const CODE = /\b[A-Z]{2,4}\d{3,4}[A-Z]?\b/g;
 const codesIn = (r) => (r?.[0] || '').match(CODE) || [];
 const offered = new Set(data.sections.map((s) => s.c));
 data.reqNames ||= {};
-const hist = {};      // code -> last term seen
+const hist = { ...data.hist }; // code -> last term seen
 const seenAt = {};    // code -> nrc in that term
 const terms = (await listTerms({ max: 14 })).map((t) => t.code).filter((t) => t < data.term);
 const session = await createAnonymousUcSession();
@@ -73,7 +75,8 @@ async function prereqs(term, crn) {
   return undefined;
 }
 
-const looked = new Set();
+const looked = new Set([...Object.keys(hist), ...(data.sinHist ?? [])]);
+const unsure = new Set(); // not found, but some search of their subject failed: looked for again next time
 for (let round = 1; round <= 8; round++) {
   const wanted = new Set(Object.values(data.req).flatMap(codesIn).filter((c) => !offered.has(c) && !looked.has(c)));
   if (!wanted.size) break;
@@ -86,7 +89,11 @@ for (let round = 1; round <= 8; round++) {
         let r;
         sessionTerm = null;
         try { r = await searchCourse({ term, pageOffset: offset, pageMaxSize: 500, session, filters: { subject } }); }
-        catch (e) { console.error('error', term, subject, e.message); break; }
+        catch (e) {
+          console.error('error', term, subject, e.message);
+          for (const c of wanted) if (c.match(/^[A-Z]+/)[0] === subject) unsure.add(c);
+          break;
+        }
         for (const s of r.sections) {
           const code = s.subjectCourse || `${s.subject}${s.courseNumber}`;
           if (wanted.has(code) && !hist[code]) { hist[code] = term; seenAt[code] = s.nrc; if (s.title && !data.reqNames[code]) data.reqNames[code] = s.title; }
@@ -108,6 +115,7 @@ for (let round = 1; round <= 8; round++) {
   for (const c of wanted) looked.add(c);
   console.error(`ronda ${round}: ${[...wanted].filter((c) => hist[c]).length} vistos, ${got} con requisitos propios`);
   data.hist = hist;
+  data.sinHist = [...looked].filter((c) => !hist[c] && !unsure.has(c)).sort();
   writeFileSync(path, JSON.stringify(data));
 }
 data.hist = hist;

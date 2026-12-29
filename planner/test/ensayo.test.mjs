@@ -22,13 +22,14 @@ test('el ensayo hace el cambio completo sin tocar los datos', (t) => {
   assert.equal(r.code, 0, r.output);
   assert.match(r.output, /El cambio habría funcionado/);
   assert.match(r.output, /Buscacursos responde/);
+  assert.match(r.output, /Programas: \d+ descargados/);
   assert.match(r.output, /\| addDesc \| [\d.]+ min \|/);
 });
 
 test('el ensayo queda en rojo si no llegan descripciones ni requisitos', (t) => {
   const r = rehearse(t, ['detalles']);
   assert.equal(r.code, 1, r.output);
-  assert.match(r.output, /Descripciones: fallaron 40 de 40 ramos/);
+  assert.match(r.output, /El semestre no cambió: sigue 202620/);
 });
 
 test('el ensayo solo informa si Buscacursos falla', (t) => {

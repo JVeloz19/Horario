@@ -20,7 +20,7 @@ on:
         options: [todo, detectar, actualizar, programas, publicar]
         default: todo
       full:
-        description: Con actualizar o todo, regenerar también nombres, requisitos y descripciones de data.json (lento)
+        description: Con actualizar o todo, volver a pedir también nombres, requisitos y descripciones de todos los ramos (lento)
         type: boolean
         default: false
   schedule:
@@ -109,6 +109,7 @@ jobs:
             exit 1
           fi
           git add planner/data.json planner/terms planner/terms.json planner/programas planner/programas-hist
+          if [ -f planner/estado.json ]; then git add planner/estado.json; fi
           if git diff --cached --quiet; then
             echo "Sin cambios"
             echo "changed=false" >> "$GITHUB_OUTPUT"

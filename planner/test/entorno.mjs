@@ -35,7 +35,7 @@ export function stored(code, sem, extra = {}) {
 export function enriched(code, sem) {
   const all = courses(sem);
   const each = (fn) => Object.fromEntries(all.map((c) => [c, fn(c)]));
-  return stored(code, sem, { desc: each((c) => [`Descripción guardada de ${c}`]), full: each((c) => `Nombre guardado ${c}`), req: {}, reqNames: {}, hist: {} });
+  return stored(code, sem, { desc: each((c) => [`Descripción guardada de ${c}`]), full: each((c) => `Nombre guardado ${c}`), req: {}, reqNames: {}, hist: {}, sinHist: [], sinFicha: [], faltan: { full: [], desc: [], req: [] } });
 }
 
 export class Planner {

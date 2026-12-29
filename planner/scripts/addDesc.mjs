@@ -35,7 +35,9 @@ const cookie = Object.entries(session.cookies).map(([k, v]) => `${k}=${v}`).join
 
 const firstSec = new Map();
 for (const s of data.sections) if (!firstSec.has(s.c)) firstSec.set(s.c, s.n);
-let todo = [...firstSec.entries()];
+// data.faltan.desc (courses Banner has not answered for yet, set by syncTerms) limits the run to those; without it, all.
+const answered = new Set();
+let todo = [...firstSec.entries()].filter(([c]) => !data.faltan?.desc || data.faltan.desc.includes(c));
 if (limitArg) todo = todo.slice(0, Number(limitArg));
 data.desc = data.desc || {};
 
@@ -60,6 +62,7 @@ async function worker() {
     const [course, crn] = todo.shift();
     const html = await fetchOne(crn);
     if (html == null) { failed++; continue; }
+    answered.add(course);
     const { en, desc } = parse(html);
     const hasDesc = desc && !/no course description/i.test(desc);
     if (!hasDesc) empty++;
@@ -71,6 +74,7 @@ await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 if (limitArg) {
   for (const [c, v] of Object.entries(data.desc).slice(0, Number(limitArg))) console.log(c, JSON.stringify(v).slice(0, 300));
 } else {
+  if (data.faltan?.desc) data.faltan.desc = data.faltan.desc.filter((c) => !answered.has(c));
   writeFileSync(path, JSON.stringify(data));
 }
 console.error(`fin: ${done} ramos, ${Object.keys(data.desc).length} con descripción, ${empty} sin descripción, ${failed} fallidos`);

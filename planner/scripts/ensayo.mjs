@@ -1,9 +1,9 @@
 // Rehearsal of the automatic semester change, without touching the planner's data.
 //
 // Copies the planner to a temp folder and goes back in time: the regular semester before <code> becomes data.json and
-// <code> is removed, so syncTerms.mjs --detect finds it in Banner as if it had just been published and runs the whole
-// change (download, names, descriptions, requisites, history, catalog). Then it checks that the new semester is
-// complete and tries the step that needs Buscacursos (professors of a finished term).
+// <code> is removed, so syncTerms.mjs --detect finds it in Banner as if it had just been published and changes to it
+// (sections, names, descriptions, requisites). Then --complete does what the next run would: the rest (programs,
+// history, catalog). At last it tries the step that needs Buscacursos (professors of a finished term).
 //
 // Reports how long each step took and what is missing. Exit code 1 if the change would not have worked; Buscacursos is
 // only reported, because syncTerms has a fallback for it.
@@ -53,17 +53,20 @@ function run(script, args) {
 const problems = [], notes = [];
 const started = Date.now();
 const sync = await run('syncTerms.mjs', ['--detect']);
-const totalMs = Date.now() - started;
+const changeMs = Date.now() - started;
+const changed = String(readJson(data).term) === code;
+const completing = Date.now();
+const rest = changed ? await run('syncTerms.mjs', ['--complete']) : null;
+const restMs = Date.now() - completing;
 const result = readJson(data);
-const changed = String(result.term) === code;
 if (!changed) problems.push(`El semestre no cambió: sigue ${result.term}`);
-if (sync.status !== 0) problems.push('syncTerms terminó con errores; el detalle está en el registro');
+if (sync.status !== 0 || rest?.status) problems.push('syncTerms terminó con errores; el detalle está en el registro');
 
 const count = (key) => Object.keys(result[key] ?? {}).length;
 const all = new Set(result.sections.map((s) => s.c));
 if (changed) {
   notes.push(`${result.sections.length} secciones de ${all.size} ramos`);
-  notes.push(`Con descripción: ${count('desc')} · nombre completo: ${count('full')} · requisitos: ${count('req')} · historial: ${count('hist')}`);
+  notes.push(`Con descripción: ${count('desc')} · nombre completo: ${count('full')} · requisitos: ${count('req')} (${Object.values(result.req ?? {}).filter((r) => r[0].includes('~')).length} con correquisitos) · historial: ${count('hist')}`);
   // Last line of addNames, addDesc and addReq, in that order: "fin: N ramos, …, N fallidos".
   const ends = sync.lines.map((l) => /^fin: (\d+) ramos, .*?(\d+) fallidos$/.exec(l)).filter(Boolean);
   for (const [i, label] of ['Nombres', 'Descripciones', 'Requisitos'].entries()) {
@@ -74,7 +77,8 @@ if (changed) {
   }
   if (!count('desc')) problems.push('Ningún ramo quedó con descripción');
   if (!count('req')) problems.push('Ningún ramo quedó con requisitos');
-  const catalog = sync.lines.find((l) => /^bloqueado en /.test(l)) ?? sync.lines.find((l) => /^fin: \d+ nombres nuevos/.test(l));
+  const catalog = rest.lines.find((l) => /^bloqueado en /.test(l)) ?? rest.lines.find((l) => /^fin: \d+ nombres nuevos/.test(l));
+  notes.push(`Programas: ${rest.lines.find((l) => /^Programas: \d+ descargados/.test(l)) ?? 'sin resultado'}`);
   notes.push(`Catálogo UC: ${catalog ?? 'sin resultado'}`);
 }
 
@@ -91,7 +95,7 @@ const report = [
   `## Ensayo del cambio a ${code}`, '',
   problems.length ? '**El cambio NO habría funcionado bien:**' : '**El cambio habría funcionado.**', '',
   ...problems.map((x) => `- ${x}`), ...(problems.length ? [''] : []),
-  ...notes.map((x) => `- ${x}`), `- Duración del cambio: ${minutes(totalMs)}`, '',
+  ...notes.map((x) => `- ${x}`), `- Duración del cambio: ${minutes(changeMs)}`, ...(rest ? [`- Duración de lo que se completa después: ${minutes(restMs)}`] : []), '',
   '| Paso | Duración |', '| --- | --- |', ...steps.map((s) => `| ${s.name} | ${minutes(s.end - s.start)} |`), '',
 ].join('\n');
 console.log(report);
