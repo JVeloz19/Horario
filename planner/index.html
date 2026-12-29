@@ -530,11 +530,6 @@ header + .sec { border-top: 0; }
 .toast { margin: -4px 0 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 13px; line-height: 18px; color: var(--ink); overflow-wrap: anywhere; }
 .toast::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4'/%3E%3Ccircle cx='8' cy='4.9' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4'/%3E%3Ccircle cx='8' cy='4.9' r='.3' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
 .toast:empty { display: none; }
-/* "Tu plan de 2027-1 sigue guardado", when the page moves to a new semester. */
-.oldplan { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: var(--radius); background: var(--accent-soft); font-size: 13px; line-height: 18px; }
-.oldplan[hidden] { display: none; }
-.oldplan .linkbtn { flex: none; text-decoration: none; }
-.oldplan .ibtn { margin-left: auto; flex: none; }
 .helpbtn { border: 0; background: none; padding: 0; width: 28px; height: 28px; border-radius: var(--radius); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .helpbtn svg { width: 16px; height: 16px; }
 .helpbox { width: 340px; background: var(--surface); color: var(--ink); border: 0; border-radius: var(--r-lg); padding: 12px 16px 14px; box-shadow: var(--overlay); font-size: 13px; line-height: 18px; gap: 6px; }
@@ -1007,7 +1002,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
         </div>
       </div>
       <p class="toast" id="toast" role="status"></p>
-      <div class="oldplan" id="oldplan" role="note" hidden></div>
       <div class="planbar"><div class="plans" id="plans" role="tablist" aria-label="Planes"></div><button type="button" class="btn small" id="blockbtn" aria-pressed="false">Bloquear horas</button></div>
       <div class="blockhint" id="blockhint" hidden>Haz clic en los módulos en que no puedes tener clases (trabajo, deporte…). Cuentan como ocupados al buscar y al revisar choques. <button type="button" class="linkbtn" id="unblockall">Desbloquear todo</button></div>
       <div id="clashwarn"></div>
@@ -1148,9 +1142,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   }
   function saveBlocked() { if (!STORE) return; try { localStorage.setItem(BLOCK_KEY, JSON.stringify([...blocked])); } catch { /* storage unavailable */ } }
   // Each semester keeps its own plans, blocked hours and folded courses. 202720 -> "…:2027-1", the key used before semesters existed.
-  const storeKey = (term) => 'uchiddenhorario:artifact:' + termLabel(term).replace(' ', '-');
   function initTerm(term) {
-    STORE = storeKey(term);
+    STORE = 'uchiddenhorario:artifact:' + termLabel(term).replace(' ', '-');
     PLANS_KEY = STORE + ':plans'; BLOCK_KEY = STORE + ':blocked';
     loadPlans(); mine = plans[cur].nrcs;
     try { const v = JSON.parse(localStorage.getItem(BLOCK_KEY) || '[]'); blocked = new Set(Array.isArray(v) ? v.filter((k) => /^[0-5]-[0-8]$/.test(k)) : []); }
@@ -1174,25 +1167,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     // bfcache can restore the page with a selection that no longer matches the data.
     window.addEventListener('pageshow', (e) => { if (e.persisted) sel.value = DATA.term; });
     showNewTerm();
-    showOldPlan();
-  }
-  // The page opens in the latest semester: with nothing saved there yet, say where the plan of the previous one is.
-  function showOldPlan() {
-    const box = $('oldplan');
-    const isRegular = (t) => /2[02]$/.test(t.code);
-    const old = TERMS.filter((t) => isRegular(t) && t.code < DATA.term).sort((a, b) => b.code.localeCompare(a.code))[0];
-    if (!old || !isLatestTerm() || plans.some((p) => p.nrcs.length)) return;
-    const hiddenKey = `uc:oldplan-hidden:${DATA.term}`;
-    try {
-      if (localStorage.getItem(hiddenKey)) return;
-      const key = storeKey(old.code), saved = JSON.parse(localStorage.getItem(key + ':plans') || 'null');
-      const lists = saved?.plans ? saved.plans.map((p) => p.nrcs) : [JSON.parse(localStorage.getItem(key) || '[]')];
-      if (!lists.some((l) => l?.length)) return;
-    } catch { return; }
-    const name = termLabel(old.code);
-    box.innerHTML = `<span>Tu plan de ${esc(name)} sigue guardado.</span><a class="linkbtn" href="${esc(termUrl(old.code))}">Ver ${esc(name)}</a><button type="button" class="ibtn" aria-label="Ocultar aviso">×</button>`;
-    box.querySelector('button').onclick = () => { try { localStorage.setItem(hiddenKey, '1'); } catch { /* storage unavailable */ } box.hidden = true; $('termsel').focus(); };
-    box.hidden = false;
   }
   // Announce a semester added in the last 7 days ("added" in terms.json, set by syncTerms), unless it is the one shown
   // or the user hid it. The newest addition wins.
@@ -1449,8 +1423,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   }
   // Top-level alternatives of a requisite (any one is enough): the root's children if it is an "o", else the root alone.
   const reqOptions = (t) => (!t ? [] : t.op === 'or' ? t.kids : [t]);
-  // Banner has not answered for this course yet (data.faltan, see syncTerms.mjs): not the same as having no requisites.
-  const reqPending = (code) => !(DATA.req || {})[code] && !!DATA.faltan?.req?.includes(code);
   // One line for the result card: first requisite option (codes only) + how many more; the rest lives in the detail dialog.
   function reqSummary(code) {
     const r = (DATA.req || {})[code];
@@ -1462,9 +1434,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return `${renderReq(opts[0], leafCode)}${rest ? ` <span class="op">· o ${rest} opci${rest > 1 ? 'ones' : 'ón'} más</span>` : ''}`;
   }
   function courseSummary(g) {
-    const req = reqSummary(g.c), wait = !req && reqPending(g.c);
-    if (!req && !wait && !g.d) return '';
-    return `<button type="button" class="csum" data-course="${esc(g.c)}" aria-haspopup="dialog"><span class="cs">${req ? `<span class="rh">Req.</span> ${req}` : `<span class="rh">${wait ? 'Requisitos aún no disponibles' : 'Sin requisitos'}</span>`}</span><span class="cmore">Detalles</span></button>`;
+    const req = reqSummary(g.c);
+    if (!req && !g.d) return '';
+    return `<button type="button" class="csum" data-course="${esc(g.c)}" aria-haspopup="dialog"><span class="cs">${req ? `<span class="rh">Req.</span> ${req}` : '<span class="rh">Sin requisitos</span>'}</span><span class="cmore">Detalles</span></button>`;
   }
   // Detail dialog: full requisites, programs and description. Desktop: centered modal; phone: bottom sheet.
   function openInfo(code) {
@@ -1479,7 +1451,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
         <button type="button" class="ibtn" data-close aria-label="Cerrar">×</button></div>
       <div class="infobody">
         ${hasProg(code) ? `<button type="button" class="btn small iprog" data-iprog="${esc(code)}">${DOC_ICO}Ver el programa del curso</button>` : ''}
-        ${req || `<p class="rh">${reqPending(code) ? 'Requisitos aún no disponibles. Revísalos en Banner antes de tomar el ramo.' : 'Sin requisitos registrados.'}</p>`}
+        ${req || '<p class="rh">Sin requisitos registrados.</p>'}
         ${g.d ? `<section class="idesc"><h3 class="rh">Descripción</h3><p>${esc(g.d)}</p></section>` : ''}
       </div>`;
     const opener = document.activeElement;
