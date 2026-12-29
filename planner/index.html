@@ -536,35 +536,71 @@ header + .sec { border-top: 0; }
 .helpbox h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
 .helpbox p { margin: 0; color: var(--muted); position: relative; padding-left: 14px; }
 .helpbox p::before { content: ""; position: absolute; left: 2px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
-/* Plans work like browser tabs: the current one joins the sheet below, each has its own ×, and + opens an empty one.
-   "Bloquear horas" moves above the strip when both don't fit (wrap-reverse). */
-.planbar { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 0 8px; min-width: 0; padding: 0 8px;
-  background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat var(--surface-2); }
-.planbar #blockbtn { margin: 6px 0 6px auto; }
-.plans { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; align-items: flex-end; padding-top: 6px; }
-.ptabs { min-width: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+/* Plans work like browser tabs: a darker strip at the very top of the card, where the current tab has the color of
+   the toolbar and grid below and flows into them. */
+.planbar { order: -1; min-width: 0; padding-top: 8px; background: var(--bg); border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
+.plans { min-width: 0; display: flex; align-items: flex-end; padding-right: 6px; }
+.ptabs { flex: 0 1 auto; min-width: 0; display: flex; overflow-x: auto; padding: 0 8px; overscroll-behavior-x: contain; scrollbar-width: none; }
 .ptabs::-webkit-scrollbar { display: none; }
-/* five or more: the other tabs keep just their name */
-.plans.crowded .ptab:not(.on) small, .plans.crowded .ptab:not(.on) .ptab-x { display: none; }
-.plans.crowded .ptab:not(.on) .ptab-btn { padding: 0 9px; }
-.ptab { flex: 0 0 auto; display: flex; align-items: center; height: 36px; border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; color: var(--muted); }
+.ptab { position: relative; flex: 0 1 150px; min-width: 76px; display: flex; align-items: center; height: 40px; border-radius: 10px 10px 0 0; color: var(--muted); }
+.ptab.on { flex: 0 0 auto; min-width: 112px; max-width: 190px; background: var(--surface); color: var(--ink); font-weight: 600; }
+/* the curved feet of a browser tab */
+.ptab.on::before, .ptab.on::after { content: ""; position: absolute; bottom: 0; width: 8px; height: 8px; pointer-events: none; }
+.ptab.on::before { left: -8px; background: radial-gradient(circle at 0 0, transparent 8px, var(--surface) 8.5px); }
+.ptab.on::after { right: -8px; background: radial-gradient(circle at 100% 0, transparent 8px, var(--surface) 8.5px); }
 .ptab:not(.on):hover { background: var(--btn-hover); color: var(--ink); }
-.ptab:not(.on) + .ptab:not(.on) { position: relative; }
-.ptab:not(.on) + .ptab:not(.on)::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
-.ptab.on { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 600; }
-.ptab-btn { display: inline-flex; align-items: center; gap: 6px; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; white-space: nowrap; padding: 0 10px; cursor: pointer; border-radius: var(--radius) var(--radius) 0 0; }
-.ptab-btn small { font-size: 12px; line-height: 18px; min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); color: var(--muted); font-weight: 500; text-align: center; }
+.ptab:not(.on) + .ptab:not(.on)::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+.ptab-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; white-space: nowrap; padding: 0 10px; cursor: pointer; border-radius: 10px 10px 0 0; }
+.ptab-btn .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ptab-btn small { flex: none; font-size: 12px; line-height: 18px; min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); color: var(--muted); font-weight: 500; text-align: center; }
 .ptab-x, .ptab-add { flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; line-height: 1; }
-.ptab-x { width: 22px; height: 22px; margin: 0 5px 0 -5px; border-radius: 50%; font-size: 15px; }
-.ptab-add { width: 30px; height: 30px; margin: 0 0 3px 4px; border-radius: 50%; font-size: 19px; }
+.ptab-x { width: 24px; height: 24px; margin: 0 6px 0 -6px; border-radius: 50%; font-size: 16px; }
+.ptab-add { width: 36px; height: 36px; margin-bottom: 2px; border-radius: 50%; font-size: 20px; }
 .ptab-x:hover, .ptab-add:hover:not(:disabled) { background: var(--btn-active); color: var(--ink); }
 .ptab-add:disabled { opacity: .45; }
-/* touch: only the current tab shows its ×, so a plan is not closed by a near miss */
-@media (pointer: coarse) { .ptab:not(.on) .ptab-x { display: none; } .ptab-x { width: 28px; height: 28px; margin: 0 2px 0 -6px; font-size: 17px; } }
-.undobar { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 13px; line-height: 18px; }
+/* four or more: the other tabs drop the count; five or more, the × too, so their names stay whole */
+.plans.crowded .ptab:not(.on) small { display: none; }
+.plans.full .ptab:not(.on) { flex: 0 0 auto; min-width: 0; max-width: 110px; }
+.plans.full .ptab:not(.on) .ptab-x { display: none; }
+/* touch: bigger targets; with three or more plans only the current tab has its ×, as in a phone browser */
+@media (pointer: coarse) {
+  .ptab-x { width: 32px; height: 32px; margin: 0 2px 0 -8px; font-size: 18px; }
+  .plans.many .ptab:not(.on) .ptab-x { display: none; }
+}
+/* the toolbar belongs to the current tab, and keeps its shape whatever the plan holds */
+.planner .ph { padding-top: 0; }
+.ph h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ph .tot { order: -2; flex: 1 1 auto; margin: 0; }
+.ph .help { order: -1; }
+@media (max-width: 640px), (min-width: 1001px) and (max-width: 1180px) {
+  .ph .tot { flex-basis: calc(100% - 40px); }
+  .ph .more { margin-left: auto; }
+}
+/* messages and "Deshacer" float over the page, so nothing moves */
+.planner .toast, .undobar { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: 16px; max-width: 420px; margin: 0 auto; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--overlay); }
+.planner .toast { padding: 10px 14px; }
+.planner .toast:empty { display: none; }
+.undobar { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; font-size: 13px; line-height: 18px; }
+@media (max-width: 1000px) { .planner .toast, .undobar { bottom: calc(68px + var(--sa-b, env(safe-area-inset-bottom, 0px))); } }
 .undobar[hidden] { display: none; }
 .undobar .linkbtn { flex: none; }
 .undobar .ibtn { margin-left: auto; flex: none; }
+/* empty plan: a card over the first rows of the grid instead of a message below all of it */
+.gridwrap { position: relative; }
+.emptycard { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(280px, calc(100% - 32px)); z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 14px 16px; text-align: center; font-size: 13px; line-height: 19px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--overlay); }
+.emptycard[hidden], .gridwrap:has(.ghost) .emptycard, .gridwrap:has(.grid.blocking) .emptycard { display: none; }
+.chosen:empty { display: none; }
+/* "delete this plan?" */
+.confirmdlg { width: min(360px, calc(100% - 32px)); }
+.confirmdlg h2 { margin: 0 0 6px; font-size: 16px; line-height: 22px; }
+.confirmdlg p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.confirmdlg .cacts { display: flex; justify-content: flex-end; gap: 8px; }
+.confirmdlg .btn.danger { background: var(--danger-soft); color: var(--danger-ink); border-color: color-mix(in srgb, var(--danger) 45%, transparent); font-weight: 600; }
+@media (max-width: 640px) {
+  .confirmdlg { width: auto; }
+  .confirmdlg .cacts { flex-direction: column-reverse; }
+  .confirmdlg .cacts .btn { height: 44px; justify-content: center; }
+}
 #blockbtn[aria-pressed="true"] { background: var(--own-soft); color: var(--own); border-color: color-mix(in srgb, var(--own) 50%, transparent); }
 .grid.blocking { outline: 2px dashed var(--own); outline-offset: 4px; border-radius: 2px; }
 /* flashes share the calendar-block language: tinted fill + 3px leading bar in the meaning color */
@@ -595,12 +631,16 @@ header + .sec { border-top: 0; }
 .menu:is(:popover-open, .\:popover-open), .helpbox:is(:popover-open, .\:popover-open) { display: grid; overflow: visible; }
 #morebtn { anchor-name: --morebtn; }
 .helpbtn { anchor-name: --helpbtn; }
+.ptab-add { anchor-name: --planadd; }
+#plusmenu { width: 240px; }
 @supports (position-area: block-end) {
+  #plusmenu { position-anchor: --planadd; inset: auto; margin: 4px 0 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline; }
   #moremenu { position-anchor: --morebtn; inset: auto; margin: 4px 0 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block; }
   #helpbox { position-anchor: --helpbtn; inset: auto; margin: 6px 0 0 -6px; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline; }
 }
 @supports not (position-area: block-end) {
   #moremenu { inset: var(--pop-top, 0) var(--pop-right, 0) auto auto; margin: 4px 0 0; }
+  #plusmenu { inset: var(--pop-top, 0) auto auto min(var(--pop-left, 0px), 100vw - 252px); margin: 4px 0 0; }
   #helpbox { inset: var(--pop-top, 0) auto auto var(--pop-left, 0); margin: 6px 0 0 -6px; }
 }
 /* No Popover API (older Safari): the script toggles .:popover-open; no top layer, so stack it by hand. */
@@ -611,8 +651,8 @@ header + .sec { border-top: 0; }
 @media (max-width: 640px) {
   #helpbox { position-area: block-end; inset: auto 12px; margin: 6px 0 0; width: auto; }
   @supports not (position-area: block-end) { #helpbox { inset: var(--pop-top, 0) 12px auto; } }
-  #moremenu::backdrop { background: rgb(1 4 9 / .4); }
-  #moremenu { position-area: none; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
+  #moremenu::backdrop, #plusmenu::backdrop { background: rgb(1 4 9 / .4); }
+  #moremenu, #plusmenu { position-area: none; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
     padding: 24px max(12px, env(safe-area-inset-right, 0px)) calc(16px + var(--sa-b, env(safe-area-inset-bottom, 0px))) max(12px, env(safe-area-inset-left, 0px));
     box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); }
   .menu::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
@@ -883,7 +923,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
   .menu:is(:popover-open, .\:popover-open) { animation: uc-sheet .16s ease-out; }
-  #moremenu::backdrop { animation: uc-fade .16s ease-out; }
+  #moremenu::backdrop, #plusmenu::backdrop { animation: uc-fade .16s ease-out; }
   #swapsheet.enter { animation: uc-sheet .16s ease-out; }
   #swapsheet.enter::backdrop { animation: uc-fade .16s ease-out; }
 }
@@ -992,6 +1032,12 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     </section>
 
     <aside class="panel planner" aria-label="Mi horario">
+      <p class="toast" id="toast" role="status"></p>
+      <div class="planbar"><div class="plans" id="plans" role="tablist" aria-label="Planes"></div><button type="button" class="btn small" id="blockbtn" aria-pressed="false">Bloquear horas</button></div>
+      <div class="menu" id="plusmenu" popover aria-label="Nuevo plan">
+        <button type="button" data-new="empty" autofocus><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>Empezar vacío</button>
+        <button type="button" data-new="copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span id="copyname"></span></button>
+      </div>
       <div class="ph">
         <h2>Mi horario</h2>
         <div class="help"><button type="button" class="helpbtn" popovertarget="helpbox" aria-label="Cómo usar el horario"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.2a1.9 1.9 0 0 1 3.7.5c0 1.3-1.9 1.6-1.9 2.8"/><circle cx="8" cy="11.6" r=".4" fill="currentColor"/></svg></button>
@@ -1000,7 +1046,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
             <p>Haz clic en un módulo vacío para buscar ramos con clase ahí que no choquen.</p>
             <p>Deja el mouse sobre “Agregar” para ver la sección punteada en la grilla antes de agregarla.</p>
             <p>“Cambiar” muestra las otras secciones de un ramo para reemplazar la tuya.</p>
-            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. Funcionan como pestañas: “+” abre un plan vacío, “×” lo cierra (se puede deshacer) y “Más → Duplicar este plan” copia el actual.</p>
+            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. Funcionan como pestañas: “+” crea uno, vacío o copiando el actual, y “×” lo elimina (pide confirmar si tiene ramos).</p>
             <p>“Bloquear horas” marca módulos no disponibles: la búsqueda sin choques y la vista previa los respetan.</p>
             <p>Tu horario se guarda solo en este navegador.</p>
           </div>
@@ -1011,7 +1057,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           <div class="menu" id="moremenu" popover aria-label="Más opciones">
             <button type="button" id="exportics"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5M8 8.5v3.5M6.5 10.5L8 12l1.5-1.5"/></svg>Exportar a mi calendario (.ics)</button>
             <button type="button" id="exportpng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg>Guardar como imagen (.png)</button>
-            <button type="button" id="dupplan"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>Duplicar este plan</button>
             <button type="button" id="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3M7.25 4.75l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.75 11.25l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/></svg>Compartir este plan</button>
             <div class="importbox">
               <label for="importin">Importar NRCs como plan nuevo</label>
@@ -1020,11 +1065,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           </div>
         </div>
       </div>
-      <p class="toast" id="toast" role="status"></p>
-      <div class="planbar"><div class="plans" id="plans" role="tablist" aria-label="Planes"></div><button type="button" class="btn small" id="blockbtn" aria-pressed="false">Bloquear horas</button></div>
       <div class="blockhint" id="blockhint" hidden>Haz clic en los módulos en que no puedes tener clases (trabajo, deporte…). Cuentan como ocupados al buscar y al revisar choques. <button type="button" class="linkbtn" id="unblockall">Desbloquear todo</button></div>
-      <div id="clashwarn"></div>
       <div class="gridwrap"><div class="grid" id="grid"></div></div>
+      <div id="clashwarn"></div>
       <div class="chosen" id="chosen"></div>
       <div class="evpanel" id="evpanel"></div>
       <div id="tip" role="tooltip" hidden></div>
@@ -1836,7 +1879,10 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     renderPlans();
 
     const cr = secs.reduce((t, s) => t + (Number(s.cr) || 0), 0);
-    $('tot').innerHTML = secs.length ? `<b>${secs.length}</b> ramo${secs.length === 1 ? '' : 's'} · <b>${cr}</b> créditos` : '';
+    $('tot').innerHTML = `<b>${secs.length}</b> ramo${secs.length === 1 ? '' : 's'} · <b>${cr}</b> créditos`;
+    $('copy').disabled = !secs.length;
+    emptyCard.hidden = !!secs.length;
+    if (!secs.length) emptyCard.innerHTML = `<span>Todavía no agregas ramos. Usa “Agregar” en cualquier sección.</span>${copyFrom() < 0 ? '' : `<button type="button" class="linkbtn" data-copyplan="${copyFrom()}">Copiar los ramos de ${esc(plans[copyFrom()].name)}</button>`}`;
     $('tabcount').textContent = secs.length ? String(secs.length) : '';
     const offGrid = secs.filter((s) => s.wk.some((w) => w.d > 5 || w.a < toMin(MODS[0][0]) || w.b > toMin(MODS[8][1])) || (s.wk.length === 0));
     if (swapOpen && !secs.some((s) => s.c === swapOpen)) swapOpen = null;
@@ -1849,7 +1895,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           ${n ? `<button type="button" class="swap" data-course="${esc(s.c)}" aria-expanded="${open}" title="Ver las otras ${n} secciones">${open ? 'Ocultar' : `${n} secci${n === 1 ? 'ón' : 'ones'} más`}</button>` : ''}
           <button type="button" class="x" data-nrc="${esc(s.n)}" aria-label="Quitar ${esc(s.c)}">×</button></div>${open && !phone ? altsHtml(s) : ''}</div>`;
         }).join('')
-      : `<p class="note">Todavía no agregas ramos. Usa “Agregar” en cualquier sección y aparecerá aquí, con los choques marcados en rojo.${copyFrom() < 0 ? '' : ` <button type="button" class="linkbtn" data-copyplan="${copyFrom()}">Copiar los ramos de ${esc(plans[copyFrom()].name)}</button>`}</p>`;
+      : '';
     const clashed = [...new Set([...hardSet].filter((x) => !x.ghost).map((x) => x.s.c))];
     const softOnly = [...new Set([...softSet].filter((x) => !hardSet.has(x) && !x.ghost).map((x) => x.s.c))];
     const softMsg = softOnly.length ? `<div class="softnote">Topes solo entre ayudantías: ${softOnly.map(esc).join(', ')}.</div>` : '';
@@ -1954,10 +2000,13 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 
   function renderPlans() {
     const n = plans.length, box = $('plans'), left = box.firstElementChild?.scrollLeft || 0;
-    box.classList.toggle('crowded', n >= 5);
-    box.innerHTML = '<div class="ptabs" role="presentation">' + plans.map((p, i) => `<div class="ptab${i === cur ? ' on' : ''}${i === newTab ? ' new' : ''}" role="presentation" data-tab-i="${i}"><button type="button" class="ptab-btn" role="tab" aria-selected="${i === cur}" tabindex="${i === cur ? 0 : -1}" data-plan="${i}">${esc(p.name)} <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>${n > 1 ? `<button type="button" class="ptab-x" data-close-plan="${i}" tabindex="${i === cur ? 0 : -1}" title="Cerrar ${esc(p.name)}" aria-label="Cerrar ${esc(p.name)}">×</button>` : ''}</div>`).join('') + '</div>'
-      + `<button type="button" class="ptab-add" id="planadd"${n < MAX_PLANS ? ' title="Nuevo plan" aria-label="Nuevo plan"' : ` disabled title="Máximo ${MAX_PLANS} planes" aria-label="Máximo ${MAX_PLANS} planes"`}>+</button>`;
+    box.classList.toggle('crowded', n >= 4);
+    box.classList.toggle('many', n >= 3);
+    box.classList.toggle('full', n >= 5);
+    box.innerHTML = '<div class="ptabs" role="presentation">' + plans.map((p, i) => `<div class="ptab${i === cur ? ' on' : ''}${i === newTab ? ' new' : ''}" role="presentation" data-tab-i="${i}"><button type="button" class="ptab-btn" role="tab" aria-selected="${i === cur}" tabindex="${i === cur ? 0 : -1}" data-plan="${i}" title="${esc(p.name)}"><span class="pn">${esc(p.name)}</span> <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>${n > 1 ? `<button type="button" class="ptab-x" data-close-plan="${i}" tabindex="${i === cur ? 0 : -1}" title="Eliminar ${esc(p.name)}" aria-label="Eliminar ${esc(p.name)}">×</button>` : ''}</div>`).join('') + '</div>'
+      + `<button type="button" class="ptab-add" id="planadd"${n < MAX_PLANS ? ` title="Nuevo plan" aria-label="Nuevo plan"${mine.length ? ' popovertarget="plusmenu"' : ''}` : ` disabled title="Máximo ${MAX_PLANS} planes" aria-label="Máximo ${MAX_PLANS} planes"`}>+</button>`;
     box.firstElementChild.scrollLeft = left;
+    $('copyname').textContent = `Copiar ${plans[cur].name}`;
     newTab = -1;
   }
   // Keeps the current tab visible when the strip scrolls, without moving the page.
@@ -1972,6 +2021,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   const focusTab = () => $('plans').querySelector('.ptab.on [role="tab"]')?.focus({ preventScroll: true });
   function switchPlan(i) {
     cur = i; mine = plans[cur].nrcs; swapOpen = null; previewNrc = null; previewReplace = null;
+    say(''); // a message about another plan
     saveMine(); render(); renderPlanner(); showTab();
   }
   function addPlan(nrcs, name = nextPlanName()) {
@@ -1981,15 +2031,25 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     switchPlan(newTab);
     return true;
   }
-  // Closing a tab asks nothing; a plan with courses can be brought back from the bar below the strip.
+  // Closing an empty tab is immediate. A plan with courses asks first, and can still be brought back afterwards.
   const closed = [];
   const undoBar = document.createElement('div');
   undoBar.className = 'undobar'; undoBar.setAttribute('role', 'status'); undoBar.hidden = true;
   $('plans').parentElement.after(undoBar);
+  $('copy').after($('blockbtn')); // one toolbar for the current plan: copy, block hours, more
+  const emptyCard = Object.assign(document.createElement('div'), { className: 'emptycard', hidden: true });
+  $('grid').after(emptyCard);
+  emptyCard.addEventListener('click', (e) => {
+    const copy = e.target.closest('[data-copyplan]');
+    if (copy) { mine = [...plans[Number(copy.dataset.copyplan)].nrcs]; saveMine(); render(); renderPlanner(); focusTab(); }
+  });
+  let undoTimer;
   function renderUndo() {
     const last = closed[closed.length - 1];
+    clearTimeout(undoTimer);
+    if (last) undoTimer = setTimeout(() => { closed.length = 0; renderUndo(); }, 10000);
     undoBar.hidden = !last;
-    undoBar.innerHTML = last ? `<span>Cerraste ${esc(last.plan.name)}.</span><button type="button" class="linkbtn" data-undo>Deshacer</button><button type="button" class="ibtn" data-dismiss aria-label="Ocultar aviso">×</button>` : '';
+    undoBar.innerHTML = last ? `<span>Eliminaste ${esc(last.plan.name)}.</span><button type="button" class="linkbtn" data-undo>Deshacer</button><button type="button" class="ibtn" data-dismiss aria-label="Ocultar aviso">×</button>` : '';
   }
   undoBar.addEventListener('click', (e) => {
     if (e.target.closest('[data-dismiss]')) { closed.length = 0; renderUndo(); focusTab(); return; }
@@ -2008,8 +2068,27 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     switchPlan(i < cur ? cur - 1 : Math.min(cur, plans.length - 1));
     renderUndo();
   }
-  function closePlan(i, keyboard) {
+  // A modal dialog (bottom sheet on phones), with the safe choice focused.
+  function confirmDelete(plan, onYes) {
+    $('confirmdlg')?.remove();
+    const el = Object.assign(document.createElement('dialog'), { id: 'confirmdlg', className: 'infodlg confirmdlg' });
+    el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-labelledby', 'cfmt'); el.setAttribute('aria-describedby', 'cfmd');
+    const n = plan.nrcs.length;
+    el.innerHTML = `<h2 id="cfmt">¿Eliminar ${esc(plan.name)}?</h2><p id="cfmd">Tiene ${n} ramo${n === 1 ? '' : 's'} agregado${n === 1 ? '' : 's'}.</p>
+      <div class="cacts"><button type="button" class="btn" data-no autofocus>Cancelar</button><button type="button" class="btn danger" data-yes>Eliminar plan</button></div>`;
+    el.addEventListener('close', () => el.remove());
+    el.addEventListener('click', (e) => {
+      if (e.target === el) { const r = el.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) el.close(); return; }
+      if (e.target.closest('[data-no]')) el.close();
+      else if (e.target.closest('[data-yes]')) { el.close(); el.remove(); onYes(); }
+    });
+    document.body.append(el);
+    el.showModal();
+  }
+  function closePlan(i, keyboard, confirmed) {
     if (closing || plans.length < 2 || !plans[i]) return;
+    const plan = plans[i];
+    if (plan.nrcs.length && !confirmed) { confirmDelete(plan, () => closePlan(plans.indexOf(plan), true, true)); return; }
     const done = () => { closing = false; removePlan(i); if (keyboard) focusTab(); };
     const el = $('plans').querySelector(`[data-tab-i="${i}"]`);
     if (!el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
@@ -2288,8 +2367,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   $('slotchip').addEventListener('click', () => { state.slot = null; renderPlanner(); shown = PAGE; render(); });
 
   $('chosen').addEventListener('click', (e) => {
-    const copy = e.target.closest('[data-copyplan]');
-    if (copy) { mine = [...plans[Number(copy.dataset.copyplan)].nrcs]; saveMine(); render(); renderPlanner(); focusTab(); return; }
     const x = e.target.closest('button.x'); if (x) { toggle(x.dataset.nrc); return; }
     const sw = e.target.closest('button.swap');
     if (sw) {
@@ -2367,7 +2444,15 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     if (x) { closePlan(Number(x.dataset.closePlan), e.detail === 0); return; }
     const tab = e.target.closest('button[data-plan]');
     if (tab) { if (Number(tab.dataset.plan) !== cur) { switchPlan(Number(tab.dataset.plan)); focusTab(); } return; }
-    if (e.target.closest('#planadd')) { addPlan([]); focusTab(); }
+    // With courses in the current plan, + opens a menu (popovertarget) instead: empty or a copy.
+    const add = e.target.closest('#planadd');
+    if (add && !add.hasAttribute('popovertarget')) { addPlan([]); focusTab(); }
+  });
+  $('plusmenu').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-new]');
+    if (!b) return;
+    closePop($('plusmenu'));
+    addPlan(b.dataset.new === 'copy' ? mine : []); focusTab();
   });
   // Middle click closes, as in a browser (mousedown is cancelled so it doesn't start auto-scroll).
   $('plans').addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
@@ -2383,15 +2468,16 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     if (to !== null) { e.preventDefault(); switchPlan(to); focusTab(); }
     else if (e.key === 'Delete') { e.preventDefault(); closePlan(i, true); }
   });
-  $('dupplan').addEventListener('click', () => {
-    closePop($('moremenu'));
-    if (!addPlan(mine)) say(`Ya tienes ${MAX_PLANS} planes; cierra uno para duplicar.`);
-  });
 
   // ---- Files: the artifact viewer saves through the `downloads` capability; a saved copy of the page uses a plain link.
   let downloads = null;
   try { window.claude?.use?.('downloads').then((d) => { downloads = d; }, () => {}); } catch { /* no viewer */ }
-  const say = (msg) => { $('toast').textContent = msg; };
+  let toastTimer;
+  const say = (msg) => {
+    $('toast').textContent = msg;
+    clearTimeout(toastTimer);
+    if (msg && !msg.startsWith('Copia a mano')) toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 6000);
+  };
   async function saveFile(filename, data) {
     if (downloads) {
       try { await downloads.save({ filename, data }); say(`Guardado: ${filename}`); }
@@ -2568,9 +2654,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 
   $('copy').addEventListener('click', async () => {
     const text = mine.join(' ');
-    if (!text) { $('toast').textContent = 'Agrega ramos primero.'; return; }
-    try { await navigator.clipboard.writeText(text); $('toast').textContent = `Copiado: ${text}`; }
-    catch { $('toast').textContent = `Copia a mano: ${text}`; }
+    if (!text) { say('Agrega ramos primero.'); return; }
+    try { await navigator.clipboard.writeText(text); say(`Copiado: ${text}`); }
+    catch { say(`Copia a mano: ${text}`); }
   });
 
   // ===== Course programs (syllabi) =====
