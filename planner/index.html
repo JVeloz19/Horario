@@ -595,12 +595,16 @@ header + .sec { border-top: 0; }
 .menu:is(:popover-open, .\:popover-open), .helpbox:is(:popover-open, .\:popover-open) { display: grid; overflow: visible; }
 #morebtn { anchor-name: --morebtn; }
 .helpbtn { anchor-name: --helpbtn; }
+.ptab-add { anchor-name: --planadd; }
+#plusmenu { width: 240px; }
 @supports (position-area: block-end) {
+  #plusmenu { position-anchor: --planadd; inset: auto; margin: 4px 0 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline; }
   #moremenu { position-anchor: --morebtn; inset: auto; margin: 4px 0 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block; }
   #helpbox { position-anchor: --helpbtn; inset: auto; margin: 6px 0 0 -6px; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline; }
 }
 @supports not (position-area: block-end) {
   #moremenu { inset: var(--pop-top, 0) var(--pop-right, 0) auto auto; margin: 4px 0 0; }
+  #plusmenu { inset: var(--pop-top, 0) auto auto min(var(--pop-left, 0px), 100vw - 252px); margin: 4px 0 0; }
   #helpbox { inset: var(--pop-top, 0) auto auto var(--pop-left, 0); margin: 6px 0 0 -6px; }
 }
 /* No Popover API (older Safari): the script toggles .:popover-open; no top layer, so stack it by hand. */
@@ -611,8 +615,8 @@ header + .sec { border-top: 0; }
 @media (max-width: 640px) {
   #helpbox { position-area: block-end; inset: auto 12px; margin: 6px 0 0; width: auto; }
   @supports not (position-area: block-end) { #helpbox { inset: var(--pop-top, 0) 12px auto; } }
-  #moremenu::backdrop { background: rgb(1 4 9 / .4); }
-  #moremenu { position-area: none; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
+  #moremenu::backdrop, #plusmenu::backdrop { background: rgb(1 4 9 / .4); }
+  #moremenu, #plusmenu { position-area: none; inset: auto 0 0 0; margin: 0; width: auto; max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
     padding: 24px max(12px, env(safe-area-inset-right, 0px)) calc(16px + var(--sa-b, env(safe-area-inset-bottom, 0px))) max(12px, env(safe-area-inset-left, 0px));
     box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgb(1 4 9 / .16); }
   .menu::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
@@ -883,7 +887,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
   .menu:is(:popover-open, .\:popover-open) { animation: uc-sheet .16s ease-out; }
-  #moremenu::backdrop { animation: uc-fade .16s ease-out; }
+  #moremenu::backdrop, #plusmenu::backdrop { animation: uc-fade .16s ease-out; }
   #swapsheet.enter { animation: uc-sheet .16s ease-out; }
   #swapsheet.enter::backdrop { animation: uc-fade .16s ease-out; }
 }
@@ -1000,7 +1004,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
             <p>Haz clic en un módulo vacío para buscar ramos con clase ahí que no choquen.</p>
             <p>Deja el mouse sobre “Agregar” para ver la sección punteada en la grilla antes de agregarla.</p>
             <p>“Cambiar” muestra las otras secciones de un ramo para reemplazar la tuya.</p>
-            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. Funcionan como pestañas: “+” abre un plan vacío, “×” lo cierra (se puede deshacer) y “Más → Duplicar este plan” copia el actual.</p>
+            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. Funcionan como pestañas: “+” crea uno, vacío o copiando el actual, y “×” lo cierra (se puede deshacer).</p>
             <p>“Bloquear horas” marca módulos no disponibles: la búsqueda sin choques y la vista previa los respetan.</p>
             <p>Tu horario se guarda solo en este navegador.</p>
           </div>
@@ -1011,7 +1015,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           <div class="menu" id="moremenu" popover aria-label="Más opciones">
             <button type="button" id="exportics"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5M8 8.5v3.5M6.5 10.5L8 12l1.5-1.5"/></svg>Exportar a mi calendario (.ics)</button>
             <button type="button" id="exportpng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg>Guardar como imagen (.png)</button>
-            <button type="button" id="dupplan"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>Duplicar este plan</button>
             <button type="button" id="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3M7.25 4.75l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.75 11.25l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/></svg>Compartir este plan</button>
             <div class="importbox">
               <label for="importin">Importar NRCs como plan nuevo</label>
@@ -1022,6 +1025,10 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
       </div>
       <p class="toast" id="toast" role="status"></p>
       <div class="planbar"><div class="plans" id="plans" role="tablist" aria-label="Planes"></div><button type="button" class="btn small" id="blockbtn" aria-pressed="false">Bloquear horas</button></div>
+      <div class="menu" id="plusmenu" popover aria-label="Nuevo plan">
+        <button type="button" data-new="empty" autofocus><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>Empezar vacío</button>
+        <button type="button" data-new="copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span id="copyname"></span></button>
+      </div>
       <div class="blockhint" id="blockhint" hidden>Haz clic en los módulos en que no puedes tener clases (trabajo, deporte…). Cuentan como ocupados al buscar y al revisar choques. <button type="button" class="linkbtn" id="unblockall">Desbloquear todo</button></div>
       <div id="clashwarn"></div>
       <div class="gridwrap"><div class="grid" id="grid"></div></div>
@@ -1956,8 +1963,9 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     const n = plans.length, box = $('plans'), left = box.firstElementChild?.scrollLeft || 0;
     box.classList.toggle('crowded', n >= 5);
     box.innerHTML = '<div class="ptabs" role="presentation">' + plans.map((p, i) => `<div class="ptab${i === cur ? ' on' : ''}${i === newTab ? ' new' : ''}" role="presentation" data-tab-i="${i}"><button type="button" class="ptab-btn" role="tab" aria-selected="${i === cur}" tabindex="${i === cur ? 0 : -1}" data-plan="${i}">${esc(p.name)} <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>${n > 1 ? `<button type="button" class="ptab-x" data-close-plan="${i}" tabindex="${i === cur ? 0 : -1}" title="Cerrar ${esc(p.name)}" aria-label="Cerrar ${esc(p.name)}">×</button>` : ''}</div>`).join('') + '</div>'
-      + `<button type="button" class="ptab-add" id="planadd"${n < MAX_PLANS ? ' title="Nuevo plan" aria-label="Nuevo plan"' : ` disabled title="Máximo ${MAX_PLANS} planes" aria-label="Máximo ${MAX_PLANS} planes"`}>+</button>`;
+      + `<button type="button" class="ptab-add" id="planadd"${n < MAX_PLANS ? ` title="Nuevo plan" aria-label="Nuevo plan"${mine.length ? ' popovertarget="plusmenu"' : ''}` : ` disabled title="Máximo ${MAX_PLANS} planes" aria-label="Máximo ${MAX_PLANS} planes"`}>+</button>`;
     box.firstElementChild.scrollLeft = left;
+    $('copyname').textContent = `Copiar ${plans[cur].name}`;
     newTab = -1;
   }
   // Keeps the current tab visible when the strip scrolls, without moving the page.
@@ -2367,7 +2375,15 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     if (x) { closePlan(Number(x.dataset.closePlan), e.detail === 0); return; }
     const tab = e.target.closest('button[data-plan]');
     if (tab) { if (Number(tab.dataset.plan) !== cur) { switchPlan(Number(tab.dataset.plan)); focusTab(); } return; }
-    if (e.target.closest('#planadd')) { addPlan([]); focusTab(); }
+    // With courses in the current plan, + opens a menu (popovertarget) instead: empty or a copy.
+    const add = e.target.closest('#planadd');
+    if (add && !add.hasAttribute('popovertarget')) { addPlan([]); focusTab(); }
+  });
+  $('plusmenu').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-new]');
+    if (!b) return;
+    closePop($('plusmenu'));
+    addPlan(b.dataset.new === 'copy' ? mine : []); focusTab();
   });
   // Middle click closes, as in a browser (mousedown is cancelled so it doesn't start auto-scroll).
   $('plans').addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
@@ -2382,10 +2398,6 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
     if (to !== null) { e.preventDefault(); switchPlan(to); focusTab(); }
     else if (e.key === 'Delete') { e.preventDefault(); closePlan(i, true); }
-  });
-  $('dupplan').addEventListener('click', () => {
-    closePop($('moremenu'));
-    if (!addPlan(mine)) say(`Ya tienes ${MAX_PLANS} planes; cierra uno para duplicar.`);
   });
 
   // ---- Files: the artifact viewer saves through the `downloads` capability; a saved copy of the page uses a plain link.
