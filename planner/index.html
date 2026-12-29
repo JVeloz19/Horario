@@ -84,7 +84,7 @@ button, input, select { font: inherit; color: inherit; }
 :focus:not(:focus-visible) { outline: none; }
 .wrap { max-width: 1360px; margin: 0 auto; display: grid; gap: 16px;
   padding: 20px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
-.num, .sigla, .secno, .grid, .tot, .plan small, .m { font-variant-numeric: tabular-nums; }
+.num, .sigla, .secno, .grid, .tot, .ptab small, .m { font-variant-numeric: tabular-nums; }
 
 /* ---------- app bar ---------- */
 .appbar { background: var(--surface); border-bottom: 1px solid var(--line);
@@ -536,19 +536,35 @@ header + .sec { border-top: 0; }
 .helpbox h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
 .helpbox p { margin: 0; color: var(--muted); position: relative; padding-left: 14px; }
 .helpbox p::before { content: ""; position: absolute; left: 2px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
-.planbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 12px; padding: 0 12px 0 8px; border-bottom: 1px solid var(--line); }
-.planbar #blockbtn { margin-bottom: 6px; }
-.plans { display: flex; flex-wrap: wrap; gap: 0 2px; align-items: flex-end; }
-.plan { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0; background: none; color: var(--muted); padding: 0 8px; font-size: 14px; cursor: pointer; border-radius: 0; }
-.plan:hover { color: var(--ink); }
-.plan::before { content: ""; position: absolute; inset: 6px 0; border-radius: var(--radius); z-index: -1; }
-.plan { isolation: isolate; }
-.plan:hover::before { background: var(--btn-hover); }
-.plan small { font-size: 12px; line-height: 18px; min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); color: var(--muted); font-weight: 500; text-align: center; }
-.plan[aria-selected="true"] { color: var(--ink); font-weight: 600; }
-.plan[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
-.plan.add, .plan.del { width: 32px; justify-content: center; font-size: 16px; padding: 0; }
-.plan.del.confirm { width: auto; padding: 0 8px; color: var(--danger); font-size: 13px; font-weight: 500; }
+/* Plans work like browser tabs: the current one joins the sheet below, each has its own ×, and + opens an empty one.
+   "Bloquear horas" moves above the strip when both don't fit (wrap-reverse). */
+.planbar { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 0 8px; min-width: 0; padding: 0 8px;
+  background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat var(--surface-2); }
+.planbar #blockbtn { margin: 6px 0 6px auto; }
+.plans { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; align-items: flex-end; padding-top: 6px; }
+.ptabs { min-width: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ptabs::-webkit-scrollbar { display: none; }
+/* five or more: the other tabs keep just their name */
+.plans.crowded .ptab:not(.on) small, .plans.crowded .ptab:not(.on) .ptab-x { display: none; }
+.plans.crowded .ptab:not(.on) .ptab-btn { padding: 0 9px; }
+.ptab { flex: 0 0 auto; display: flex; align-items: center; height: 36px; border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; color: var(--muted); }
+.ptab:not(.on):hover { background: var(--btn-hover); color: var(--ink); }
+.ptab:not(.on) + .ptab:not(.on) { position: relative; }
+.ptab:not(.on) + .ptab:not(.on)::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
+.ptab.on { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 600; }
+.ptab-btn { display: inline-flex; align-items: center; gap: 6px; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; white-space: nowrap; padding: 0 10px; cursor: pointer; border-radius: var(--radius) var(--radius) 0 0; }
+.ptab-btn small { font-size: 12px; line-height: 18px; min-width: 20px; padding: 0 6px; border-radius: 2em; background: var(--chip); color: var(--muted); font-weight: 500; text-align: center; }
+.ptab-x, .ptab-add { flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; line-height: 1; }
+.ptab-x { width: 22px; height: 22px; margin: 0 5px 0 -5px; border-radius: 50%; font-size: 15px; }
+.ptab-add { width: 30px; height: 30px; margin: 0 0 3px 4px; border-radius: 50%; font-size: 19px; }
+.ptab-x:hover, .ptab-add:hover:not(:disabled) { background: var(--btn-active); color: var(--ink); }
+.ptab-add:disabled { opacity: .45; }
+/* touch: only the current tab shows its ×, so a plan is not closed by a near miss */
+@media (pointer: coarse) { .ptab:not(.on) .ptab-x { display: none; } .ptab-x { width: 28px; height: 28px; margin: 0 2px 0 -6px; font-size: 17px; } }
+.undobar { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 13px; line-height: 18px; }
+.undobar[hidden] { display: none; }
+.undobar .linkbtn { flex: none; }
+.undobar .ibtn { margin-left: auto; flex: none; }
 #blockbtn[aria-pressed="true"] { background: var(--own-soft); color: var(--own); border-color: color-mix(in srgb, var(--own) 50%, transparent); }
 .grid.blocking { outline: 2px dashed var(--own); outline-offset: 4px; border-radius: 2px; }
 /* flashes share the calendar-block language: tinted fill + 3px leading bar in the meaning color */
@@ -817,7 +833,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .slotchip:active { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
 select:hover, input[type="search"]:hover, input[type="text"]:hover { border-color: var(--btn-line-hover); }
 /* tabs (app bar, plans): the wash sits behind the label; selected = underline */
-.plan:active::before { background: var(--btn-active); }
+.ptab-btn:active, .ptab-x:active, .ptab-add:active:not(:disabled) { background: var(--btn-active); }
 .tabs button:active .ti { background: var(--btn-hover); }
 .tabs button[aria-pressed="true"]:active .ti { background: color-mix(in srgb, var(--accent) 12%, var(--accent-soft)); }
 /* segmented days */
@@ -839,7 +855,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 .linkbtn:disabled, .ibtn:disabled, .swap:disabled { background: none; color: var(--muted); }
 
 /* focus: inside ring where elements sit edge to edge or inside a scroller */
-.grid .cell:focus-visible, .blk:focus-visible, .plan:focus-visible, .days button:focus-visible,
+.grid .cell:focus-visible, .blk:focus-visible, .ptab-btn:focus-visible, .ptab-x:focus-visible, .ptab-add:focus-visible, .days button:focus-visible,
 .menu > button:focus-visible, .alts .alt:focus-visible { outline-offset: -2px; }
 .days button:focus-visible { position: relative; z-index: 2; }
 .grid .cell:focus-visible { outline-offset: -3px; }
@@ -850,10 +866,12 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .filtros > summary, .sec > .add, .okbtn, .okbox, .sugg button, .linkbtn, .swap, .fold, .ch .x, .ibtn,
   .helpbtn, .menu > button, .alts .alt, .slotchip, .days button, .grid .cell, select, input[type="search"], input[type="text"],
-  .desc > summary, .reqnote > summary, .plan::before, .tabs .ti {
+  .desc > summary, .reqnote > summary, .ptab, .ptab-x, .ptab-add, .tabs .ti {
     transition: background-color .12s ease-out, border-color .12s ease-out;
   }
   .desc > summary::before, .reqnote > summary::before, .more .chev, .filtros > summary::after { transition: transform .12s ease-out; }
+  @keyframes uc-tab { from { max-width: 0; opacity: 0; } to { max-width: 180px; } }
+  .ptab.new { overflow: hidden; animation: uc-tab .16s ease-out; }
   /* menus and popovers: a short fade, no bounce */
   @keyframes uc-pop { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes uc-sheet { from { transform: translateY(16px); opacity: 0; } }
@@ -982,7 +1000,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
             <p>Haz clic en un módulo vacío para buscar ramos con clase ahí que no choquen.</p>
             <p>Deja el mouse sobre “Agregar” para ver la sección punteada en la grilla antes de agregarla.</p>
             <p>“Cambiar” muestra las otras secciones de un ramo para reemplazar la tuya.</p>
-            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. “+” crea una copia del plan actual.</p>
+            <p>Usa los planes (A, B…) para armar alternativas por si la toma de ramos falla. Funcionan como pestañas: “+” abre un plan vacío, “×” lo cierra (se puede deshacer) y “Más → Duplicar este plan” copia el actual.</p>
             <p>“Bloquear horas” marca módulos no disponibles: la búsqueda sin choques y la vista previa los respetan.</p>
             <p>Tu horario se guarda solo en este navegador.</p>
           </div>
@@ -993,6 +1011,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           <div class="menu" id="moremenu" popover aria-label="Más opciones">
             <button type="button" id="exportics"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="11" rx="1.5"/><path d="M2 6.25h12M5.5 1.5v2.5M10.5 1.5v2.5M8 8.5v3.5M6.5 10.5L8 12l1.5-1.5"/></svg>Exportar a mi calendario (.ics)</button>
             <button type="button" id="exportpng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg>Guardar como imagen (.png)</button>
+            <button type="button" id="dupplan"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>Duplicar este plan</button>
             <button type="button" id="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3M7.25 4.75l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.75 11.25l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/></svg>Compartir este plan</button>
             <div class="importbox">
               <label for="importin">Importar NRCs como plan nuevo</label>
@@ -1090,7 +1109,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   let PLANS_KEY = null, BLOCK_KEY = null; const MAX_PLANS = 6;
   let plans = [{ name: 'Plan A', nrcs: [] }], cur = 0;
   let mine = plans[cur].nrcs;
-  let confirmDel = false;
+  let newTab = -1, closing = false; // the tab to animate in; a tab is animating out
   // Blocked modules ("d-i"), shared by every plan: hours the viewer is not available.
   let blocked = new Set();
   let blockMode = false;
@@ -1805,6 +1824,11 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     return `<p class="althint">${hint}</p><div class="alts" role="list" aria-label="Otras secciones de ${esc(cur.c)}">${altRows(sw)}</div>`;
   }
 
+  // The plan an empty tab offers to start from: the nearest one with courses, to the left first.
+  function copyFrom() {
+    for (let d = 1; d < plans.length; d++) for (const i of [cur - d, cur + d]) if (plans[i]?.nrcs.length) return i;
+    return -1;
+  }
   function renderPlanner() {
     if (!DATA) return;
     const secs = mine.map((n) => byNrc.get(n)).filter(Boolean);
@@ -1825,7 +1849,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
           ${n ? `<button type="button" class="swap" data-course="${esc(s.c)}" aria-expanded="${open}" title="Ver las otras ${n} secciones">${open ? 'Ocultar' : `${n} secci${n === 1 ? 'ón' : 'ones'} más`}</button>` : ''}
           <button type="button" class="x" data-nrc="${esc(s.n)}" aria-label="Quitar ${esc(s.c)}">×</button></div>${open && !phone ? altsHtml(s) : ''}</div>`;
         }).join('')
-      : '<p class="note">Todavía no agregas ramos. Usa “Agregar” en cualquier sección y aparecerá aquí, con los choques marcados en rojo.</p>';
+      : `<p class="note">Todavía no agregas ramos. Usa “Agregar” en cualquier sección y aparecerá aquí, con los choques marcados en rojo.${copyFrom() < 0 ? '' : ` <button type="button" class="linkbtn" data-copyplan="${copyFrom()}">Copiar los ramos de ${esc(plans[copyFrom()].name)}</button>`}</p>`;
     const clashed = [...new Set([...hardSet].filter((x) => !x.ghost).map((x) => x.s.c))];
     const softOnly = [...new Set([...softSet].filter((x) => !hardSet.has(x) && !x.ghost).map((x) => x.s.c))];
     const softMsg = softOnly.length ? `<div class="softnote">Topes solo entre ayudantías: ${softOnly.map(esc).join(', ')}.</div>` : '';
@@ -1929,20 +1953,71 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   }
 
   function renderPlans() {
-    const n = plans.length;
-    $('plans').innerHTML = plans.map((p, i) => `<button type="button" class="plan" role="tab" aria-selected="${i === cur}" data-plan="${i}">${esc(p.name)} <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>`).join('')
-      + (n < MAX_PLANS ? '<button type="button" class="plan add" id="planadd" title="Nuevo plan (copia del actual)" aria-label="Nuevo plan, copia del actual">+</button>' : '')
-      + (n > 1 ? `<button type="button" class="plan del${confirmDel ? ' confirm' : ''}" id="plandel" title="Borrar ${esc(plans[cur].name)}">${confirmDel ? `¿Borrar ${esc(plans[cur].name)}?` : '×'}</button>` : '');
+    const n = plans.length, box = $('plans'), left = box.firstElementChild?.scrollLeft || 0;
+    box.classList.toggle('crowded', n >= 5);
+    box.innerHTML = '<div class="ptabs" role="presentation">' + plans.map((p, i) => `<div class="ptab${i === cur ? ' on' : ''}${i === newTab ? ' new' : ''}" role="presentation" data-tab-i="${i}"><button type="button" class="ptab-btn" role="tab" aria-selected="${i === cur}" tabindex="${i === cur ? 0 : -1}" data-plan="${i}">${esc(p.name)} <small aria-label="${p.nrcs.length} ramos">${p.nrcs.length}</small></button>${n > 1 ? `<button type="button" class="ptab-x" data-close-plan="${i}" tabindex="${i === cur ? 0 : -1}" title="Cerrar ${esc(p.name)}" aria-label="Cerrar ${esc(p.name)}">×</button>` : ''}</div>`).join('') + '</div>'
+      + `<button type="button" class="ptab-add" id="planadd"${n < MAX_PLANS ? ' title="Nuevo plan" aria-label="Nuevo plan"' : ` disabled title="Máximo ${MAX_PLANS} planes" aria-label="Máximo ${MAX_PLANS} planes"`}>+</button>`;
+    box.firstElementChild.scrollLeft = left;
+    newTab = -1;
   }
+  // Keeps the current tab visible when the strip scrolls, without moving the page.
+  function showTab() {
+    const box = $('plans').firstElementChild, tab = box?.querySelector('.ptab.on');
+    if (!tab) return;
+    const b = box.getBoundingClientRect(), r = tab.getBoundingClientRect();
+    if (r.left < b.left) box.scrollLeft -= b.left - r.left;
+    else if (r.right > b.right) box.scrollLeft += r.right - b.right;
+  }
+  $('plans').addEventListener('animationend', showTab); // a new tab only has its full width at the end
+  const focusTab = () => $('plans').querySelector('.ptab.on [role="tab"]')?.focus({ preventScroll: true });
   function switchPlan(i) {
-    cur = i; mine = plans[cur].nrcs; confirmDel = false; swapOpen = null; previewNrc = null; previewReplace = null;
-    saveMine(); render(); renderPlanner();
+    cur = i; mine = plans[cur].nrcs; swapOpen = null; previewNrc = null; previewReplace = null;
+    saveMine(); render(); renderPlanner(); showTab();
   }
   function addPlan(nrcs, name = nextPlanName()) {
     if (plans.length >= MAX_PLANS) return false;
     plans.push({ name, nrcs: [...nrcs] });
-    switchPlan(plans.length - 1);
+    newTab = plans.length - 1;
+    switchPlan(newTab);
     return true;
+  }
+  // Closing a tab asks nothing; a plan with courses can be brought back from the bar below the strip.
+  const closed = [];
+  const undoBar = document.createElement('div');
+  undoBar.className = 'undobar'; undoBar.setAttribute('role', 'status'); undoBar.hidden = true;
+  $('plans').parentElement.after(undoBar);
+  function renderUndo() {
+    const last = closed[closed.length - 1];
+    undoBar.hidden = !last;
+    undoBar.innerHTML = last ? `<span>Cerraste ${esc(last.plan.name)}.</span><button type="button" class="linkbtn" data-undo>Deshacer</button><button type="button" class="ibtn" data-dismiss aria-label="Ocultar aviso">×</button>` : '';
+  }
+  undoBar.addEventListener('click', (e) => {
+    if (e.target.closest('[data-dismiss]')) { closed.length = 0; renderUndo(); focusTab(); return; }
+    if (!e.target.closest('[data-undo]')) return;
+    if (plans.length >= MAX_PLANS) { say(`Ya tienes ${MAX_PLANS} planes; cierra uno para recuperar el anterior.`); return; }
+    const { plan, at } = closed.pop();
+    if (plans.some((p) => p.name === plan.name)) plan.name = nextPlanName();
+    const i = Math.min(at, plans.length);
+    plans.splice(i, 0, plan);
+    newTab = i; switchPlan(i); renderUndo(); focusTab();
+  });
+  function removePlan(i) {
+    const [plan] = plans.splice(i, 1);
+    if (plan.nrcs.length) closed.push({ plan, at: i });
+    // As in a browser: closing the current tab moves to the one on its right (the left one if it was last).
+    switchPlan(i < cur ? cur - 1 : Math.min(cur, plans.length - 1));
+    renderUndo();
+  }
+  function closePlan(i, keyboard) {
+    if (closing || plans.length < 2 || !plans[i]) return;
+    const done = () => { closing = false; removePlan(i); if (keyboard) focusTab(); };
+    const el = $('plans').querySelector(`[data-tab-i="${i}"]`);
+    if (!el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    closing = true;
+    el.style.overflow = 'hidden';
+    el.animate([{ width: `${el.offsetWidth}px` }, { width: '0px', opacity: 0 }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
+    // A timer, not onfinish: a page in the background pauses animations.
+    setTimeout(done, 120);
   }
 
   function toggle(nrc) {
@@ -2213,6 +2288,8 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   $('slotchip').addEventListener('click', () => { state.slot = null; renderPlanner(); shown = PAGE; render(); });
 
   $('chosen').addEventListener('click', (e) => {
+    const copy = e.target.closest('[data-copyplan]');
+    if (copy) { mine = [...plans[Number(copy.dataset.copyplan)].nrcs]; saveMine(); render(); renderPlanner(); focusTab(); return; }
     const x = e.target.closest('button.x'); if (x) { toggle(x.dataset.nrc); return; }
     const sw = e.target.closest('button.swap');
     if (sw) {
@@ -2285,15 +2362,31 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
   $('chosen').addEventListener('mouseleave', () => chosenHover.now(clearChosen));
   $('chosen').addEventListener('focusout', (e) => { if (!$('chosen').contains(e.relatedTarget)) { setPreview(null); highlight(null); focusAlt(null); } });
   $('plans').addEventListener('click', (e) => {
+    if (closing) return;
+    const x = e.target.closest('[data-close-plan]');
+    if (x) { closePlan(Number(x.dataset.closePlan), e.detail === 0); return; }
     const tab = e.target.closest('button[data-plan]');
-    if (tab) { if (Number(tab.dataset.plan) !== cur) switchPlan(Number(tab.dataset.plan)); return; }
-    if (e.target.closest('#planadd')) { addPlan(mine); return; }
-    if (e.target.closest('#plandel')) {
-      if (!confirmDel) { confirmDel = true; renderPlans(); return; }
-      plans.splice(cur, 1); switchPlan(Math.max(0, cur - 1));
-    }
+    if (tab) { if (Number(tab.dataset.plan) !== cur) { switchPlan(Number(tab.dataset.plan)); focusTab(); } return; }
+    if (e.target.closest('#planadd')) { addPlan([]); focusTab(); }
   });
-  document.addEventListener('click', (e) => { if (confirmDel && !e.target.closest('#plandel')) { confirmDel = false; renderPlans(); } });
+  // Middle click closes, as in a browser (mousedown is cancelled so it doesn't start auto-scroll).
+  $('plans').addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+  $('plans').addEventListener('auxclick', (e) => {
+    const t = e.button === 1 && e.target.closest('[data-tab-i]');
+    if (t) { e.preventDefault(); closePlan(Number(t.dataset.tabI)); }
+  });
+  $('plans').addEventListener('keydown', (e) => {
+    const t = e.target.closest('[role="tab"]');
+    if (!t || closing) return;
+    const i = Number(t.dataset.plan), n = plans.length;
+    const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+    if (to !== null) { e.preventDefault(); switchPlan(to); focusTab(); }
+    else if (e.key === 'Delete') { e.preventDefault(); closePlan(i, true); }
+  });
+  $('dupplan').addEventListener('click', () => {
+    closePop($('moremenu'));
+    if (!addPlan(mine)) say(`Ya tienes ${MAX_PLANS} planes; cierra uno para duplicar.`);
+  });
 
   // ---- Files: the artifact viewer saves through the `downloads` capability; a saved copy of the page uses a plain link.
   let downloads = null;
@@ -2464,7 +2557,7 @@ button:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; }
     const found = [...new Set(String(text).match(/\b\d{5}\b/g) || [])];
     const ok = found.filter((n) => byNrc.has(n)).slice(0, 30);
     if (!ok.length) { say(found.length ? `Ninguno de esos NRC está en la oferta ${TL()}.` : 'No encontré NRCs (números de 5 dígitos).'); return false; }
-    if (plans.length >= MAX_PLANS) { say(`Ya tienes ${MAX_PLANS} planes; borra uno para importar.`); return false; }
+    if (plans.length >= MAX_PLANS) { say(`Ya tienes ${MAX_PLANS} planes; cierra uno para importar.`); return false; }
     addPlan(ok, name);
     const miss = found.length - ok.length;
     say(`${plans[cur].name} creado con ${ok.length} ramo${ok.length > 1 ? 's' : ''}${miss ? ` (${miss} NRC no encontrado${miss > 1 ? 's' : ''})` : ''}.`);
