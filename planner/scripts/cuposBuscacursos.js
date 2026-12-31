@@ -44,7 +44,8 @@
   function grupo([nivel, escuela, programa, ...resto]) {
     if (escuela === 'Vacantes libres') return 'libres';
     if (COMPUTACION.test(programa)) return 'comp';
-    if (/mag[ií]ster|doctorado/i.test(programa)) return null;
+    // El nivel también: hay reservas de la Escuela de Ingeniería solo para Doctorado, sin programa.
+    if (/mag[ií]ster|doctorado|post[ií]tulo/i.test(`${nivel} ${programa}`)) return null;
     if (INGENIERIA.test(escuela) || /ingenier[ií]a civil - licenciatura/i.test(programa)) return 'ing';
     // Reservada solo por nivel: la puede tomar cualquiera de pregrado.
     if (nivel === 'Pregrado' && !escuela && !programa && resto.every((x) => !x)) return 'libres';

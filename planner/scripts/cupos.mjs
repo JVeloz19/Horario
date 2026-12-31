@@ -27,6 +27,7 @@ const EVERY_MS = 5 * 60000;
 const FAILS_TO_WARN = 12;   // checks in a row without an answer: about an hour
 const PROGRAMS = /ciencia de (la )?computaci[oó]n|ingenier[ií]a civil - licenciatura/i;
 const SCHOOL = /^04 - Ingenier[ií]a$/i;
+const NOT_UNDERGRAD = /mag[ií]ster|doctorado|post[ií]tulo/i;
 
 const { CUPOS_RAMOS = '', CUPOS_ESTADO, TELEGRAM_BOT_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT } = process.env;
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -44,7 +45,9 @@ export function parseList(text) {
 
 // Whether some seats of this section are reserved for Engineering or Computer Science students.
 function reservedForUs(reservas, nrc) {
-  return (reservas?.s?.[nrc] ?? []).some(([school, program]) => SCHOOL.test(reservas.l[school]) || PROGRAMS.test(reservas.l[program]));
+  // Row: [school, program, concentration, cohort, admission, offered, level]; all but offered and admission index into l.
+  return (reservas?.s?.[nrc] ?? []).some(([school, program, , , , , level]) => !NOT_UNDERGRAD.test(reservas.l[level] ?? '')
+    && (SCHOOL.test(reservas.l[school]) || PROGRAMS.test(reservas.l[program])));
 }
 
 export function seats(section, reservas) {
