@@ -73,7 +73,6 @@ Mientras falten los secrets no envía nada y no falla.
 
 - Los ramos van en el secret `CUPOS_RAMOS` (*Settings → Secrets and variables → Actions*), así: `SIGLA-SECCION, SIGLA-SECCION`. Sin la sección, mira todas. El repo es público, pero el secret no se ve y el registro no nombra ramos.
 - Después de crear o cambiar el secret: *Actions → Cupos de ramos → Run workflow*, con `reiniciar`.
-- El secret `CUPOS_INGRESO` (opcional) es tu período de admisión, como `202520`. Las reservas para otra admisión, como las de alumnos nuevos, no cuentan.
 - Para apagarlo, borra el secret y usa `reiniciar`.
 - El semestre es el de `data.json`; la variable `CUPOS_SEMESTRE` (por ejemplo `202720`) lo cambia.
 - Banner no dice para qué carrera son las vacantes reservadas que quedan; eso sale de `reservas/<semestre>.json`, que se baja a mano.

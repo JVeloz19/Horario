@@ -8,8 +8,6 @@
 // Uso (la pestaña y el computador tienen que seguir abiertos):
 //   cupos.start({ ramos: 'SIGLA-SECCION, SIGLA-SECCION', token: 'TOKEN_DEL_BOT', chat: 'CHAT_ID' })
 //   cupos.stop()
-// Agrega ingreso: 'AAAAPP' (tu período de admisión, por ejemplo '202520' o '202522') para contar las reservas de tu
-// generación. Sin él, ninguna reserva con período de admisión cuenta.
 // El token queda solo en la memoria de la pestaña. No lo escribas en ningún archivo.
 //
 // Cada 5 minutos manda un mensaje sin sonido con los cupos que puedes tomar (Computación + Ingeniería + libres) y
@@ -22,7 +20,6 @@
     pausaMs: 2000, // entre pedidos a Buscacursos; no bajarla
   };
   const COMPUTACION = /licenciatura en ingenier[ií]a en ciencia de (la )?computaci/i;
-  const ING_CIVIL = /ingenier[ií]a civil - licenciatura/i;
   const INGENIERIA = /^04 - Ingenier[ií]a$/i;
   const NOMBRES = { comp: 'Computación', ing: 'Ingeniería', libres: 'Libres' };
 
@@ -44,19 +41,15 @@
     nrc: s.n, termcode: termcode(S.term), cantidad_dis: 0, cantidad_min: 0, cantidad_ocu: 0, nombre: s.t, sigla: s.c, seccion: s.s });
 
   // Grupo de una fila [nivel, escuela, programa, concentración, cohorte, admisión] o null si no te sirve.
-  function grupo([nivel, escuela, programa, concentracion, cohorte, admision]) {
+  function grupo([nivel, escuela, programa, ...resto]) {
     if (escuela === 'Vacantes libres') return 'libres';
-    // Solo pregrado: hay reservas de la Escuela de Ingeniería para Doctorado, sin programa.
-    if ((nivel && nivel !== 'Pregrado') || /mag[ií]ster|doctorado|post[ií]tulo/i.test(programa)) return null;
-    // Con período de admisión, es solo para quienes entraron entonces (en 2027-1 suele ser para los alumnos nuevos).
-    if (admision && admision !== S.opts.ingreso) return null;
-    const carrera = programa || cohorte;
-    if (COMPUTACION.test(carrera)) return 'comp';
-    if (ING_CIVIL.test(carrera)) return 'ing';
-    if (programa || concentracion) return null;
-    if (INGENIERIA.test(escuela)) return 'ing';
-    // Sin escuela ni carrera, reservada solo por nivel o por tu período de admisión.
-    return !escuela && !cohorte && (nivel === 'Pregrado' || admision) ? 'libres' : null;
+    if (COMPUTACION.test(programa)) return 'comp';
+    // El nivel también: hay reservas de la Escuela de Ingeniería solo para Doctorado, sin programa.
+    if (/mag[ií]ster|doctorado|post[ií]tulo/i.test(`${nivel} ${programa}`)) return null;
+    if (INGENIERIA.test(escuela) || /ingenier[ií]a civil - licenciatura/i.test(programa)) return 'ing';
+    // Reservada solo por nivel: la puede tomar cualquiera de pregrado.
+    if (nivel === 'Pregrado' && !escuela && !programa && resto.every((x) => !x)) return 'libres';
+    return null;
   }
 
   function parse(html, nrc) {
@@ -132,7 +125,7 @@
     if (S.running) S.timer = setTimeout(() => ciclo(fallas), CFG.cadaMinutos * 60000);
   }
 
-  async function start({ ramos, token, chat, ingreso = '' } = {}) {
+  async function start({ ramos, token, chat } = {}) {
     if (!ramos || !token || !chat) return "Uso: cupos.start({ ramos: 'SIGLA-SECCION, …', token: '…', chat: '…' })";
     if (S.running) return 'Ya está corriendo; usa cupos.stop() primero.';
     const d = await (await fetch(CFG.dataUrl, { cache: 'no-store' })).json();
@@ -144,7 +137,7 @@
       if (hay.length) secciones.push(...hay); else faltan.push(p);
     }
     if (faltan.length) return `No existen en ${d.termName || d.term}: ${faltan.join(', ')}`;
-    Object.assign(S, { running: true, opts: { token, chat, ingreso: String(ingreso) }, secciones, term: String(d.term), antes: {} });
+    Object.assign(S, { running: true, opts: { token, chat }, secciones, term: String(d.term), antes: {} });
     ciclo();
     return `Vigilando ${secciones.length} secciones. Deja esta pestaña abierta.`;
   }
