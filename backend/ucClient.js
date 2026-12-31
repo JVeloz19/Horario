@@ -228,6 +228,7 @@ function normalizeSection(raw) {
     campus: decodeHtmlEntities(raw.campusDescription),
     instructionalMethod: decodeHtmlEntities(raw.instructionalMethodDescription),
     seatsAvailable: raw.seatsAvailable,
+    reservedSeatSummary: raw.reservedSeatSummary ?? null,
     maximumEnrollment: raw.maximumEnrollment,
     enrollment: raw.enrollment,
     waitAvailable: raw.waitAvailable,

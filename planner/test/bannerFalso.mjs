@@ -8,7 +8,7 @@
 //   fallas  what fails with HTTP 500: "detalles" (names, descriptions, requisites), "periodos" (list of terms),
 //           "buscacursos"
 // addCatalogNames.mjs uses curl instead of fetch; the tests put a fake curl first in PATH.
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 
 const world = JSON.parse(readFileSync(process.env.BANNER_FALSO, 'utf8'));
 const fails = new Set(world.fallas ?? []);
@@ -29,6 +29,7 @@ function bannerRow(s, term) {
     courseReferenceNumber: s.n, subjectCourse: s.c, sequenceNumber: s.s, courseTitle: s.t, creditHours: s.cr,
     campusDescription: s.ca, instructionalMethodDescription: s.f,
     maximumEnrollment: s.max, enrollment: s.en, seatsAvailable: s.av,
+    reservedSeatSummary: s.rs ? { maximumEnrollmentReserved: s.rs[0], seatsAvailableReserved: s.rs[1], maximumEnrollmentUnreserved: s.rs[2], seatsAvailableUnreserved: s.rs[3] } : null,
     faculty: s.p.map((displayName, i) => ({ displayName, primaryIndicator: i === 0 })),
     meetingsFaculty: s.m.map(([meetingType, days, begin, end]) => ({
       meetingTime: {
@@ -62,6 +63,8 @@ function details(endpoint, form) {
 
 globalThis.fetch = async (input, options = {}) => {
   const url = new URL(input), q = url.searchParams, endpoint = url.pathname.split('/').pop();
+  // Telegram: each message goes to the file in TELEGRAM_FALSO, one JSON string per line.
+  if (url.hostname === 'api.telegram.org') { appendFileSync(process.env.TELEGRAM_FALSO, `${JSON.stringify(JSON.parse(options.body).text)}\n`); return json({ ok: true }); }
   if (url.hostname === 'buscacursos.uc.cl') return buscacursos(url);
   if (url.hostname === 'catalogo.uc.cl') return html('sin ficha');
   if (url.hostname !== 'registration9.uc.cl') throw new Error(`Pedido no previsto en las pruebas: ${url}`);

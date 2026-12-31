@@ -258,7 +258,7 @@ async function siteAnswers() {
 }
 
 // Errors never include the URL, because it carries the bot's token.
-async function send(text) {
+export async function send(text) {
   let r;
   try {
     r = await fetch(`${TELEGRAM_API}/bot${TOKEN}/sendMessage`, {
