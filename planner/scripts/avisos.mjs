@@ -258,15 +258,21 @@ async function siteAnswers() {
 }
 
 // Errors never include the URL, because it carries the bot's token.
-async function send(text) {
+export async function telegram(method, params) {
   let r;
   try {
-    r = await fetch(`${TELEGRAM_API}/bot${TOKEN}/sendMessage`, {
+    r = await fetch(`${TELEGRAM_API}/bot${TOKEN}/${method}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ chat_id: CHAT, text, link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({ chat_id: CHAT, ...params }),
     });
   } catch { throw new Error('no se pudo conectar con Telegram'); }
-  if (!r.ok) throw new Error(`Telegram respondió ${r.status}: ${(await r.json().catch(() => ({}))).description ?? 'sin detalle'}`);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Telegram respondió ${r.status}: ${body.description ?? 'sin detalle'}`);
+  return body.result;
+}
+// Returns the id of the message.
+export async function send(text, params = {}) {
+  return (await telegram('sendMessage', { text, link_preview_options: { is_disabled: true }, ...params }))?.message_id;
 }
 
 async function main() {

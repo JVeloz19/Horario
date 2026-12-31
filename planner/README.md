@@ -64,6 +64,21 @@ Para conectarlo (una vez):
 
 Mientras falten los secrets no envía nada y no falla.
 
+### Aviso de cupos
+
+`.github/workflows/cupos.yml` revisa cada 5 minutos en Banner las secciones que le digas y escribe al mismo bot:
+
+- En cada revisión, un mensaje sin sonido con las vacantes libres de cada una. Borra el anterior, así que queda solo el último.
+- Un aviso aparte, con sonido y que no se borra, cada vez que aumentan sus vacantes libres, cuando quedan reservadas en un ramo con reservas para Ingeniería o Computación, o cuando le agregan cupos.
+
+- Los ramos van en el secret `CUPOS_RAMOS` (*Settings → Secrets and variables → Actions*), así: `SIGLA-SECCION, SIGLA-SECCION`. Sin la sección, mira todas. El repo es público, pero el secret no se ve y el registro no nombra ramos.
+- Después de crear o cambiar el secret: *Actions → Cupos de ramos → Run workflow*, con `reiniciar`.
+- Para apagarlo, borra el secret y usa `reiniciar`.
+- El semestre es el de `data.json`; la variable `CUPOS_SEMESTRE` (por ejemplo `202720`) lo cambia.
+- Banner no dice para qué carrera son las vacantes reservadas que quedan; eso sale de `reservas/<semestre>.json`, que se baja a mano.
+
+Para saber además si quedan vacantes de Computación o Ingeniería hay que mirar Buscacursos, que bloquea a GitHub: `scripts/cuposBuscacursos.js` se pega en la consola del navegador con Buscacursos abierto (las instrucciones están al inicio del archivo).
+
 ### Scripts sueltos
 
 Los scripts usan la sesión anónima de `backend/ucClient.js` (Node 18+). Desde la raíz del repo:
