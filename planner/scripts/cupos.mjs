@@ -3,7 +3,7 @@
 // The sections to watch are private: they come from the CUPOS_RAMOS secret and are never printed. The repository and its
 // workflow logs are public, so nothing this script writes to the console may name a course, an NRC or a seat count.
 //
-// Every check sends a silent message with the seats of every watched section and deletes the one before, so the chat
+// Every check sends a silent message with the free seats of every watched section and deletes the one before, so the chat
 // keeps only the latest. A second message, with sound and never deleted, is sent when a section
 //   - starts to have free seats (not reserved for any program),
 //   - starts to have reserved seats left, if some of its reservations are for Engineering or Computer Science, or
@@ -63,13 +63,13 @@ export function seats(section, reservas) {
 const label = (s) => `${s.subjectCourse}-${s.section}`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// What counts first is what can be taken for sure: the free seats. Reserved ones are only pointed out as possibly usable
-// when the section has reservations for Engineering or Computer Science.
+// The number is what can be taken for sure: the free seats. Reserved ones are only pointed out when the section has
+// reservations for Engineering or Computer Science.
 function line(s, now) {
   const icon = now.free ? '🟢' : now.mine && now.reserved ? '🟡' : '⚪';
-  if (now.unknown) return `${icon} ${label(s)} · ${plural(now.free, 'vacante', 'vacantes')} (Banner no dice si son reservadas)`;
-  const reserved = now.reserved ? ` · ${plural(now.reserved, 'reservada', 'reservadas')}${now.mine ? ', quizá para ti' : ''}` : '';
-  return `${icon} ${label(s)} · ${plural(now.free, 'libre', 'libres')}${reserved}`;
+  const note = now.unknown && now.free ? ' (Banner no dice si son reservadas)'
+    : now.mine && now.reserved ? ` (+${plural(now.reserved, 'reservada', 'reservadas')}, quizá para ti)` : '';
+  return `${icon} ${label(s)} · ${now.free}${note}`;
 }
 
 // The special message for what changed since the last check, or null.
@@ -148,7 +148,7 @@ async function check(term, wanted, bad, reservas, state, looping) {
   if (state.warned) { await send('✅ Volví a poder revisar las vacantes.'); state.warned = false; }
   state.fails = 0;
   state.seen ??= {};
-  const lines = [`📋 Cupos · ${clock(at)}`];
+  const lines = [`📋 Cupos para ti · ${clock(at)}`];
   for (const s of sections) {
     const now = seats(s, reservas), k = key(term, s);
     const text = news(s, now, state.seen[k]);

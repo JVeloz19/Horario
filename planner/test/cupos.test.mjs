@@ -41,7 +41,7 @@ test('cada revisión manda los cupos sin sonido y borra el mensaje anterior', (t
   const run = watcher(t);
   const full = [section('10001', '1', [10, 3, 40, 0])];
   const first = run(full);
-  assert.match(first.report.text, /^📋 Cupos · \d\d:\d\d\n⚪ ZZZ1234-1 · 0 libres · 3 reservadas$/);
+  assert.match(first.report.text, /^📋 Cupos para ti · \d\d:\d\d\n⚪ ZZZ1234-1 · 0$/);
   assert.deepEqual([first.alerts, first.deleted], [[], []]);
   const second = run(full);
   assert.deepEqual(second.deleted, [first.report.id]);
