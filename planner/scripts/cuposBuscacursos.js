@@ -11,7 +11,8 @@
 // El token queda solo en la memoria de la pestaña. No lo escribas en ningún archivo.
 //
 // Cada 5 minutos manda un mensaje sin sonido con los cupos que puedes tomar (Computación + Ingeniería + libres) y
-// borra el anterior. Manda otro, con sonido, cuando uno de esos pasa de 0 a tener cupo o le agregan vacantes.
+// borra el anterior. Manda otro, con sonido, cada vez que aumentan los cupos disponibles de uno de esos tres grupos
+// (también de 2 a 3) o le agregan vacantes. Si bajan, no avisa.
 
 (() => {
   const CFG = {
@@ -82,7 +83,7 @@
     const lineas = [];
     for (const g of Object.keys(NOMBRES)) {
       const [hay, total] = v[g], [habia, era] = antes?.[g] ?? [0, total];
-      if (hay && !habia) lineas.push(`🚨 ${NOMBRES[g]}: ${habia} → ${hay}`);
+      if (hay > habia) lineas.push(`🚨 ${NOMBRES[g]}: ${habia} → ${hay}`);
       else if (total > era) lineas.push(`🔔 Agregaron vacantes de ${NOMBRES[g]}: ${era} → ${total} (disponibles: ${hay})`);
     }
     return lineas.length ? `Cupo en ${s.c}-${s.s}\n${s.t} · NRC ${s.n}\n${lineas.join('\n')}` : null;

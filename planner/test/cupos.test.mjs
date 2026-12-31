@@ -53,6 +53,8 @@ test('el aviso especial llega al abrirse una vacante libre, una vez, y otra vez 
   run(full);
   assert.deepEqual(run(open).alerts, ['🚨 ¡Cupo en ZZZ1234-1!\nRamo inventado · NRC 10001\nLibres: 0 → 2']);
   assert.deepEqual(run(open).alerts, []);
+  assert.deepEqual(run([section('10001', '1', [10, 3, 40, 3])]).alerts, ['🚨 ¡Cupo en ZZZ1234-1!\nRamo inventado · NRC 10001\nLibres: 2 → 3']);
+  assert.deepEqual(run(open).alerts, []);
   assert.deepEqual(run(full).alerts, []);
   assert.equal(run(open).alerts.length, 1);
 });

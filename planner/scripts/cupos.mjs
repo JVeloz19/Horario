@@ -5,7 +5,7 @@
 //
 // Every check sends a silent message with the free seats of every watched section and deletes the one before, so the chat
 // keeps only the latest. A second message, with sound and never deleted, is sent when a section
-//   - starts to have free seats (not reserved for any program),
+//   - has more free seats (not reserved for any program) than in the previous check,
 //   - starts to have reserved seats left, if some of its reservations are for Engineering or Computer Science, or
 //   - gets more seats, or more reserved seats, with some left.
 // Banner only gives how many seats are reserved, not for which program: who they are for comes from
@@ -79,7 +79,7 @@ function line(s, now) {
 export function news(s, now, before) {
   const tail = `${s.title} · NRC ${s.nrc}`;
   const change = (a, b) => (a === undefined || a === b ? `${b}` : `${a} → ${b}`);
-  if (now.free && !before?.free) {
+  if (now.free > (before?.free ?? 0)) {
     return `🚨 ¡Cupo en ${label(s)}!\n${tail}\n${now.unknown ? 'Vacantes' : 'Libres'}: ${change(before?.free, now.free)}${now.unknown ? '\nBanner no dice si son reservadas.' : ''}`;
   }
   if (now.mine && now.reserved && !before?.reserved) {

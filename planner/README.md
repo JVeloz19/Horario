@@ -69,7 +69,7 @@ Mientras falten los secrets no envía nada y no falla.
 `.github/workflows/cupos.yml` revisa cada 5 minutos en Banner las secciones que le digas y escribe al mismo bot:
 
 - En cada revisión, un mensaje sin sonido con las vacantes libres de cada una. Borra el anterior, así que queda solo el último.
-- Un aviso aparte, con sonido y que no se borra, cuando una pasa a tener vacantes libres, cuando quedan reservadas en un ramo con reservas para Ingeniería o Computación, o cuando le agregan cupos.
+- Un aviso aparte, con sonido y que no se borra, cada vez que aumentan sus vacantes libres, cuando quedan reservadas en un ramo con reservas para Ingeniería o Computación, o cuando le agregan cupos.
 
 - Los ramos van en el secret `CUPOS_RAMOS` (*Settings → Secrets and variables → Actions*), así: `SIGLA-SECCION, SIGLA-SECCION`. Sin la sección, mira todas. El repo es público, pero el secret no se ve y el registro no nombra ramos.
 - Después de crear o cambiar el secret: *Actions → Cupos de ramos → Run workflow*, con `reiniciar`.
