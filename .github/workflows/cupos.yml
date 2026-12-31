@@ -60,6 +60,7 @@ jobs:
         id: revisar
         env:
           CUPOS_RAMOS: ${{ secrets.CUPOS_RAMOS }}
+          CUPOS_INGRESO: ${{ secrets.CUPOS_INGRESO }}
           CUPOS_SEMESTRE: ${{ vars.CUPOS_SEMESTRE }}
           CUPOS_MINUTOS: 340
           CUPOS_ESTADO: cupos-estado.json

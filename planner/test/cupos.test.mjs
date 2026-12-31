@@ -79,4 +79,8 @@ test('las reservadas solo sirven si hay reservas para Ingeniería o Computación
   assert.equal(seats(s, null).mine, false);
   const doctorate = { l: ['', '04 - Ingeniería', 'Doctorado'], s: { 1: [[1, 0, 0, 0, '', 5, 2]] } };
   assert.equal(seats(s, doctorate).mine, false);
+  const newStudents = { l: ['', '04 - Ingeniería', 'Per 209920 Ingeniería Civil - Licenciatura'], s: { 1: [[1, 0, 0, 2, '209920', 105, 0]] } };
+  assert.equal(seats(s, newStudents).mine, false);
+  assert.equal(seats(s, newStudents, '209720').mine, false);
+  assert.equal(seats(s, newStudents, '209920').mine, true);
 });

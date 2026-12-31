@@ -13,6 +13,7 @@
 //
 // Env: CUPOS_RAMOS      "SIGLA-SECCION" or "SIGLA" (every section), separated by commas, spaces or lines
 //      CUPOS_SEMESTRE   Banner term, e.g. 202720 (default: the one in data.json)
+//      CUPOS_INGRESO    your admission period, e.g. 202520; without it, reservations by admission period never count
 //      CUPOS_MINUTOS    how long to keep checking (0 = once)
 //      CUPOS_ESTADO     file that remembers what was seen and the id of the last report
 //      TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
@@ -43,14 +44,22 @@ export function parseList(text) {
   return { wanted, bad };
 }
 
-// Whether some seats of this section are reserved for Engineering or Computer Science students.
-function reservedForUs(reservas, nrc) {
-  // Row: [school, program, concentration, cohort, admission, offered, level]; all but offered and admission index into l.
-  return (reservas?.s?.[nrc] ?? []).some(([school, program, , , , , level]) => !NOT_UNDERGRAD.test(reservas.l[level] ?? '')
-    && (SCHOOL.test(reservas.l[school]) || PROGRAMS.test(reservas.l[program])));
+// Whether some seats of this section are reserved in a way an Engineering or Computer Science undergraduate can take.
+// Row: [school, program, concentration, cohort, admission, offered, level]; all but offered and admission index into l.
+// A row with an admission period is only for those who entered then (most of 202720's are for new students), so it
+// counts only if it is the CUPOS_INGRESO given. A school row counts only if it names no program or major.
+function reservedForUs(reservas, nrc, ingreso) {
+  return (reservas?.s?.[nrc] ?? []).some((row) => {
+    const [school, program, concentration, cohort] = row.slice(0, 4).map((i) => reservas.l[i] ?? '');
+    const admission = row[4] ?? '', level = reservas.l[row[6]] ?? '';
+    if ((level && level !== 'Pregrado') || NOT_UNDERGRAD.test(program)) return false;
+    if (admission && admission !== ingreso) return false;
+    if (program) return PROGRAMS.test(program);
+    return PROGRAMS.test(cohort) || (!concentration && SCHOOL.test(school));
+  });
 }
 
-export function seats(section, reservas) {
+export function seats(section, reservas, ingreso = '') {
   const r = section.reservedSeatSummary;
   const max = section.maximumEnrollment ?? 0;
   // Without the split there is no telling whether a seat is reserved: any seat counts.
@@ -58,7 +67,7 @@ export function seats(section, reservas) {
   return {
     free: Math.max(0, r.seatsAvailableUnreserved ?? 0),
     reserved: Math.max(0, r.seatsAvailableReserved ?? 0),
-    mine: reservedForUs(reservas, section.nrc),
+    mine: reservedForUs(reservas, section.nrc, ingreso),
     max, rmax: r.maximumEnrollmentReserved ?? 0, unknown: false,
   };
 }
@@ -153,7 +162,7 @@ async function check(term, wanted, bad, reservas, state, looping) {
   state.seen ??= {};
   const lines = [`📋 Cupos para ti · ${clock(at)}`];
   for (const s of sections) {
-    const now = seats(s, reservas), k = key(term, s);
+    const now = seats(s, reservas, process.env.CUPOS_INGRESO?.trim()), k = key(term, s);
     const text = news(s, now, state.seen[k]);
     if (text) await send(`${text}\nVisto a las ${clock(at)}`, { reply_markup: button(term, s) });
     state.seen[k] = { free: now.free, reserved: now.reserved, max: now.max, rmax: now.rmax };
