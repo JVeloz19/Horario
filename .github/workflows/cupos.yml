@@ -1,6 +1,7 @@
 name: Cupos de ramos
 
-# Revisa cada 5 minutos las vacantes de las secciones del secret CUPOS_RAMOS y avisa por Telegram cuando se abre una.
+# Revisa cada 5 minutos las vacantes de las secciones del secret CUPOS_RAMOS y las manda por Telegram, con un aviso
+# aparte cuando se abre una.
 # El repo es público: los ramos van solo en el secret, y el script no los escribe en el registro. Cómo usarlo, en
 # planner/README.md. Sin el secret no hace nada.
 #
@@ -12,17 +13,17 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "reiniciar = partir de nuevo (tras cambiar el secret) · estado = mandarme cómo está cada ramo ahora"
+        description: "reiniciar = partir de nuevo (tras cambiar el secret) · seguir = lo usa la ejecución anterior"
         type: choice
-        options: [reiniciar, estado, seguir]
+        options: [reiniciar, seguir]
         default: reiniciar
 
 permissions:
   contents: read
 
-# Una sola vigilancia a la vez. "reiniciar" corta la que está corriendo; "estado" va aparte.
+# Una sola vigilancia a la vez. "reiniciar" corta la que está corriendo.
 concurrency:
-  group: cupos-${{ inputs.modo == 'estado' && 'estado' || 'vigilar' }}
+  group: cupos
   cancel-in-progress: ${{ inputs.modo == 'reiniciar' }}
 
 jobs:
@@ -48,7 +49,7 @@ jobs:
         with:
           node-version: 20
 
-      # Lo que ya se avisó (sin nombres de ramos).
+      # Lo que se vio y el id del último mensaje (sin nombres de ramos).
       - uses: actions/cache/restore@v4
         with:
           path: cupos-estado.json
@@ -58,14 +59,13 @@ jobs:
       - name: Revisar
         id: revisar
         env:
-          MODO: ${{ inputs.modo == 'estado' && 'estado' || 'vigilar' }}
           CUPOS_RAMOS: ${{ secrets.CUPOS_RAMOS }}
           CUPOS_SEMESTRE: ${{ vars.CUPOS_SEMESTRE }}
           CUPOS_MINUTOS: 340
           CUPOS_ESTADO: cupos-estado.json
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node planner/scripts/cupos.mjs "$MODO"
+        run: node planner/scripts/cupos.mjs
 
       # También si la ejecución se cortó con "reiniciar".
       - uses: actions/cache/save@v4

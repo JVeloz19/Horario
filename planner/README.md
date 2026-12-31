@@ -66,10 +66,13 @@ Mientras falten los secrets no envía nada y no falla.
 
 ### Aviso de cupos
 
-`.github/workflows/cupos.yml` revisa cada 5 minutos en Banner las secciones que le digas y manda un mensaje al mismo bot cuando una pasa a tener vacantes libres, o reservadas si el ramo tiene reservas para Ingeniería o Computación. Avisa una vez por apertura.
+`.github/workflows/cupos.yml` revisa cada 5 minutos en Banner las secciones que le digas y escribe al mismo bot:
+
+- En cada revisión, un mensaje sin sonido con las vacantes libres y reservadas de todas. Borra el anterior, así que queda solo el último.
+- Un aviso aparte, con sonido y que no se borra, cuando una pasa a tener vacantes libres, cuando quedan reservadas en un ramo con reservas para Ingeniería o Computación, o cuando le agregan cupos.
 
 - Los ramos van en el secret `CUPOS_RAMOS` (*Settings → Secrets and variables → Actions*), así: `SIGLA-SECCION, SIGLA-SECCION`. Sin la sección, mira todas. El repo es público, pero el secret no se ve y el registro no nombra ramos.
-- Después de crear o cambiar el secret: *Actions → Cupos de ramos → Run workflow*, con `reiniciar`. Con `estado` llega cómo está cada uno.
+- Después de crear o cambiar el secret: *Actions → Cupos de ramos → Run workflow*, con `reiniciar`.
 - Para apagarlo, borra el secret y usa `reiniciar`.
 - El semestre es el de `data.json`; la variable `CUPOS_SEMESTRE` (por ejemplo `202720`) lo cambia.
 - Banner no dice para qué carrera son las vacantes reservadas que quedan; eso sale de `reservas/<semestre>.json`, que se baja a mano.

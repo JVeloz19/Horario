@@ -13,45 +13,68 @@ const section = (n, s, rs) => ({ n, c: 'ZZZ1234', s, t: 'Ramo inventado', cr: 10
 function watcher(t) {
   const dir = mkdtempSync(join(tmpdir(), 'cupos-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const sent = join(dir, 'telegram'), state = join(dir, 'estado.json');
-  return (sections, { mode = 'vigilar', list = 'zzz1234-1' } = {}) => {
+  const calls = join(dir, 'telegram'), state = join(dir, 'estado.json');
+  writeFileSync(calls, '');
+  let seen = 0;
+  // One check. Returns what it asked of Telegram.
+  return (sections, list = 'zzz1234-1') => {
     writeFileSync(join(dir, 'banner.json'), JSON.stringify({ terms: { 209920: { subjects: {}, start: '2099-03-01', end: '2099-07-01', sections } } }));
-    writeFileSync(sent, '');
-    const r = spawnSync(process.execPath, ['--import', here('./bannerFalso.mjs'), here('../scripts/cupos.mjs'), mode], {
+    const r = spawnSync(process.execPath, ['--import', here('./bannerFalso.mjs'), here('../scripts/cupos.mjs')], {
       encoding: 'utf8',
-      env: { ...process.env, BANNER_FALSO: join(dir, 'banner.json'), TELEGRAM_FALSO: sent, CUPOS_ESTADO: state, CUPOS_SEMESTRE: '209920', CUPOS_RAMOS: list, TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1' },
+      env: { ...process.env, BANNER_FALSO: join(dir, 'banner.json'), TELEGRAM_FALSO: calls, CUPOS_ESTADO: state, CUPOS_SEMESTRE: '209920', CUPOS_RAMOS: list, CUPOS_MINUTOS: '0', GITHUB_OUTPUT: '', TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1' },
     });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     // Public logs: nothing about what is watched, on the console or in the state.
     assert.doesNotMatch(r.stdout + r.stderr + (existsSync(state) ? readFileSync(state, 'utf8') : ''), /ZZZ|zzz|10001|inventado/);
-    return readFileSync(sent, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const all = readFileSync(calls, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const fresh = all.slice(seen);
+    seen = all.length;
+    return {
+      report: fresh.find((c) => c.disable_notification),
+      alerts: fresh.filter((c) => c.method === 'sendMessage' && !c.disable_notification).map((c) => c.text.replace(/\nVisto a las \d\d:\d\d$/, '')),
+      deleted: fresh.filter((c) => c.method === 'deleteMessage').map((c) => c.message_id),
+    };
   };
 }
 
-test('avisa cuando se abre una vacante libre, una sola vez, y otra vez si vuelve a abrirse', (t) => {
+test('cada revisión manda los cupos sin sonido y borra el mensaje anterior', (t) => {
   const run = watcher(t);
-  const full = [section('10001', '1', [10, 3, 40, 0]), section('10002', '2', [0, 0, 50, 9])];
-  const open = [section('10001', '1', [10, 3, 40, 2]), full[1]];
-  assert.deepEqual(run(full), []);
-  assert.deepEqual(run(open), ['🟢 ZZZ1234-1 Ramo inventado (NRC 10001): 2 vacantes libres.']);
-  assert.deepEqual(run(open), []);
-  assert.deepEqual(run(full), []);
-  assert.equal(run(open).length, 1);
+  const full = [section('10001', '1', [10, 3, 40, 0])];
+  const first = run(full);
+  assert.match(first.report.text, /^📋 Cupos · \d\d:\d\d\n⚪ ZZZ1234-1 · 0 libres · 3 reservadas$/);
+  assert.deepEqual([first.alerts, first.deleted], [[], []]);
+  const second = run(full);
+  assert.deepEqual(second.deleted, [first.report.id]);
 });
 
-test('estado manda cada sección vigilada, y avisa de la que no existe', (t) => {
+test('el aviso especial llega al abrirse una vacante libre, una vez, y otra vez si vuelve a abrirse', (t) => {
   const run = watcher(t);
-  const [text] = run([section('10001', '1', [0, 0, 50, 0])], { mode: 'estado', list: 'ZZZ1234, ZZZ1234-7' });
-  assert.match(text, /⚪ ZZZ1234-1 .*sin vacantes para ti/);
-  assert.match(text, /ZZZ1234-7: no existe en 2099-1/);
+  const full = [section('10001', '1', [10, 3, 40, 0])], open = [section('10001', '1', [10, 3, 40, 2])];
+  run(full);
+  assert.deepEqual(run(open).alerts, ['🚨 ¡Cupo en ZZZ1234-1!\nRamo inventado · NRC 10001\nLibres: 0 → 2']);
+  assert.deepEqual(run(open).alerts, []);
+  assert.deepEqual(run(full).alerts, []);
+  assert.equal(run(open).alerts.length, 1);
 });
 
-test('las reservadas solo cuentan si hay reservas para Ingeniería o Computación', async () => {
+test('cupos agregados en una sección sin reservas conocidas también se avisan', (t) => {
+  const run = watcher(t);
+  run([section('10001', '1', [10, 0, 40, 0])]);
+  const { alerts } = run([{ ...section('10001', '1', [15, 5, 40, 0]), max: 55 }]);
+  assert.deepEqual(alerts, ['🔔 Agregaron cupos a ZZZ1234-1\nRamo inventado · NRC 10001\nTotal: 50 → 55\nReservados: 10 → 15\nRevisa si son para Computación o Ingeniería.']);
+});
+
+test('el mensaje dice qué sección no existe', (t) => {
+  const run = watcher(t);
+  assert.match(run([section('10001', '1', [0, 0, 50, 0])], 'ZZZ1234, ZZZ1234-7').report.text, /🟠 ZZZ1234-7: no existe en 2099-1/);
+});
+
+test('las reservadas solo sirven si hay reservas para Ingeniería o Computación', async () => {
   const { seats } = await import('../scripts/cupos.mjs?unit');
   const s = { nrc: '1', reservedSeatSummary: { seatsAvailableReserved: 4, seatsAvailableUnreserved: 0 } };
   const rows = (school, program) => ({ l: ['', school, program], s: { 1: [[school ? 1 : 0, program ? 2 : 0]] } });
-  assert.equal(seats(s, rows('04 - Ingeniería', '')).reserved, 4);
-  assert.equal(seats(s, rows('', '042001-Licenciatura en Ingeniería en Ciencia de la Computación')).reserved, 4);
-  assert.equal(seats(s, rows('03 - Física', '050014-Ingeniería Comercial')).reserved, 0);
-  assert.equal(seats(s, null).reserved, 0);
+  assert.equal(seats(s, rows('04 - Ingeniería', '')).mine, true);
+  assert.equal(seats(s, rows('', '042001-Licenciatura en Ingeniería en Ciencia de la Computación')).mine, true);
+  assert.equal(seats(s, rows('03 - Física', '050014-Ingeniería Comercial')).mine, false);
+  assert.equal(seats(s, null).mine, false);
 });
