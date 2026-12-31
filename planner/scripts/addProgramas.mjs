@@ -1,7 +1,9 @@
-// Download every course's program (syllabus) for the term in data.json: Banner's getSyllabus first,
+// Download the program (syllabus) of every course the page shows: those of data.json and those of the other semesters
+// listed in terms.json next to it, each asked for in the newest semester that offered it. Banner's getSyllabus first,
 // catalogo.uc.cl as fallback. Writes <outDir>/<SUBJECT><first digit>.json (IIC1.json, IIC2.json…) = { CODE: { src, text } } plus <outDir>/index.json.
 // Usage: node addProgramas.mjs <data.json> <outDir> [limit|CODE,CODE]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { createAnonymousUcSession, searchCourse } from '../../backend/ucClient.js';
 const BASE = 'https://registration9.uc.cl/StudentRegistrationSsb/ssb';
 const [path, outDir, only] = process.argv.slice(2);
@@ -21,22 +23,39 @@ function clean(html) {
 }
 const looksLikeProgram = (t) => /(CURSO|NOMBRE)\s*:/.test(t) && t.length > 300;
 
+// { SIGLA: { term, crn } }: data.json wins, then the other semesters from newest to oldest.
 const first = new Map();
-for (const s of data.sections) if (!first.has(s.c)) first.set(s.c, s.n);
+const add = (term, sections) => { for (const s of sections) if (!first.has(s.c)) first.set(s.c, { term: String(term), crn: s.n }); };
+add(data.term, data.sections);
+const termsF = join(dirname(path), 'terms.json');
+const others = existsSync(termsF) ? JSON.parse(readFileSync(termsF, 'utf8')) : [];
+for (const t of others.sort((a, b) => String(b.code).localeCompare(String(a.code)))) {
+  const f = join(dirname(path), t.file);
+  if (existsSync(f)) add(t.code, JSON.parse(readFileSync(f, 'utf8')).sections);
+}
 let todo = [...first.entries()];
 if (only && /^\d+$/.test(only)) todo = todo.slice(0, Number(only));
 else if (only) { const want = new Set(only.split(',')); todo = todo.filter(([c]) => want.has(c)); }
-
-const session = await createAnonymousUcSession();
-await searchCourse({ subjectCourse: todo[0][0], term: data.term, session });
-const cookie = Object.entries(session.cookies).map(([k, v]) => `${k}=${v}`).join('; ');
 
 async function retry(fn) {
   for (let i = 0; i < 3; i++) { try { const r = await fn(); if (r !== undefined) return r; } catch { /* retry */ } await new Promise((r) => setTimeout(r, 1500 * (i + 1))); }
   return null;
 }
-const banner = (crn) => retry(async () => {
-  const res = await fetch(`${BASE}/searchResults/getSyllabus`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams({ term: data.term, courseReferenceNumber: crn }).toString() });
+// Banner answers for the semester selected in the session, so there is one session per semester. If one cannot be
+// opened, its courses go to the catalog.
+const cookies = {};
+for (const [code, { term }] of todo) {
+  if (term in cookies) continue;
+  cookies[term] = await retry(async () => {
+    const session = await createAnonymousUcSession();
+    await searchCourse({ subjectCourse: code, term, session });
+    return Object.entries(session.cookies).map(([k, v]) => `${k}=${v}`).join('; ');
+  });
+}
+
+const banner = ({ term, crn }) => !cookies[term] ? null : retry(async () => {
+  const cookie = cookies[term];
+  const res = await fetch(`${BASE}/searchResults/getSyllabus`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams({ term, courseReferenceNumber: crn }).toString() });
   return res.ok ? clean(await res.text()) : undefined;
 });
 // The catalog pads short course numbers (AST111 → AST0111).
@@ -61,8 +80,8 @@ const misses = [];
 async function worker() {
   for (;;) {
     const job = queue.shift(); if (!job) return;
-    const [code, crn] = job;
-    const t = await banner(crn);
+    const [code, section] = job;
+    const t = await banner(section);
     if (t && looksLikeProgram(t)) { out[code] = { src: 'banner', text: t.replace(/^[\s\S]*?(?=CURSO\s*:)/, '') }; fromB++; }
     else { misses.push(code); if (process.env.DBG) console.error(code, JSON.stringify(String(t).slice(0, 160))); }
     if (++done % 200 === 0) console.error(`${done}/${todo.length} · banner ${fromB}`);

@@ -1,5 +1,6 @@
 // The semester change and the daily refresh, run with the real scripts against a fake Banner.
 // Run from the repo root: node --test planner/test/*.test.mjs
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Planner, courses, enriched, semester, stored } from './entorno.mjs';
@@ -243,4 +244,18 @@ test('un ramo del semestre anterior cuyos requisitos no se conocían se pregunta
   const d = p.read('data.json');
   assert.deepEqual(d.req.MAT1001, ['MAT1002']);
   assert.equal(d.hist.MAT1001, OLD);
+});
+
+test('los programas incluyen los ramos que solo se dictaron en semestres anteriores', (t) => {
+  const p = withPlanner(t);
+  p.write(`terms/${OLD}.json`, stored(OLD, semester(OLD, { to: 12 })));
+  p.write('terms.json', [{ code: NEW, file: 'data.json' }, { code: OLD, file: `terms/${OLD}.json` }]);
+  p.write('data.json', stored(NEW, newSem));
+  const old = semester(OLD, { to: 12 });
+  const only = courses(old).find((c) => !courses(newSem).includes(c) && c.startsWith('IIC'));
+  assert.ok(only);
+  const r = p.run('addProgramas.mjs', [join(p.dir, 'data.json'), join(p.dir, 'programas')], { terms: { [OLD]: old, [NEW]: newSem } });
+  assert.equal(r.code, 0, r.output);
+  const got = p.read('programas/IIC1.json')[only];
+  assert.match(got.text, new RegExp(`CURSO COMPLETO ${only}`));
 });

@@ -1,12 +1,11 @@
 // Monthly refresh of the course programs, with a record of which ones changed.
 //
-// Downloads the programs of the courses in data.json again (addProgramas.mjs, into an empty temp folder), hashes each
+// Downloads the programs of the courses of every semester on the page again (addProgramas.mjs, into an empty temp folder), hashes each
 // course's text and compares it with the previous download:
 //   planner/programas-hist/hashes.json   { SIGLA: { h: sha256, desde: first seen, cambio: last change } }
 //   planner/programas-hist/cambios.json  [ { fecha, nuevos: [], cambiados: [] }, … ]  (newest last)
 // If anything changed, the new and changed programs are written over planner/programas/. Nothing is ever removed: a
-// program that was not downloaded (failed request, or the course is not offered in data.json's semester, which other
-// semesters on the page still show) keeps its last version. The hash is of the text with
+// program that was not downloaded (failed request, or the course is no longer in any semester) keeps its last version. The hash is of the text with
 // whitespace collapsed, so a change in spacing or line breaks alone does not count.
 // The history lives outside planner/programas/ so it is not published with the site.
 //
@@ -55,7 +54,7 @@ if (!fresh) {
 const before = load(PROG), after = load(fresh);
 const nBefore = Object.keys(before).length, nAfter = Object.keys(after).length;
 console.log(`Programas: ${nBefore} guardados, ${nAfter} descargados`);
-// Only the courses of data.json are downloaded, so the floor is measured against those, not against everything kept.
+// The floor is measured against the current semester: courses of older ones can have no program left to download.
 const offered = new Set(readJson(join(PLANNER, 'data.json')).sections.map((s) => s.c));
 const expected = Object.keys(before).filter((c) => offered.has(c));
 const got = expected.filter((c) => c in after).length;

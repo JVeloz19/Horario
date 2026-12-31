@@ -356,7 +356,7 @@ if (!replaced) await step('Completar datos', async () => {
     console.log('--- syncProgramas');
     const { SYNC_RESULT, SYNC_SUMMARY, ...env } = process.env; // those are this script's
     try {
-      runWith({ env, timeout: 60 * MINUTES }, 'syncProgramas');
+      runWith({ env, timeout: 150 * MINUTES }, 'syncProgramas');
       const d = readJson(work);
       delete d.faltan.programas;
       writeFileSync(work, JSON.stringify(d));
