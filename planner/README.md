@@ -77,6 +77,8 @@ Mientras falten los secrets no envía nada y no falla.
 - El semestre es el de `data.json`; la variable `CUPOS_SEMESTRE` (por ejemplo `202720`) lo cambia.
 - Banner no dice para qué carrera son las vacantes reservadas que quedan; eso sale de `reservas/<semestre>.json`, que se baja a mano.
 
+Para saber además si quedan vacantes de Computación o Ingeniería hay que mirar Buscacursos, que bloquea a GitHub: `scripts/cuposBuscacursos.js` se pega en la consola del navegador con Buscacursos abierto (las instrucciones están al inicio del archivo).
+
 ### Scripts sueltos
 
 Los scripts usan la sesión anónima de `backend/ucClient.js` (Node 18+). Desde la raíz del repo:
