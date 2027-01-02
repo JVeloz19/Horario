@@ -257,16 +257,25 @@ async function siteAnswers() {
   return false;
 }
 
-// Errors never include the URL, because it carries the bot's token.
+// Errors never include the URL, because it carries the bot's token. The connection to Telegram fails now and then,
+// so each message gets 3 tries.
 async function send(text) {
-  let r;
-  try {
-    r = await fetch(`${TELEGRAM_API}/bot${TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ chat_id: CHAT, text, link_preview_options: { is_disabled: true } }),
-    });
-  } catch { throw new Error('no se pudo conectar con Telegram'); }
-  if (!r.ok) throw new Error(`Telegram respondió ${r.status}: ${(await r.json().catch(() => ({}))).description ?? 'sin detalle'}`);
+  for (let i = 1; ; i++) {
+    try {
+      let r;
+      try {
+        r = await fetch(`${TELEGRAM_API}/bot${TOKEN}/sendMessage`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({ chat_id: CHAT, text, link_preview_options: { is_disabled: true } }),
+        });
+      } catch { throw new Error('no se pudo conectar con Telegram'); }
+      if (!r.ok) throw new Error(`Telegram respondió ${r.status}: ${(await r.json().catch(() => ({}))).description ?? 'sin detalle'}`);
+      return;
+    } catch (e) {
+      if (i === 3) throw e;
+      await sleep(RETRY_MS);
+    }
+  }
 }
 
 async function main() {
