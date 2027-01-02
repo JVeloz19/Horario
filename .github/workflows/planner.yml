@@ -146,7 +146,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -168,7 +168,19 @@ jobs:
         with:
           path: _site
 
+      # GitHub falla a veces al publicar (como el 2 de enero de 2027, al pedir la lista de artefactos). Se reintenta
+      # una vez; si el segundo intento también falla, el job queda en rojo y llega el aviso.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Esperar antes de reintentar
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Reintentar la publicación
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   # Si algún paso de la sincronización falló, lo que sí funcionó ya quedó publicado; esto marca la ejecución en rojo

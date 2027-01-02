@@ -202,7 +202,9 @@ test('una baja grande que se repite tres días se acepta', (t) => {
   assert.equal(p.sync(['--refresh'], banner).code, 1, 'dos veces el mismo día cuentan una');
   const drop = p.read('estado.json').bajas[OLD];
   assert.equal(drop.dias.length, 1);
-  p.write('estado.json', { bajas: { [OLD]: { ...drop, dias: ['2027-01-01', '2027-01-02'] } } });
+  // Dos días anteriores a hoy, para que hoy sea el tercero.
+  const ago = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  p.write('estado.json', { bajas: { [OLD]: { ...drop, dias: [ago(2), ago(1)] } } });
   const r = p.sync(['--refresh'], banner);
   assert.equal(r.code, 0, r.output);
   assert.equal(p.read('data.json').sections.length, banner.terms[OLD].sections.length);
